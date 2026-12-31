@@ -21,6 +21,7 @@ export const StaggeredMenu = ({
   changeMenuColorOnOpen = true,
   isFixed = true,
   closeOnClickAway = true,
+  headerExtra = null,
   onMenuOpen,
   onMenuClose
 }) => {
@@ -265,18 +266,21 @@ export const StaggeredMenu = ({
       </div>
 
       <header className="staggered-menu-header" aria-label="Main navigation header">
-        <a href="/" className="sm-logo" aria-label={logoLabel}>
-          {logoUrl ? (
-            <img src={logoUrl} alt={logoLabel} className="sm-logo-img" draggable={false} width={110} height={24} />
-          ) : (
-            <>
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#e05a47] to-[#c44533] text-white shadow-sm">
-                <Activity className="h-5 w-5" />
-              </span>
-              <span className="text-base font-bold tracking-tight text-[#0f172a]">{logoLabel}</span>
-            </>
-          )}
-        </a>
+        <div className="flex items-center gap-4">
+          {headerExtra}
+          <a href="/" className="sm-logo" aria-label={logoLabel}>
+            {logoUrl ? (
+              <img src={logoUrl} alt={logoLabel} className="sm-logo-img" draggable={false} width={110} height={24} />
+            ) : (
+              <>
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#e05a47] to-[#c44533] text-white shadow-sm">
+                  <Activity className="h-5 w-5" />
+                </span>
+                <span className="text-base font-bold tracking-tight text-[var(--ink)]">{logoLabel}</span>
+              </>
+            )}
+          </a>
+        </div>
         <button
           ref={toggleBtnRef}
           className="sm-toggle"

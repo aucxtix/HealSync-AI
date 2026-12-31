@@ -110,15 +110,15 @@ export default function LandingPage() {
         changeMenuColorOnOpen={true}
         logoLabel="HealSync AI"
         isFixed={true}
+        headerExtra={
+          <div className="hidden sm:flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)]/92 px-3 py-1 shadow-sm backdrop-blur">
+            <span className="text-[11px] font-semibold text-[var(--muted)]">Theme</span>
+            <ThemeToggle />
+          </div>
+        }
         onMenuOpen={() => {}}
         onMenuClose={() => {}}
       />
-
-      {/* Visible Theme Toggle on Landing Page */}
-      <div className="fixed top-5 right-36 z-[65] hidden sm:flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)]/90 px-2.5 py-1 shadow-sm backdrop-blur">
-        <span className="text-[11px] font-semibold text-[var(--muted)]">Theme</span>
-        <ThemeToggle />
-      </div>
 
       {/* Warm Ivory & Terracotta Coral Editorial Hero */}
       <div className="relative bg-[var(--bg)] text-[var(--ink)] overflow-hidden border-b border-[var(--border)]">

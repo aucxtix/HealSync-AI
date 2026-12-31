@@ -25,6 +25,7 @@ export interface StaggeredMenuProps {
   changeMenuColorOnOpen?: boolean;
   isFixed?: boolean;
   closeOnClickAway?: boolean;
+  headerExtra?: React.ReactNode;
   onMenuOpen?: () => void;
   onMenuClose?: () => void;
 }
