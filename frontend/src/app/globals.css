@@ -37,6 +37,7 @@ html.dark {
   --color-background: var(--bg);
   --color-foreground: var(--ink);
   --font-sans: var(--font-plus-jakarta), system-ui, sans-serif;
+  --font-heading: var(--font-cormorant), Georgia, serif;
   --font-serif: var(--font-instrument-serif), Georgia, serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
 }
@@ -48,6 +49,33 @@ body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   transition: background-color 180ms ease, color 180ms ease;
+}
+
+/* Dedicated Editorial Typography Pairing:
+   - Headings (Photo 2): Sleek high-contrast Cormorant Garamond
+   - Descriptions (Photo 3): Editorial Instrument / Cormorant Italic-friendly serif
+   - Labels / Eyebrows (Photo 4): Wide-tracked Plus Jakarta Sans */
+h1,
+h2,
+h3,
+.hs-font-heading {
+  font-family: var(--font-cormorant), Georgia, serif;
+  letter-spacing: -0.02em;
+}
+
+.hs-font-desc {
+  font-family: var(--font-cormorant), var(--font-instrument-serif), Georgia, serif;
+  font-style: italic;
+  font-size: 1.2em;
+  line-height: 1.5;
+  letter-spacing: 0.005em;
+}
+
+.hs-font-label {
+  font-family: var(--font-plus-jakarta), system-ui, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-weight: 600;
 }
 
 :focus-visible {

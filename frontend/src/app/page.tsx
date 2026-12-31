@@ -178,23 +178,25 @@ export default function LandingPage() {
               <div className="mt-5 mb-2">
                 <DepthText
                   text="HealSync AI"
+                  className="hs-font-heading"
                   layers={20}
                   depth={1.6}
                   faceColor="var(--ink)"
                   depthColor="#e05a47"
                   hoverPush={0.5}
-                  fontSize="clamp(2.4rem, 5.2vw, 4rem)"
+                  fontSize="clamp(2.6rem, 5.6vw, 4.4rem)"
+                  fontWeight={700}
                   tilt={6}
                 />
               </div>
 
               <SplitText
                 text="Healthcare that stays connected after the consultation."
-                className="mt-4 text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight leading-[1.08] text-[var(--ink)]"
+                className="hs-font-heading mt-4 text-3xl sm:text-5xl lg:text-[3.4rem] font-semibold tracking-tight leading-[1.06] text-[var(--ink)]"
                 delay={36}
               />
 
-              <p className="mt-6 max-w-2xl text-base sm:text-lg leading-relaxed text-[var(--muted)]">
+              <p className="hs-font-desc mt-6 max-w-2xl text-xl sm:text-2xl text-[var(--ink)] opacity-85">
                 HealSync AI unifies patients, Admin-verified doctors, verified pharmacies, and lab technicians in
                 one audited workspace—with consent-first pharmacy fulfilment, smart medication reminders,
                 role-scoped emails, and neural voice follow-ups.
@@ -335,25 +337,27 @@ export default function LandingPage() {
         <FadeContent>
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
             <div className="max-w-2xl">
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#1b3b6f]/25 bg-[#1b3b6f]/8 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#1b3b6f] dark:text-[#93c5fd] mb-4">
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#1b3b6f]/25 bg-[#1b3b6f]/8 px-3 py-1 text-[10px] hs-font-label text-[#1b3b6f] dark:text-[#93c5fd] mb-4">
                 Interactive 8-Stage Architecture
               </div>
               <div className="mb-3">
                 <DepthText
                   text="Workflow"
+                  className="hs-font-heading"
                   layers={18}
                   depth={1.5}
                   faceColor="var(--ink)"
                   depthColor="#2e8b67"
                   hoverPush={0.45}
-                  fontSize="clamp(2.2rem, 4.6vw, 3.6rem)"
+                  fontSize="clamp(2.4rem, 5vw, 4rem)"
+                  fontWeight={700}
                   tilt={5.5}
                 />
               </div>
-              <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--ink)]">
+              <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-[var(--ink)]">
                 Hover to explore the entire workflow
               </h2>
-              <p className="mt-3 text-base text-[var(--muted)]">
+              <p className="hs-font-desc mt-3 text-xl text-[var(--ink)] opacity-80">
                 Every stage connects Admin-verified onboarding, patient pharmacy consent, smart reminders, and full audit logging.
               </p>
             </div>
@@ -388,20 +392,22 @@ export default function LandingPage() {
               <div className="mb-3">
                 <DepthText
                   text="5 Portals"
+                  className="hs-font-heading"
                   layers={18}
                   depth={1.5}
                   faceColor="#1b3b6f"
                   depthColor="#e6b43c"
                   hoverPush={0.45}
-                  fontSize="clamp(2.2rem, 4.6vw, 3.6rem)"
+                  fontSize="clamp(2.4rem, 5vw, 4rem)"
+                  fontWeight={700}
                   tilt={5.5}
                 />
               </div>
-              <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--ink)]">
+              <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-[var(--ink)]">
                 Dedicated workspaces for every care role
               </h2>
-              <p className="mt-3 text-base text-[var(--muted)]">
-                Each account includes a one-click <span className="font-semibold text-[var(--ink)]">Run Demo</span> check, and Admin includes <span className="font-semibold text-[var(--ink)]">Run Agent Workflow</span>.
+              <p className="hs-font-desc mt-3 text-xl text-[var(--ink)] opacity-80">
+                Each account includes a one-click <span className="font-semibold not-italic hs-font-label text-xs text-[var(--ink)]">Run Demo</span> check, and Admin includes <span className="font-semibold not-italic hs-font-label text-xs text-[var(--ink)]">Run Agent Workflow</span>.
               </p>
             </div>
             <div className="scale-90 origin-right hidden lg:block">

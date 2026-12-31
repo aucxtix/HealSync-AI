@@ -228,10 +228,13 @@ export default function WorkflowShowcase() {
                   <h3 className="mt-5 text-2xl font-bold tracking-tight text-[var(--ink)]">
                     {stage.title}
                   </h3>
-                  <p className="mt-1 text-xs font-semibold" style={{ color: stage.accentHex }}>
-                    Powered by: {stage.agent}
+                  <p className="mt-1.5 text-xs font-medium text-[var(--muted)]">
+                    Powered by:{" "}
+                    <span className="hs-font-label inline-block rounded-md border border-[var(--border)] bg-[var(--surface-muted)] px-2 py-0.5 text-[10px] text-[var(--ink)] ml-1">
+                      {stage.agent}
+                    </span>
                   </p>
-                  <p className="mt-3 text-sm leading-relaxed text-[var(--muted)] max-w-2xl">
+                  <p className="mt-3 hs-font-desc text-lg leading-relaxed text-[var(--ink)] opacity-90 max-w-2xl">
                     {stage.summary}
                   </p>
                 </div>
@@ -252,8 +255,8 @@ export default function WorkflowShowcase() {
                   </div>
 
                   <div className="flex items-center justify-between border-t border-[var(--border)] pt-3 text-xs">
-                    <span className="font-medium text-[var(--muted)]">
-                      <strong className="text-[var(--ink)]">Safety Gate:</strong> {stage.safety}
+                    <span className="font-medium text-[var(--ink)] opacity-85">
+                      <strong className="hs-font-label text-[10px] mr-1">Safety Gate:</strong> {stage.safety}
                     </span>
                     <span className="font-mono text-[11px] font-semibold text-[var(--muted)]">
                       Hover any stage →
