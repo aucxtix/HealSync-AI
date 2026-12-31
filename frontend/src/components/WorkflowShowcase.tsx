@@ -165,10 +165,10 @@ export default function WorkflowShowcase() {
               onFocus={() => setActive(idx)}
               onClick={() => setActive(idx)}
               style={{
-                borderColor: isOpen ? stage.accentHex : "#e5dfd5",
+                borderColor: isOpen ? stage.accentHex : "var(--border)",
                 flex: isOpen ? "4.6 1 0%" : "0.72 1 0%",
               }}
-              className={`group relative overflow-hidden rounded-2xl border bg-gradient-to-b ${stage.bgTint} bg-white text-left transition-[flex,border-color,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer ${
+              className={`group relative overflow-hidden rounded-2xl border bg-[var(--surface)] text-left transition-[flex,border-color,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer ${
                 isOpen ? "shadow-xl" : "hover:shadow-md"
               }`}
             >
@@ -190,7 +190,7 @@ export default function WorkflowShowcase() {
                 >
                   {stage.step}
                 </span>
-                <span className="[writing-mode:vertical-rl] rotate-180 text-xs font-bold uppercase tracking-[0.14em] text-[#0f172a]">
+                <span className="[writing-mode:vertical-rl] rotate-180 text-xs font-bold uppercase tracking-[0.14em] text-[var(--ink)]">
                   {stage.shortTitle}
                 </span>
                 <span style={{ color: stage.accentHex }}>{stage.icon}</span>
@@ -214,24 +214,24 @@ export default function WorkflowShowcase() {
                         {stage.icon}
                       </span>
                       <span
-                        className="font-mono text-xs font-bold rounded-md px-2 py-0.5 bg-white/80 border"
-                        style={{ color: stage.accentHex, borderColor: `${stage.accentHex}44` }}
+                        className="font-mono text-xs font-bold rounded-md px-2 py-0.5 bg-[var(--surface-muted)] border"
+                        style={{ color: stage.accentHex, borderColor: `${stage.accentHex}55` }}
                       >
                         STAGE {stage.step} / 08
                       </span>
                     </div>
-                    <span className="rounded-full bg-[#0f172a]/8 px-3 py-1 text-[11px] font-semibold text-[#0f172a]">
+                    <span className="rounded-full bg-[var(--surface-muted)] border border-[var(--border)] px-3 py-1 text-[11px] font-semibold text-[var(--ink)]">
                       {stage.owner}
                     </span>
                   </div>
 
-                  <h3 className="mt-5 text-2xl font-bold tracking-tight text-[#0f172a]">
+                  <h3 className="mt-5 text-2xl font-bold tracking-tight text-[var(--ink)]">
                     {stage.title}
                   </h3>
                   <p className="mt-1 text-xs font-semibold" style={{ color: stage.accentHex }}>
                     Powered by: {stage.agent}
                   </p>
-                  <p className="mt-3 text-sm leading-relaxed text-[#475569] max-w-2xl">
+                  <p className="mt-3 text-sm leading-relaxed text-[var(--muted)] max-w-2xl">
                     {stage.summary}
                   </p>
                 </div>
@@ -241,21 +241,21 @@ export default function WorkflowShowcase() {
                   <div className="flex flex-wrap items-center gap-2">
                     {stage.flow.map((f, fi) => (
                       <React.Fragment key={f}>
-                        <span className="rounded-lg border border-[#e5dfd5] bg-white px-3 py-1.5 text-xs font-semibold text-[#0f172a] shadow-2xs">
+                        <span className="rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-1.5 text-xs font-semibold text-[var(--ink)] shadow-2xs">
                           {f}
                         </span>
                         {fi < stage.flow.length - 1 && (
-                          <ArrowRight className="h-3.5 w-3.5 text-[#94a3b8] shrink-0" />
+                          <ArrowRight className="h-3.5 w-3.5 text-[var(--muted)] shrink-0" />
                         )}
                       </React.Fragment>
                     ))}
                   </div>
 
-                  <div className="flex items-center justify-between border-t border-[#e5dfd5] pt-3 text-xs">
-                    <span className="font-medium text-[#5c6470]">
-                      <strong className="text-[#0f172a]">Safety Gate:</strong> {stage.safety}
+                  <div className="flex items-center justify-between border-t border-[var(--border)] pt-3 text-xs">
+                    <span className="font-medium text-[var(--muted)]">
+                      <strong className="text-[var(--ink)]">Safety Gate:</strong> {stage.safety}
                     </span>
-                    <span className="font-mono text-[11px] font-semibold text-[#5c6470]">
+                    <span className="font-mono text-[11px] font-semibold text-[var(--muted)]">
                       Hover any stage →
                     </span>
                   </div>
@@ -275,8 +275,8 @@ export default function WorkflowShowcase() {
               key={stage.step}
               type="button"
               onClick={() => setActive(idx)}
-              style={{ borderColor: isOpen ? stage.accentHex : "#e5dfd5" }}
-              className="rounded-2xl border bg-white p-4 text-left transition-all shadow-2xs"
+              style={{ borderColor: isOpen ? stage.accentHex : "var(--border)" }}
+              className="rounded-2xl border bg-[var(--surface)] p-4 text-left transition-all shadow-2xs"
             >
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
@@ -290,28 +290,28 @@ export default function WorkflowShowcase() {
                     <div className="text-[11px] font-mono font-bold" style={{ color: stage.accentHex }}>
                       STAGE {stage.step}
                     </div>
-                    <div className="text-sm font-bold text-[#0f172a]">{stage.title}</div>
+                    <div className="text-sm font-bold text-[var(--ink)]">{stage.title}</div>
                   </div>
                 </div>
-                <span className="text-[11px] font-semibold text-[#5c6470]">{stage.owner}</span>
+                <span className="text-[11px] font-semibold text-[var(--muted)]">{stage.owner}</span>
               </div>
               {isOpen && (
-                <div className="mt-3 pt-3 border-t border-[#e5dfd5] space-y-2.5">
-                  <p className="text-xs leading-relaxed text-[#475569]">{stage.summary}</p>
+                <div className="mt-3 pt-3 border-t border-[var(--border)] space-y-2.5">
+                  <p className="text-xs leading-relaxed text-[var(--muted)]">{stage.summary}</p>
                   <div className="flex flex-wrap items-center gap-1.5">
                     {stage.flow.map((f, fi) => (
                       <React.Fragment key={f}>
-                        <span className="rounded-md border border-[#e5dfd5] bg-[#faf8f5] px-2 py-1 text-[11px] font-semibold text-[#0f172a]">
+                        <span className="rounded-md border border-[var(--border)] bg-[var(--surface-muted)] px-2 py-1 text-[11px] font-semibold text-[var(--ink)]">
                           {f}
                         </span>
                         {fi < stage.flow.length - 1 && (
-                          <ArrowRight className="h-3 w-3 text-[#94a3b8]" />
+                          <ArrowRight className="h-3 w-3 text-[var(--muted)]" />
                         )}
                       </React.Fragment>
                     ))}
                   </div>
-                  <div className="text-[11px] text-[#5c6470]">
-                    <strong className="text-[#0f172a]">Safety:</strong> {stage.safety}
+                  <div className="text-[11px] text-[var(--muted)]">
+                    <strong className="text-[var(--ink)]">Safety:</strong> {stage.safety}
                   </div>
                 </div>
               )}

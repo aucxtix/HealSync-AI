@@ -22,6 +22,7 @@ import { BrutalButton, DialLoader, MorphButton, NeonSwitch } from "@/components/
 import WorkflowShowcase from "@/components/WorkflowShowcase";
 import DepthText from "@/components/DepthText";
 import { ThemeToggle } from "@/components/ThemeProvider";
+import Antigravity from "@/components/Antigravity";
 
 const MENU_ITEMS = [
   { label: "Home", ariaLabel: "Go to home", link: "#top" },
@@ -120,8 +121,22 @@ export default function LandingPage() {
         onMenuClose={() => {}}
       />
 
-      {/* Warm Ivory & Terracotta Coral Editorial Hero */}
+      {/* Warm Ivory & Terracotta Coral Editorial Hero with BG Image + Antigravity */}
       <div className="relative bg-[var(--bg)] text-[var(--ink)] overflow-hidden border-b border-[var(--border)]">
+        {/* Healthcare Continuity Background Image */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-cover bg-center opacity-55 dark:opacity-20 transition-opacity duration-300"
+          style={{ backgroundImage: "url('/hero-bg.jpg')" }}
+        />
+        {/* Soft readable gradient veil */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[var(--bg)]/88 via-[var(--bg)]/60 to-[var(--bg)]/35 dark:from-[var(--bg)]/92 dark:via-[var(--bg)]/78 dark:to-[var(--bg)]/55"
+        />
+        {/* React Bits Antigravity Interactive Hover Particle Ring */}
+        <Antigravity count={88} magnetRadius={180} ringRadius={72} />
+
         {/* Soft warm editorial radial glows (coral, navy blue, sage green, soft yellow) */}
         <div
           aria-hidden="true"
@@ -186,8 +201,8 @@ export default function LandingPage() {
               </p>
 
               <div className="mt-9 flex flex-wrap items-center gap-6">
-                <BrutalButton href="/login" label="Start Care" hoverLabel="HealSync AI" />
-                <MorphButton href="/register" label="Launch" />
+                <BrutalButton href="/register" label="Register as Patient" hoverLabel="Join HealSync" />
+                <MorphButton href="/login" label="Sign In" />
               </div>
 
               <div className="mt-12 grid gap-6 sm:grid-cols-3 border-t border-[var(--border)] pt-8 max-w-2xl">
