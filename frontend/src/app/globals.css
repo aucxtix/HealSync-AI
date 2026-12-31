@@ -14,12 +14,13 @@
   --border: #e5dfd5;
 
   /* Semantic */
+  --accent-navy: #1b3b6f;
   --accent-green: #2e8b67;
   --accent-yellow: #e6b43c;
   --critical: #c73e3a;
   --warning: #d9822b;
   --success: #2e8b67;
-  --info: #2e6f9e;
+  --info: #1b3b6f;
 }
 
 html.dark {

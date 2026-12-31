@@ -60,8 +60,8 @@ const JOURNEY = [
     step: "04",
     title: "Pharmacy & Delivery Tracking",
     desc: "Validated stock decrements, role-scoped email dispatches, and full fulfilment timelines from confirmed to delivered.",
-    icon: <Pill className="w-5 h-5 text-[#2e8b67]" />,
-    badgeCls: "text-[#1f6a4d] bg-[#2e8b67]/12 border-[#2e8b67]/25",
+    icon: <Pill className="w-5 h-5 text-[#1b3b6f]" />,
+    badgeCls: "text-[#1b3b6f] bg-[#1b3b6f]/10 border-[#1b3b6f]/25",
   },
   {
     step: "05",
@@ -74,8 +74,8 @@ const JOURNEY = [
     step: "06",
     title: "Adherence, Voice & Recovery",
     desc: "Automated appointment, OPD, and dose reminders with YES/NO tracking, Hindi/English neural voice follow-up, and check-ins.",
-    icon: <Bell className="w-5 h-5 text-[#e05a47]" />,
-    badgeCls: "text-[#c44533] bg-[#e05a47]/12 border-[#e05a47]/25",
+    icon: <Bell className="w-5 h-5 text-[#1b3b6f]" />,
+    badgeCls: "text-[#1b3b6f] bg-[#1b3b6f]/10 border-[#1b3b6f]/25",
   },
 ];
 
@@ -112,10 +112,14 @@ export default function LandingPage() {
 
       {/* Warm Ivory & Terracotta Coral Editorial Hero */}
       <div className="relative bg-[#faf8f5] text-[#0f172a] overflow-hidden border-b border-[#e5dfd5]">
-        {/* Soft warm editorial radial glows (coral, minimal sage green, soft yellow) */}
+        {/* Soft warm editorial radial glows (coral, navy blue, minimal sage green, soft yellow) */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -top-24 -right-24 h-[460px] w-[460px] rounded-full bg-[#e05a47]/10 blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-24 right-1/4 h-[380px] w-[380px] rounded-full bg-[#1b3b6f]/12 blur-3xl"
         />
         <div
           aria-hidden="true"
@@ -266,7 +270,7 @@ export default function LandingPage() {
                 className="rounded-2xl bg-white border border-[#e5dfd5] p-5 flex flex-col justify-between gap-5 hover:border-[#e05a47] hover:shadow-md transition-all"
               >
                 <div>
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0f172a] text-[#faf8f5]">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1b3b6f] text-[#faf8f5]">
                     {p.icon}
                   </div>
                   <h3 className="mt-4 text-base font-bold text-[#0f172a]">{p.role}</h3>
@@ -282,7 +286,7 @@ export default function LandingPage() {
       </section>
 
       {/* Footer */}
-      <footer className="bg-[#0f172a] text-[#a9b0be] border-t border-[#1e293b]">
+      <footer className="bg-[#122647] text-[#c7d2e5] border-t border-[#1b3b6f]">
         <div className="mx-auto flex max-w-7xl flex-col sm:flex-row items-start sm:items-center justify-between gap-4 px-6 py-8 text-xs">
           <div className="flex items-center gap-2 text-[#faf8f5] font-semibold">
             <CheckCircle2 className="h-4 w-4 text-[#2e8b67]" />
