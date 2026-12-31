@@ -49,6 +49,22 @@ def _resolve_smtp_credentials(sender_role: str) -> tuple[str, str, str, str]:
     return sys_user, sys_pass, sys_from, role_from
 
 
+ROLE_DISPLAY_NAMES = {
+    "system": "System Support | HealSync AI",
+    "admin": "Admin Desk | HealSync AI",
+    "doctor": "Doctor | HealSync AI",
+    "pharmacy": "Pharmacy | HealSync AI",
+    "lab": "Diagnostics Lab | HealSync AI",
+    "patient": "Patient | HealSync AI",
+}
+
+
+def _format_sender_header(sender_role: str, addr: str) -> str:
+    clean = sanitize_header(addr)
+    display = ROLE_DISPLAY_NAMES.get(sender_role, "HealSync AI")
+    return f"{display} <{clean}>" if clean else display
+
+
 def _attach_files(msg: EmailMessage, attachments: list[str] | None) -> None:
     for file_path in attachments or []:
         p = Path(file_path)
@@ -106,7 +122,7 @@ def send_email(
 
     if smtp_host and clean_recipient:
         msg = EmailMessage()
-        msg["From"] = sanitize_header(smtp_from)
+        msg["From"] = _format_sender_header(sender_role, smtp_from)
         msg["To"] = clean_recipient
         msg["Subject"] = clean_subject
         if reply_to and reply_to != smtp_from:
@@ -139,7 +155,7 @@ def send_email(
                 if sys_user and sys_pass and sys_user != smtp_user:
                     try:
                         fb = EmailMessage()
-                        fb["From"] = sanitize_header(sys_from)
+                        fb["From"] = _format_sender_header(sender_role, sys_from)
                         fb["To"] = clean_recipient
                         fb["Subject"] = clean_subject
                         if reply_to:

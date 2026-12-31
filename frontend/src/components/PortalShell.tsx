@@ -11,6 +11,8 @@ import {
   X,
 } from "lucide-react";
 import { AuthUser, apiFetch, clearSession } from "@/lib/api";
+import { PulseControls } from "@/components/PulsePanel";
+import { ThemeToggle } from "@/components/ThemeProvider";
 
 export interface NavItem {
   id: string;
@@ -225,7 +227,7 @@ export function PortalShell({
   );
 
   return (
-    <div className="flex min-h-screen bg-[#f8fafc] text-[#0f172a]">
+    <div className="flex min-h-screen bg-[var(--bg)] text-[var(--ink)]">
       <aside className="hidden lg:block w-64 shrink-0 sticky top-0 h-screen">
         {sidebarContent}
       </aside>
@@ -238,20 +240,22 @@ export function PortalShell({
       )}
 
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-slate-200 bg-white/95 backdrop-blur px-4 sm:px-8 h-16">
+        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-[var(--border)] bg-[var(--surface)]/95 backdrop-blur px-4 sm:px-8 h-16">
           <div className="flex items-center gap-3 min-w-0">
             <button
               onClick={() => setDrawerOpen(true)}
-              className="lg:hidden rounded-lg border border-slate-200 bg-white p-2 text-slate-700 hover:bg-slate-50"
+              className="lg:hidden rounded-lg border border-[var(--border)] bg-[var(--surface)] p-2 text-[var(--ink)] hover:bg-[var(--surface-muted)]"
               aria-label="Open navigation"
             >
               <Menu className="h-4 w-4" />
             </button>
-            <h1 className="truncate text-base sm:text-lg font-bold tracking-tight text-slate-900">
+            <h1 className="truncate text-base sm:text-lg font-bold tracking-tight text-[var(--ink)]">
               {portalName}
             </h1>
           </div>
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
+            <PulseControls user={user} />
+            <ThemeToggle />
             <button
               onClick={openDemoPicker}
               disabled={Boolean(demoBusy)}
@@ -260,9 +264,6 @@ export function PortalShell({
               <Play className="h-3.5 w-3.5" />
               {demoBusy ? "Running..." : "Run Demo"}
             </button>
-            <span className="hidden sm:inline font-mono text-xs font-medium rounded-md border border-slate-200 bg-slate-100 px-2.5 py-1 text-slate-700">
-              {user.linked_entity_id || user.user_id}
-            </span>
           </div>
         </header>
 
