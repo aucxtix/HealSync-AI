@@ -19,6 +19,7 @@ import StaggeredMenu from "@/components/StaggeredMenu";
 import ReflectiveCard from "@/components/ReflectiveCard";
 import { BrutalButton, DialLoader, MorphButton, NeonSwitch } from "@/components/UiverseElements";
 import WorkflowShowcase from "@/components/WorkflowShowcase";
+import DepthText from "@/components/DepthText";
 
 const MENU_ITEMS = [
   { label: "Home", ariaLabel: "Go to home", link: "#top" },
@@ -151,9 +152,22 @@ export default function LandingPage() {
                 <ShinyText>Multi-Agent Continuity of Care Platform</ShinyText>
               </div>
 
+              <div className="mt-5 mb-2">
+                <DepthText
+                  text="HealSync AI"
+                  layers={20}
+                  depth={1.6}
+                  faceColor="#0f172a"
+                  depthColor="#e05a47"
+                  hoverPush={0.5}
+                  fontSize="clamp(2.4rem, 5.2vw, 4rem)"
+                  tilt={6}
+                />
+              </div>
+
               <SplitText
                 text="Healthcare that stays connected after the consultation."
-                className="mt-7 text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.06] text-[#0f172a]"
+                className="mt-4 text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight leading-[1.08] text-[#0f172a]"
                 delay={36}
               />
 
@@ -223,7 +237,19 @@ export default function LandingPage() {
               <div className="inline-flex items-center gap-2 rounded-full border border-[#1b3b6f]/25 bg-[#1b3b6f]/8 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#1b3b6f] mb-4">
                 Interactive 8-Stage Architecture
               </div>
-              <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#0f172a]">
+              <div className="mb-3">
+                <DepthText
+                  text="Workflow"
+                  layers={18}
+                  depth={1.5}
+                  faceColor="#0f172a"
+                  depthColor="#2e8b67"
+                  hoverPush={0.45}
+                  fontSize="clamp(2.2rem, 4.6vw, 3.6rem)"
+                  tilt={5.5}
+                />
+              </div>
+              <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#0f172a]">
                 Hover to explore the entire workflow
               </h2>
               <p className="mt-3 text-base text-[#5c6470]">
@@ -258,7 +284,19 @@ export default function LandingPage() {
         <div className="mx-auto max-w-7xl px-6 py-24">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div className="max-w-2xl">
-              <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#0f172a]">
+              <div className="mb-3">
+                <DepthText
+                  text="5 Portals"
+                  layers={18}
+                  depth={1.5}
+                  faceColor="#1b3b6f"
+                  depthColor="#e6b43c"
+                  hoverPush={0.45}
+                  fontSize="clamp(2.2rem, 4.6vw, 3.6rem)"
+                  tilt={5.5}
+                />
+              </div>
+              <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#0f172a]">
                 Dedicated workspaces for every care role
               </h2>
               <p className="mt-3 text-base text-[#5c6470]">
@@ -293,8 +331,33 @@ export default function LandingPage() {
         </div>
       </section>
 
+      {/* Pre-Footer DepthText Banner */}
+      <section className="bg-[#122647] border-t border-[#1b3b6f] py-16 px-6">
+        <div className="mx-auto max-w-7xl flex flex-col lg:flex-row items-center justify-between gap-8">
+          <div className="text-center lg:text-left">
+            <DepthText
+              text="Connected Care"
+              layers={22}
+              depth={1.7}
+              faceColor="#faf8f5"
+              depthColor="#e05a47"
+              hoverPush={0.5}
+              float
+              fontSize="clamp(2.2rem, 5.2vw, 4rem)"
+              tilt={6}
+            />
+            <p className="mt-4 text-sm text-[#c7d2e5] max-w-xl">
+              From deterministic emergency triage to versioned prescriptions, voice reminders, and full audit trails—explore every portal live.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-5">
+            <BrutalButton href="/login" label="Open Portal" hoverLabel="Let's Go" />
+          </div>
+        </div>
+      </section>
+
       {/* Footer */}
-      <footer className="bg-[#122647] text-[#c7d2e5] border-t border-[#1b3b6f]">
+      <footer className="bg-[#0f172a] text-[#c7d2e5] border-t border-[#1e293b]">
         <div className="mx-auto flex max-w-7xl flex-col sm:flex-row items-start sm:items-center justify-between gap-4 px-6 py-8 text-xs">
           <div className="flex items-center gap-2 text-[#faf8f5] font-semibold">
             <CheckCircle2 className="h-4 w-4 text-[#2e8b67]" />

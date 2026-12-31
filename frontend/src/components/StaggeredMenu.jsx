@@ -50,8 +50,7 @@ export const StaggeredMenu = ({
       const plusH = plusHRef.current;
       const plusV = plusVRef.current;
       const icon = iconRef.current;
-      const textInner = textInnerRef.current;
-      if (!panel || !plusH || !plusV || !icon || !textInner) return;
+      if (!panel || !plusH || !plusV || !icon) return;
 
       const preLayers = preContainer ? Array.from(preContainer.querySelectorAll('.sm-prelayer')) : [];
       preLayerElsRef.current = preLayers;
@@ -62,7 +61,6 @@ export const StaggeredMenu = ({
       gsap.set(plusH, { transformOrigin: '50% 50%', rotate: 0 });
       gsap.set(plusV, { transformOrigin: '50% 50%', rotate: 90 });
       gsap.set(icon, { rotate: 0, transformOrigin: '50% 50%' });
-      gsap.set(textInner, { yPercent: 0 });
       if (toggleBtnRef.current) gsap.set(toggleBtnRef.current, { color: menuButtonColor });
     });
     return () => ctx.revert();
@@ -198,20 +196,8 @@ export const StaggeredMenu = ({
     [openMenuButtonColor, menuButtonColor, changeMenuColorOnOpen]
   );
 
-  const animateText = useCallback(opening => {
-    if (!textInnerRef.current) return;
-    textCycleAnimRef.current?.kill();
-    const currentLabel = opening ? 'Menu' : 'Close';
-    const targetLabel = opening ? 'Close' : 'Menu';
-    const seq = [currentLabel, targetLabel, currentLabel, targetLabel, targetLabel];
-    setTextLines(seq);
-    gsap.set(textInnerRef.current, { yPercent: 0 });
-    const finalShift = ((seq.length - 1) / seq.length) * 100;
-    textCycleAnimRef.current = gsap.to(textInnerRef.current, {
-      yPercent: -finalShift,
-      duration: 0.55,
-      ease: 'power4.out'
-    });
+  const animateText = useCallback(() => {
+    // Label renders directly from `open` state so it never clips or gets stuck.
   }, []);
 
   const toggleMenu = useCallback(() => {
@@ -300,10 +286,8 @@ export const StaggeredMenu = ({
           onClick={toggleMenu}
           type="button"
         >
-          <span className="sm-toggle-textWrap" aria-hidden="true">
-            <span ref={textInnerRef} className="sm-toggle-textInner">
-              <span className="sm-toggle-line">{open ? 'Close' : 'Menu'}</span>
-            </span>
+          <span className="text-[13px] font-semibold leading-none tracking-wide">
+            {open ? 'Close' : 'Menu'}
           </span>
           <span ref={iconRef} className="sm-icon" aria-hidden="true">
             <span ref={plusHRef} className="sm-icon-line" />
