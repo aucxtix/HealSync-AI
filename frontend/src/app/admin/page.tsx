@@ -1,0 +1,334 @@
+"use client";
+
+import React, { useCallback, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import {
+  Activity,
+  Bot,
+  Download,
+  LayoutDashboard,
+  Mail,
+  RefreshCw,
+  ShieldAlert,
+  Users,
+} from "lucide-react";
+import { API_BASE, AuthUser, apiFetch, getStoredUser, getToken } from "@/lib/api";
+import { MetricTile, NavItem, PortalShell, StatusBadge, Toast } from "@/components/PortalShell";
+
+export default function AdminPortal() {
+  const router = useRouter();
+  const [user, setUser] = useState<AuthUser | null>(null);
+  const [tab, setTab] = useState("overview");
+  const [overview, setOverview] = useState<Record<string, unknown> | null>(null);
+  const [users, setUsers] = useState<Array<Record<string, string>>>([]);
+  const [audit, setAudit] = useState<Array<Record<string, string>>>([]);
+  const [tasks, setTasks] = useState<Array<Record<string, string>>>([]);
+  const [emails, setEmails] = useState<Array<Record<string, string>>>([]);
+  const [auditSearch, setAuditSearch] = useState("");
+  const [agentBusy, setAgentBusy] = useState(false);
+  const [agentSteps, setAgentSteps] = useState<Array<{ step: string; status: string; detail: string }> | null>(null);
+  const [toast, setToast] = useState<{ msg: string; type: "ok" | "error" }>({ msg: "", type: "ok" });
+
+  const notify = (msg: string, type: "ok" | "error" = "ok") => setToast({ msg, type });
+
+  const loadAll = useCallback(async () => {
+    try {
+      const [ov, us, au, tk, em] = await Promise.all([
+        apiFetch<Record<string, unknown>>("/api/admin/overview"),
+        apiFetch<{ items: Array<Record<string, string>> }>("/api/admin/users"),
+        apiFetch<{ items: Array<Record<string, string>> }>("/api/admin/audit?limit=100"),
+        apiFetch<{ items: Array<Record<string, string>> }>("/api/admin/tasks"),
+        apiFetch<{ items: Array<Record<string, string>> }>("/api/admin/notifications"),
+      ]);
+      setOverview(ov);
+      setUsers(us.items);
+      setAudit(au.items);
+      setTasks(tk.items);
+      setEmails(em.items);
+    } catch (err) {
+      notify(err instanceof Error ? err.message : "Failed to load admin overview.", "error");
+    }
+  }, []);
+
+  useEffect(() => {
+    const stored = getStoredUser();
+    if (!stored || stored.role !== "admin") {
+      router.push("/login");
+      return;
+    }
+    setUser(stored);
+    loadAll();
+  }, [router, loadAll]);
+
+  if (!user || !overview) {
+    return <div className="min-h-screen flex items-center justify-center bg-[#f8fafc] text-sm text-[#475569]">Loading admin command centre...</div>;
+  }
+
+  const counts = overview.counts as Record<string, number>;
+  const integrations = overview.integrations as Record<string, { mode: string; status: string; detail: string }>;
+
+  const navItems: NavItem[] = [
+    { id: "overview", label: "Command Centre", icon: <LayoutDashboard className="w-4 h-4" /> },
+    { id: "users", label: "Accounts & RBAC", icon: <Users className="w-4 h-4" /> },
+    { id: "tasks", label: "AI Tasks & Healing", icon: <Bot className="w-4 h-4" />, badge: counts.failed_workflows },
+    { id: "audit", label: "Global Audit Log", icon: <ShieldAlert className="w-4 h-4" /> },
+    { id: "emails", label: "Email Outbox", icon: <Mail className="w-4 h-4" /> },
+  ];
+
+  async function toggleUserStatus(uid: string, current: string) {
+    const next = current === "active" ? "suspended" : "active";
+    try {
+      await apiFetch(`/api/admin/users/${uid}`, { method: "PATCH", body: JSON.stringify({ status: next }) });
+      notify(`Account ${uid} set to ${next}`);
+      loadAll();
+    } catch (err) {
+      notify(err instanceof Error ? err.message : "Update failed.", "error");
+    }
+  }
+
+  async function handleRunAgent() {
+    setAgentBusy(true);
+    try {
+      const res = await apiFetch<{ overall: string; steps: Array<{ step: string; status: string; detail: string }> }>("/api/admin/run-agent", { method: "POST" });
+      setAgentSteps(res.steps);
+      notify(`Agent workflow check complete (${res.overall}).`);
+      loadAll();
+    } catch (err) {
+      notify(err instanceof Error ? err.message : "Agent run failed.", "error");
+    } finally {
+      setAgentBusy(false);
+    }
+  }
+
+  async function handleSendDue() {
+    try {
+      const res = await apiFetch<{ sent_count: number }>("/api/admin/reminders/send-due", { method: "POST" });
+      notify(`Dispatched ${res.sent_count} due reminder(s).`);
+      loadAll();
+    } catch (err) {
+      notify(err instanceof Error ? err.message : "Reminder dispatch failed.", "error");
+    }
+  }
+
+  async function handleHeal() {
+    try {
+      const res = await apiFetch<{ result: Record<string, string> }>("/api/admin/heal", { method: "POST" });
+      notify(res.result.message || `Healing cycle: ${res.result.status || "complete"}`);
+      loadAll();
+    } catch (err) {
+      notify(err instanceof Error ? err.message : "Healing failed.", "error");
+    }
+  }
+
+  async function handleRetryTask(taskId: string) {
+    try {
+      await apiFetch(`/api/admin/tasks/${taskId}/retry`, { method: "POST" });
+      notify(`Task ${taskId} queued for retry.`);
+      loadAll();
+    } catch (err) {
+      notify(err instanceof Error ? err.message : "Retry failed.", "error");
+    }
+  }
+
+  async function handleExportAudit() {
+    const resp = await fetch(`${API_BASE}/api/admin/audit/export`, {
+      headers: { Authorization: `Bearer ${getToken()}` },
+    });
+    if (!resp.ok) return notify("Export failed.", "error");
+    const blob = await resp.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "healsync_audit_log.csv";
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  const filteredAudit = audit.filter((a) =>
+    `${a.actor} ${a.action} ${a.entity} ${a.details}`.toLowerCase().includes(auditSearch.toLowerCase())
+  );
+
+  return (
+    <PortalShell user={user} portalName="Admin Command Centre" roleLabel="Administrator" navItems={navItems} activeTab={tab} onTabChange={setTab}>
+      {tab === "overview" && (
+        <div className="space-y-6">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <MetricTile label="Patients" value={counts.patients} />
+            <MetricTile label="Doctors" value={counts.doctors} />
+            <MetricTile label="Active Prescriptions" value={counts.active_prescriptions} tone="teal" />
+            <MetricTile label="Failed Workflows" value={counts.failed_workflows} tone="danger" />
+            <MetricTile label="Appointments" value={counts.appointments} />
+            <MetricTile label="Pharmacies" value={counts.pharmacies} />
+            <MetricTile label="Emergency Requests" value={counts.emergency_requests} tone="danger" />
+            <MetricTile label="Emails Logged/Sent" value={counts.emails_sent} icon={<Activity className="w-4 h-4" />} />
+          </div>
+
+          <div className="flex flex-wrap gap-3">
+            <button onClick={handleRunAgent} disabled={agentBusy} className="hs-btn-primary">
+              <Bot className="w-4 h-4" />
+              {agentBusy ? "Running Agent..." : "Run Agent Workflow"}
+            </button>
+            <button onClick={handleSendDue} className="hs-btn-teal"><Mail className="w-4 h-4" /> Dispatch due reminders</button>
+            <button onClick={handleHeal} className="hs-btn-ghost"><RefreshCw className="w-4 h-4" /> Run self-healing cycle</button>
+          </div>
+
+          {agentSteps && (
+            <div className="hs-card p-5 border-[#99f6e4] bg-[#f0fdfa]/45">
+              <h2 className="text-sm font-semibold text-[#0f172a] mb-3">Live Agent Workflow Verification</h2>
+              <div className="grid gap-2 sm:grid-cols-2">
+                {agentSteps.map((s, i) => (
+                  <div key={i} className="flex items-start justify-between gap-3 rounded-lg bg-white border border-[#e2e8f0] p-3 text-xs">
+                    <div>
+                      <div className="font-semibold text-[#0f172a]">{s.step}</div>
+                      <div className="text-[#475569] mt-0.5">{s.detail}</div>
+                    </div>
+                    <StatusBadge status={s.status} />
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div className="hs-card p-6">
+            <h2 className="text-base font-semibold text-[#0f172a] mb-4">External Integration Status (Truthful)</h2>
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {Object.entries(integrations).map(([key, info]) => (
+                <div key={key} className="rounded-lg border border-[#e2e8f0] p-4 flex flex-col justify-between gap-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-semibold uppercase text-[#334155]">{key.replace(/_/g, " ")}</span>
+                    <StatusBadge status={info.mode} />
+                  </div>
+                  <div className="text-xs text-[#475569]">{info.detail}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {tab === "users" && (
+        <div className="hs-card overflow-x-auto">
+          <table className="w-full text-sm text-left">
+            <thead className="border-b border-[#e2e8f0] bg-[#f1f5f9]/50 text-xs uppercase text-[#475569]">
+              <tr>
+                <th className="p-4">Name</th>
+                <th className="p-4">Email</th>
+                <th className="p-4">Role</th>
+                <th className="p-4">Status</th>
+                <th className="p-4 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {users.map((u) => (
+                <tr key={u.user_id} className="border-b border-[#f1f5f9]">
+                  <td className="p-4 font-medium">{u.name}</td>
+                  <td className="p-4 text-xs text-[#475569]">{u.email}</td>
+                  <td className="p-4 capitalize">{u.role.replace("_", " ")}</td>
+                  <td className="p-4"><StatusBadge status={u.status} /></td>
+                  <td className="p-4 text-right">
+                    <button onClick={() => toggleUserStatus(u.user_id, u.status)} className="hs-btn-ghost text-xs py-1 px-2.5">
+                      {u.status === "active" ? "Suspend" : "Reactivate"}
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {tab === "tasks" && (
+        <div className="hs-card overflow-x-auto">
+          <table className="w-full text-sm text-left">
+            <thead className="border-b border-[#e2e8f0] bg-[#f1f5f9]/50 text-xs uppercase text-[#475569]">
+              <tr>
+                <th className="p-4">Task ID</th>
+                <th className="p-4">Type</th>
+                <th className="p-4">Summary</th>
+                <th className="p-4">Status</th>
+                <th className="p-4 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {tasks.map((t) => (
+                <tr key={t.task_id} className="border-b border-[#f1f5f9]">
+                  <td className="p-4 font-mono text-xs">{t.task_id}</td>
+                  <td className="p-4 text-xs">{t.type}</td>
+                  <td className="p-4 text-xs">{t.summary}</td>
+                  <td className="p-4"><StatusBadge status={t.status} /></td>
+                  <td className="p-4 text-right">
+                    {(t.status === "failed" || t.status === "escalated") && (
+                      <button onClick={() => handleRetryTask(t.task_id)} className="hs-btn-ghost text-xs py-1 px-2">Retry</button>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {tab === "audit" && (
+        <div className="space-y-4">
+          <div className="flex flex-wrap gap-3 justify-between">
+            <input className="hs-input max-w-sm" placeholder="Filter audit log..." value={auditSearch} onChange={(e) => setAuditSearch(e.target.value)} />
+            <button onClick={handleExportAudit} className="hs-btn-ghost"><Download className="w-4 h-4" /> Export CSV</button>
+          </div>
+          <div className="hs-card overflow-x-auto">
+            <table className="w-full text-xs text-left">
+              <thead className="border-b border-[#e2e8f0] bg-[#f1f5f9]/50 uppercase text-[#475569]">
+                <tr>
+                  <th className="p-3">Time</th>
+                  <th className="p-3">Actor</th>
+                  <th className="p-3">Action</th>
+                  <th className="p-3">Entity</th>
+                  <th className="p-3">Details</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredAudit.map((a, i) => (
+                  <tr key={i} className="border-b border-[#f1f5f9]">
+                    <td className="p-3 font-mono whitespace-nowrap">{a.created_at}</td>
+                    <td className="p-3 font-mono">{a.actor}</td>
+                    <td className="p-3 font-semibold">{a.action}</td>
+                    <td className="p-3 font-mono">{a.entity}</td>
+                    <td className="p-3 text-[#475569]">{a.details}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {tab === "emails" && (
+        <div className="hs-card overflow-x-auto">
+          <table className="w-full text-xs text-left">
+            <thead className="border-b border-[#e2e8f0] bg-[#f1f5f9]/50 uppercase text-[#475569]">
+              <tr>
+                <th className="p-3">Time</th>
+                <th className="p-3">Role</th>
+                <th className="p-3">Recipient</th>
+                <th className="p-3">Subject</th>
+                <th className="p-3">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {emails.map((e, i) => (
+                <tr key={i} className="border-b border-[#f1f5f9]">
+                  <td className="p-3 font-mono whitespace-nowrap">{e.created_at}</td>
+                  <td className="p-3 capitalize">{e.sender_role}</td>
+                  <td className="p-3">{e.recipient}</td>
+                  <td className="p-3 font-medium">{e.subject}</td>
+                  <td className="p-3"><StatusBadge status={e.delivery_status} /></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      <Toast message={toast.msg} type={toast.type} onClose={() => setToast({ msg: "", type: "ok" })} />
+    </PortalShell>
+  );
+}

@@ -1,0 +1,124 @@
+"use client";
+
+import React, { useCallback, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { CheckCircle2, LayoutDashboard, Microscope, Settings } from "lucide-react";
+import { AuthUser, apiFetch, getStoredUser } from "@/lib/api";
+import { MetricTile, NavItem, PortalShell, StatusBadge, Toast } from "@/components/PortalShell";
+
+const COLLECTION_STATES = ["assigned", "accepted", "sample_collected", "processing", "completed", "cancelled"];
+
+export default function LabPortal() {
+  const router = useRouter();
+  const [user, setUser] = useState<AuthUser | null>(null);
+  const [tab, setTab] = useState("collections");
+  const [collections, setCollections] = useState<Array<Record<string, string>>>([]);
+  const [stats, setStats] = useState<Record<string, number>>({ assigned: 0, pending: 0, completed: 0 });
+  const [area, setArea] = useState("Mumbai");
+  const [available, setAvailable] = useState(true);
+  const [toast, setToast] = useState<{ msg: string; type: "ok" | "error" }>({ msg: "", type: "ok" });
+
+  const notify = (msg: string, type: "ok" | "error" = "ok") => setToast({ msg, type });
+
+  const loadAll = useCallback(async () => {
+    try {
+      const d = await apiFetch<{ technician: { area: string; available: number } | null; collections: Array<Record<string, string>>; stats: Record<string, number> }>("/api/lab/dashboard");
+      setCollections(d.collections);
+      setStats(d.stats);
+      if (d.technician) {
+        setArea(d.technician.area);
+        setAvailable(Boolean(d.technician.available));
+      }
+    } catch (err) {
+      notify(err instanceof Error ? err.message : "Failed to load lab portal.", "error");
+    }
+  }, []);
+
+  useEffect(() => {
+    const stored = getStoredUser();
+    if (!stored || stored.role !== "lab_tech") {
+      router.push("/login");
+      return;
+    }
+    setUser(stored);
+    loadAll();
+  }, [router, loadAll]);
+
+  if (!user) return null;
+
+  const navItems: NavItem[] = [
+    { id: "collections", label: "Assigned Collections", icon: <Microscope className="w-4 h-4" /> },
+    { id: "availability", label: "Service Area & Status", icon: <Settings className="w-4 h-4" /> },
+  ];
+
+  async function handleStatus(taskId: string, status: string) {
+    try {
+      await apiFetch(`/api/lab/collections/${taskId}/status`, { method: "PATCH", body: JSON.stringify({ status }) });
+      notify(`Updated ${taskId} to ${status}`);
+      loadAll();
+    } catch (err) {
+      notify(err instanceof Error ? err.message : "Update failed.", "error");
+    }
+  }
+
+  async function handleSaveAvailability(e: React.FormEvent) {
+    e.preventDefault();
+    try {
+      await apiFetch("/api/lab/availability", { method: "PATCH", body: JSON.stringify({ area, available }) });
+      notify("Availability updated.");
+    } catch (err) {
+      notify(err instanceof Error ? err.message : "Failed to save availability.", "error");
+    }
+  }
+
+  return (
+    <PortalShell user={user} portalName="Lab Technician Workspace" roleLabel="Lab Technician Portal" navItems={navItems} activeTab={tab} onTabChange={setTab}>
+      <div className="grid gap-4 sm:grid-cols-3 mb-6">
+        <MetricTile label="Assigned Collections" value={stats.assigned} icon={<LayoutDashboard className="w-4 h-4" />} />
+        <MetricTile label="Pending Visits" value={stats.pending} />
+        <MetricTile label="Completed" value={stats.completed} tone="teal" icon={<CheckCircle2 className="w-4 h-4" />} />
+      </div>
+
+      {tab === "collections" && (
+        <div className="hs-card p-6 space-y-3">
+          <h2 className="text-base font-semibold text-[#0f172a]">Home Sample Collections</h2>
+          {collections.length === 0 ? (
+            <p className="text-sm text-[#475569]">No sample collections assigned yet.</p>
+          ) : (
+            collections.map((c) => (
+              <div key={c.task_id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-lg border border-[#e2e8f0] p-4">
+                <div>
+                  <div className="text-sm font-semibold">{c.summary}</div>
+                  <div className="text-xs text-[#475569]">{c.patient_name} ({c.patient_id}) • {c.location} • {c.scheduled_time}</div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <StatusBadge status={c.status} />
+                  <select className="hs-input w-40 text-xs py-1.5" value={c.status} onChange={(e) => handleStatus(c.task_id, e.target.value)}>
+                    {COLLECTION_STATES.map((st) => <option key={st} value={st}>{st}</option>)}
+                  </select>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+      )}
+
+      {tab === "availability" && (
+        <form onSubmit={handleSaveAvailability} className="hs-card p-6 max-w-md space-y-4">
+          <h2 className="text-base font-semibold text-[#0f172a]">Technician Availability</h2>
+          <div>
+            <label className="block text-xs font-semibold mb-1">Service Area</label>
+            <input className="hs-input" value={area} onChange={(e) => setArea(e.target.value)} />
+          </div>
+          <label className="flex items-center gap-2 text-sm">
+            <input type="checkbox" checked={available} onChange={(e) => setAvailable(e.target.checked)} />
+            Available for home sample collections
+          </label>
+          <button type="submit" className="hs-btn-primary">Save availability</button>
+        </form>
+      )}
+
+      <Toast message={toast.msg} type={toast.type} onClose={() => setToast({ msg: "", type: "ok" })} />
+    </PortalShell>
+  );
+}

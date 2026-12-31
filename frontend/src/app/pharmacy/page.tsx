@@ -1,0 +1,178 @@
+"use client";
+
+import React, { useCallback, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { AlertTriangle, LayoutDashboard, Package, Pill, Plus, Trash2 } from "lucide-react";
+import { AuthUser, apiFetch, getStoredUser } from "@/lib/api";
+import { MetricTile, NavItem, PortalShell, StatusBadge, Toast } from "@/components/PortalShell";
+
+const DELIVERY_STATES = ["Pharmacy Notified", "Order Confirmed", "Processing", "Out for Delivery", "Delivered"];
+
+export default function PharmacyPortal() {
+  const router = useRouter();
+  const [user, setUser] = useState<AuthUser | null>(null);
+  const [tab, setTab] = useState("overview");
+  const [stock, setStock] = useState<Array<{ id: number; pharmacy_id: string; pharmacy_name: string; medicine: string; quantity: number }>>([]);
+  const [orders, setOrders] = useState<Array<{ task_id: string; patient_id: string; summary: string; status: string; payload_obj?: Record<string, string> }>>([]);
+  const [stats, setStats] = useState<Record<string, number>>({ total_skus: 0, low_stock_count: 0, total_orders: 0, delivered_count: 0 });
+  const [newMed, setNewMed] = useState("");
+  const [newQty, setNewQty] = useState("25");
+  const [toast, setToast] = useState<{ msg: string; type: "ok" | "error" }>({ msg: "", type: "ok" });
+
+  const notify = (msg: string, type: "ok" | "error" = "ok") => setToast({ msg, type });
+
+  const loadAll = useCallback(async () => {
+    try {
+      const [d, s] = await Promise.all([
+        apiFetch<{ stats: Record<string, number>; orders: typeof orders }>("/api/pharmacy/dashboard"),
+        apiFetch<{ items: typeof stock }>("/api/pharmacy/stock"),
+      ]);
+      setStats(d.stats);
+      setOrders(d.orders);
+      setStock(s.items);
+    } catch (err) {
+      notify(err instanceof Error ? err.message : "Failed to load pharmacy data.", "error");
+    }
+  }, []);
+
+  useEffect(() => {
+    const stored = getStoredUser();
+    if (!stored || stored.role !== "pharmacist") {
+      router.push("/login");
+      return;
+    }
+    setUser(stored);
+    loadAll();
+  }, [router, loadAll]);
+
+  if (!user) return null;
+
+  const navItems: NavItem[] = [
+    { id: "overview", label: "Overview", icon: <LayoutDashboard className="w-4 h-4" /> },
+    { id: "inventory", label: "Medicine Inventory", icon: <Pill className="w-4 h-4" />, badge: stats.low_stock_count },
+    { id: "orders", label: "Orders & Delivery", icon: <Package className="w-4 h-4" /> },
+  ];
+
+  async function handleAddStock(e: React.FormEvent) {
+    e.preventDefault();
+    try {
+      await apiFetch("/api/pharmacy/stock", { method: "POST", body: JSON.stringify({ medicine: newMed, quantity: Number(newQty) }) });
+      notify("Medicine added to inventory.");
+      setNewMed("");
+      loadAll();
+    } catch (err) {
+      notify(err instanceof Error ? err.message : "Failed to add medicine.", "error");
+    }
+  }
+
+  async function handleUpdateQty(id: number, qty: number) {
+    try {
+      await apiFetch(`/api/pharmacy/stock/${id}`, { method: "PATCH", body: JSON.stringify({ quantity: Math.max(0, qty) }) });
+      notify("Stock updated.");
+      loadAll();
+    } catch (err) {
+      notify(err instanceof Error ? err.message : "Failed to update stock.", "error");
+    }
+  }
+
+  async function handleDeleteStock(id: number) {
+    try {
+      await apiFetch(`/api/pharmacy/stock/${id}`, { method: "DELETE" });
+      notify("Medicine deleted.");
+      loadAll();
+    } catch (err) {
+      notify(err instanceof Error ? err.message : "Failed to delete medicine.", "error");
+    }
+  }
+
+  async function handleOrderStatus(taskId: string, status: string) {
+    try {
+      await apiFetch(`/api/pharmacy/orders/${taskId}/status`, { method: "PATCH", body: JSON.stringify({ status }) });
+      notify(`Order ${taskId} updated to ${status}`);
+      loadAll();
+    } catch (err) {
+      notify(err instanceof Error ? err.message : "Failed to update delivery status.", "error");
+    }
+  }
+
+  return (
+    <PortalShell user={user} portalName="Pharmacy Fulfilment" roleLabel="Pharmacist Portal" navItems={navItems} activeTab={tab} onTabChange={setTab}>
+      {tab === "overview" && (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <MetricTile label="Total SKUs" value={stats.total_skus} icon={<Pill className="w-4 h-4" />} />
+          <MetricTile label="Low Stock Alerts" value={stats.low_stock_count} tone="danger" icon={<AlertTriangle className="w-4 h-4" />} />
+          <MetricTile label="Total Orders" value={stats.total_orders} icon={<Package className="w-4 h-4" />} />
+          <MetricTile label="Delivered" value={stats.delivered_count} tone="teal" />
+        </div>
+      )}
+
+      {tab === "inventory" && (
+        <div className="space-y-6">
+          <form onSubmit={handleAddStock} className="hs-card p-5 flex flex-wrap gap-3">
+            <input className="hs-input flex-1 min-w-[200px]" placeholder="Medicine name" required value={newMed} onChange={(e) => setNewMed(e.target.value)} />
+            <input type="number" min={0} className="hs-input w-32" value={newQty} onChange={(e) => setNewQty(e.target.value)} />
+            <button type="submit" className="hs-btn-primary"><Plus className="w-4 h-4" /> Add medicine</button>
+          </form>
+          <div className="hs-card overflow-x-auto">
+            <table className="w-full text-sm text-left">
+              <thead className="border-b border-[#e2e8f0] bg-[#f1f5f9]/50 text-xs uppercase text-[#475569]">
+                <tr>
+                  <th className="p-4">Pharmacy</th>
+                  <th className="p-4">Medicine</th>
+                  <th className="p-4">Quantity</th>
+                  <th className="p-4">Status</th>
+                  <th className="p-4 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {stock.map((s) => (
+                  <tr key={s.id} className="border-b border-[#f1f5f9]">
+                    <td className="p-4 text-xs text-[#475569]">{s.pharmacy_name}</td>
+                    <td className="p-4 font-medium">{s.medicine}</td>
+                    <td className="p-4 font-mono">{s.quantity}</td>
+                    <td className="p-4"><StatusBadge status={s.quantity === 0 ? "out of stock" : s.quantity <= 5 ? "low stock" : "active"} /></td>
+                    <td className="p-4 text-right space-x-2">
+                      <button onClick={() => handleUpdateQty(s.id, s.quantity + 10)} className="hs-btn-ghost text-xs py-1 px-2">+10</button>
+                      <button onClick={() => handleUpdateQty(s.id, s.quantity - 1)} className="hs-btn-ghost text-xs py-1 px-2">-1</button>
+                      <button onClick={() => handleDeleteStock(s.id)} className="text-[#b91c1c]" aria-label="Delete"><Trash2 className="w-4 h-4 inline" /></button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {tab === "orders" && (
+        <div className="hs-card p-6 space-y-4">
+          <h2 className="text-base font-semibold text-[#0f172a]">Prescription Order Queue</h2>
+          {orders.length === 0 ? (
+            <p className="text-sm text-[#475569]">No pharmacy orders yet.</p>
+          ) : (
+            orders.map((o) => (
+              <div key={o.task_id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-lg border border-[#e2e8f0] p-4">
+                <div>
+                  <div className="text-sm font-semibold">{o.summary}</div>
+                  <div className="text-xs font-mono text-[#475569]">{o.task_id} • Patient: {o.patient_id}</div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <StatusBadge status={o.payload_obj?.delivery_status || o.status} />
+                  <select
+                    className="hs-input w-44 text-xs py-1.5"
+                    value={o.payload_obj?.delivery_status || "Order Confirmed"}
+                    onChange={(e) => handleOrderStatus(o.task_id, e.target.value)}
+                  >
+                    {DELIVERY_STATES.map((st) => <option key={st} value={st}>{st}</option>)}
+                  </select>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+      )}
+
+      <Toast message={toast.msg} type={toast.type} onClose={() => setToast({ msg: "", type: "ok" })} />
+    </PortalShell>
+  );
+}
