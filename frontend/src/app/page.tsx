@@ -40,36 +40,42 @@ const JOURNEY = [
     title: "Emergency Triage Gate",
     desc: "Deterministic red-flag screening runs before any AI call, immediately surfacing 112 escalation and alerting emergency contacts.",
     icon: <ShieldCheck className="w-5 h-5 text-[#e05a47]" />,
+    badgeCls: "text-[#c44533] bg-[#e05a47]/12 border-[#e05a47]/25",
   },
   {
     step: "02",
     title: "Smart Doctor Matching",
     desc: "Ranks available doctors using specialization, location, language preference, urgency, and current workload.",
-    icon: <Stethoscope className="w-5 h-5 text-[#e05a47]" />,
+    icon: <Stethoscope className="w-5 h-5 text-[#2e8b67]" />,
+    badgeCls: "text-[#1f6a4d] bg-[#2e8b67]/12 border-[#2e8b67]/25",
   },
   {
     step: "03",
     title: "Consultation & Versioned Rx",
     desc: "Supports OPD and teleconsultation with immutable, versioned digital prescriptions issued solely by the treating doctor.",
-    icon: <FileCheck2 className="w-5 h-5 text-[#e05a47]" />,
+    icon: <FileCheck2 className="w-5 h-5 text-[#c69214]" />,
+    badgeCls: "text-[#8f6809] bg-[#e6b43c]/18 border-[#e6b43c]/35",
   },
   {
     step: "04",
     title: "Pharmacy & Delivery Tracking",
     desc: "Validated stock decrements, role-scoped email dispatches, and full fulfilment timelines from confirmed to delivered.",
-    icon: <Pill className="w-5 h-5 text-[#e05a47]" />,
+    icon: <Pill className="w-5 h-5 text-[#2e8b67]" />,
+    badgeCls: "text-[#1f6a4d] bg-[#2e8b67]/12 border-[#2e8b67]/25",
   },
   {
     step: "05",
     title: "Home Diagnostics Network",
     desc: "Matches available lab technicians by area with private PDF/image report uploads and authorized verification.",
-    icon: <Microscope className="w-5 h-5 text-[#e05a47]" />,
+    icon: <Microscope className="w-5 h-5 text-[#c69214]" />,
+    badgeCls: "text-[#8f6809] bg-[#e6b43c]/18 border-[#e6b43c]/35",
   },
   {
     step: "06",
     title: "Adherence, Voice & Recovery",
     desc: "Automated appointment, OPD, and dose reminders with YES/NO tracking, Hindi/English neural voice follow-up, and check-ins.",
     icon: <Bell className="w-5 h-5 text-[#e05a47]" />,
+    badgeCls: "text-[#c44533] bg-[#e05a47]/12 border-[#e05a47]/25",
   },
 ];
 
@@ -93,7 +99,7 @@ export default function LandingPage() {
         socialItems={SOCIAL_ITEMS}
         displaySocials={true}
         displayItemNumbering={true}
-        colors={["#0f172a", "#e05a47", "#f1ede6"]}
+        colors={["#0f172a", "#2e8b67", "#e6b43c"]}
         accentColor="#e05a47"
         menuButtonColor="#faf8f5"
         openMenuButtonColor="#ffffff"
@@ -106,14 +112,18 @@ export default function LandingPage() {
 
       {/* Warm Ivory & Terracotta Coral Editorial Hero */}
       <div className="relative bg-[#faf8f5] text-[#0f172a] overflow-hidden border-b border-[#e5dfd5]">
-        {/* Soft warm editorial radial glows */}
+        {/* Soft warm editorial radial glows (coral, minimal sage green, soft yellow) */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-24 -right-24 h-[480px] w-[480px] rounded-full bg-[#e05a47]/12 blur-3xl"
+          className="pointer-events-none absolute -top-24 -right-24 h-[460px] w-[460px] rounded-full bg-[#e05a47]/10 blur-3xl"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute bottom-0 left-1/4 h-[340px] w-[340px] rounded-full bg-[#0f172a]/5 blur-3xl"
+          className="pointer-events-none absolute -bottom-20 -left-20 h-[360px] w-[360px] rounded-full bg-[#2e8b67]/10 blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute top-16 left-1/3 h-[260px] w-[260px] rounded-full bg-[#e6b43c]/12 blur-3xl"
         />
 
         {/* Subtle NeonSwitch grid backdrop */}
@@ -182,7 +192,7 @@ export default function LandingPage() {
                 role="HealSync Continuity Passport"
                 badge="Verified Patient"
                 status={pulseActive ? "Pulse Active" : "Standby"}
-                statusColor={pulseActive ? "#e05a47" : "#d9822b"}
+                statusColor={pulseActive ? "#2e8b67" : "#e6b43c"}
                 idLabel="Passport ID"
                 idValue="HS-P001-2026"
                 theme="dark"
@@ -218,7 +228,7 @@ export default function LandingPage() {
             <FadeContent key={item.step} delay={idx * 0.04}>
               <SpotlightCard className="p-6 h-full bg-white border border-[#e5dfd5] shadow-sm">
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-xs font-bold text-[#c44533] bg-[#e05a47]/12 border border-[#e05a47]/25 rounded-md px-2 py-0.5">
+                  <span className={`font-mono text-xs font-bold border rounded-md px-2 py-0.5 ${item.badgeCls}`}>
                     {item.step}
                   </span>
                   {item.icon}
@@ -275,7 +285,7 @@ export default function LandingPage() {
       <footer className="bg-[#0f172a] text-[#a9b0be] border-t border-[#1e293b]">
         <div className="mx-auto flex max-w-7xl flex-col sm:flex-row items-start sm:items-center justify-between gap-4 px-6 py-8 text-xs">
           <div className="flex items-center gap-2 text-[#faf8f5] font-semibold">
-            <CheckCircle2 className="h-4 w-4 text-[#e05a47]" />
+            <CheckCircle2 className="h-4 w-4 text-[#2e8b67]" />
             HealSync AI — End-to-End Continuity of Care Platform
           </div>
           <div>Demo mode uses fictional clinical records. For emergencies, call 112.</div>

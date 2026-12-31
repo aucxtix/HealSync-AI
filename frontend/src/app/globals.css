@@ -14,9 +14,11 @@
   --border: #e5dfd5;
 
   /* Semantic */
+  --accent-green: #2e8b67;
+  --accent-yellow: #e6b43c;
   --critical: #c73e3a;
   --warning: #d9822b;
-  --success: #1f7a5c;
+  --success: #2e8b67;
   --info: #2e6f9e;
 }
 
