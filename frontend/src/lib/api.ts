@@ -1,5 +1,14 @@
-export const API_BASE =
-  process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") || "http://localhost:8000";
+function resolveApiBase(): string {
+  if (process.env.NEXT_PUBLIC_API_URL) {
+    return process.env.NEXT_PUBLIC_API_URL.replace(/\/$/, "");
+  }
+  if (typeof window !== "undefined") {
+    return `${window.location.protocol}//${window.location.hostname}:8000`;
+  }
+  return "http://127.0.0.1:8000";
+}
+
+export const API_BASE = resolveApiBase();
 
 const TOKEN_KEY = "healsync_access_token";
 const USER_KEY = "healsync_user";
@@ -73,13 +82,23 @@ export async function apiFetch<T = unknown>(
     headers.set("Content-Type", "application/json");
   }
 
-  const res = await fetch(`${API_BASE}${path}`, {
+  const res = await fetch(`${resolveApiBase()}${path}`, {
     ...options,
     headers,
     credentials: "include",
   });
 
   if (!res.ok) {
+    // On expired/invalid session, clear stale localStorage and redirect to /login immediately
+    // so no portal ever hangs forever on "Loading ... workspace...".
+    if (res.status === 401 && !path.startsWith("/api/auth/login") && !path.startsWith("/api/auth/register")) {
+      if (typeof window !== "undefined") {
+        clearSession();
+        if (window.location.pathname !== "/login") {
+          window.location.replace("/login");
+        }
+      }
+    }
     let message = `Request failed (${res.status})`;
     try {
       const err = (await res.json()) as { detail?: string };

@@ -58,7 +58,15 @@ export default function DoctorPortal() {
   }, [router, loadAll]);
 
   if (!user || !dash) {
-    return <div className="min-h-screen flex items-center justify-center bg-[#f8fafc] text-sm text-[#475569]">Loading doctor portal...</div>;
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center gap-4 bg-[var(--bg)] text-sm text-[var(--muted)]">
+        <span>Loading doctor portal...</span>
+        <div className="flex items-center gap-3">
+          <button onClick={() => loadAll()} className="hs-btn-ghost text-xs">Retry</button>
+          <button onClick={() => router.replace("/login")} className="hs-btn-primary text-xs">Sign in again</button>
+        </div>
+      </div>
+    );
   }
 
   const stats = dash.stats as Record<string, number>;

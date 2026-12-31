@@ -76,7 +76,15 @@ export default function AdminPortal() {
   }, [router, loadAll]);
 
   if (!user || !overview) {
-    return <div className="min-h-screen flex items-center justify-center bg-[#f8fafc] text-sm text-[#475569]">Loading admin command centre...</div>;
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center gap-4 bg-[var(--bg)] text-sm text-[var(--muted)]">
+        <span>Loading admin command centre...</span>
+        <div className="flex items-center gap-3">
+          <button onClick={() => loadAll()} className="hs-btn-ghost text-xs">Retry</button>
+          <button onClick={() => router.replace("/login")} className="hs-btn-primary text-xs">Sign in again</button>
+        </div>
+      </div>
+    );
   }
 
   const counts = overview.counts as Record<string, number>;

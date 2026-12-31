@@ -157,16 +157,13 @@ export default function PatientPortal() {
 
   useEffect(() => {
     const stored = getStoredUser();
-    if (!stored || stored.role !== "patient") {
-      router.push("/login");
+    if (!stored || stored.role !== "patient" || !getToken()) {
+      router.replace("/login");
       return;
     }
     setUser(stored);
     loadDashboard();
     loadDoctors();
-    apiFetch<{ items: Array<Record<string, string>> }>("/api/emergency/requests")
-      .then((r) => setEmRequests(r.items))
-      .catch(() => {});
     apiFetch<{ metrics: Record<string, number> }>("/api/sponsorship/metrics")
       .then((r) => setImpact(r.metrics))
       .catch(() => {});
@@ -177,8 +174,12 @@ export default function PatientPortal() {
 
   if (!user || !dash) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#f8fafc] text-sm text-[#475569]">
-        Loading patient workspace...
+      <div className="min-h-screen flex flex-col items-center justify-center gap-4 bg-[var(--bg)] text-sm text-[var(--muted)]">
+        <span>Loading patient workspace...</span>
+        <div className="flex items-center gap-3">
+          <button onClick={() => loadDashboard()} className="hs-btn-ghost text-xs">Retry</button>
+          <button onClick={() => { router.replace("/login"); }} className="hs-btn-primary text-xs">Sign in again</button>
+        </div>
       </div>
     );
   }
