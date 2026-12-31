@@ -429,8 +429,8 @@ def run_role_demo(
             steps.append({"step": "Prescription Ledger", "status": "ok", "detail": f"{rx_count} versioned prescription(s) tracked."})
             mail_status = send_email(
                 conn, d_email, "🩺 HealSync AI: Live Doctor Workflow Demo",
-                f"Hello {doc['name'] if doc else entity_id},\n\nDoctor Portal demo completed!\n• Assigned Patients: {assigned}\n• Open Slots: {open_slots}\n• Prescriptions: {rx_count}\n\n— HealSync Medical Team",
-                category="demo_doctor", sender_role="doctor",
+                f"Hello {doc['name'] if doc else entity_id},\n\nDoctor Portal demo completed!\n• Assigned Patients: {assigned}\n• Open Slots: {open_slots}\n• Prescriptions: {rx_count}\n\n— HealSync System Agent",
+                category="demo_doctor", sender_role="system",
             )
             steps.append(_mail_step(d_email, mail_status))
 
@@ -443,7 +443,7 @@ def run_role_demo(
             status = send_email(
                 conn, ph_email, "⚠️ HealSync AI: Low-Stock Alert (Demo)",
                 f"Low-stock inventory report:\n\n• {summary}\n\nPlease restock soon.",
-                category="demo_low_stock", sender_role="pharmacy",
+                category="demo_low_stock", sender_role="system",
             )
             steps.append({"step": "Low-Stock Scan", "status": "ok", "detail": summary})
             steps.append(_mail_step(ph_email, status))
@@ -471,24 +471,20 @@ def run_role_demo(
             steps.append({"step": "Fulfilment Queue", "status": "ok", "detail": f"{orders} pharmacy order(s) in queue."})
             mail_status = send_email(
                 conn, ph_email, "💊 HealSync AI: Live Pharmacy Workflow Demo",
-                f"Hello HealSync Pharmacy Partner,\n\nPharmacy Portal demo completed!\n• Total SKUs: {skus}\n• Low-Stock Alerts: {low}\n• Orders in Queue: {orders}\n\n— HealSync Pharmacy",
-                category="demo_pharmacy", sender_role="pharmacy",
+                f"Hello HealSync Pharmacy Partner,\n\nPharmacy Portal demo completed!\n• Total SKUs: {skus}\n• Low-Stock Alerts: {low}\n• Orders in Queue: {orders}\n\n— HealSync System Agent",
+                category="demo_pharmacy", sender_role="system",
             )
             steps.append(_mail_step(ph_email, mail_status))
 
     elif role == "lab_tech":
         tech = conn.execute("SELECT area, available FROM technicians WHERE tech_id = ?", (entity_id,)).fetchone()
         assigned = conn.execute("SELECT COUNT(*) FROM collection_assignments WHERE tech_id = ?", (entity_id,)).fetchone()[0]
-        lab_email = (
-            os.environ.get("LAB_SMTP_FROM", "").strip()
-            or os.environ.get("LAB_SMTP_USER", "").strip()
-            or "mediconnect.lab@gmail.com"
-        )
+        lab_email = os.environ.get("SMTP_USER", "mediconnect.system.agent@gmail.com")
         if scenario == "collection_progress":
             status = send_email(
                 conn, lab_email, "🔬 HealSync AI: Sample Collection Progress (Demo)",
                 f"Technician {entity_id} updated collection status: sample_collected -> processing.",
-                category="demo_collection", sender_role="lab",
+                category="demo_collection", sender_role="system",
             )
             steps.append({"step": "Collection Workflow", "status": "ok", "detail": "Simulated sample_collected → processing transition."})
             steps.append(_mail_step(lab_email, status))
@@ -498,7 +494,7 @@ def run_role_demo(
             mail_status = send_email(
                 conn, lab_email, "🔬 HealSync AI: Live Lab Technician Workflow Demo",
                 f"Lab Technician {entity_id} demo completed!\n• Area: {tech['area'] if tech else 'N/A'}\n• Assigned Collections: {assigned}",
-                category="demo_lab", sender_role="lab",
+                category="demo_lab", sender_role="system",
             )
             steps.append(_mail_step(lab_email, mail_status))
 

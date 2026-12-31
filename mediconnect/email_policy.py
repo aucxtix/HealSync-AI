@@ -278,6 +278,8 @@ def authorize_email_send(
     # 3. Deterministic self-email check (especially strict for Medical & Pharmacy Agents)
     sender_addr = mb["email_address"].strip().lower()
     is_self = (clean_recipient == sender_addr) or (sender_role == recipient_role and sender_role in {"doctor", "pharmacy", "lab"})
+    if sender_role == "system" and recipient_role == "admin":
+        is_self = False
     if is_self and sender_role != "admin":
         emergency_code = str(ctx.get("emergency_reason") or "").strip().lower()
         if sender_role == "doctor" and mb["self_email_policy"] == "emergency_only" and emergency_code in ALLOWED_SELF_EMAIL_EMERGENCIES:
