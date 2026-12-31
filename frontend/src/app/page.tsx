@@ -14,44 +14,63 @@ import {
   Stethoscope,
   UserRound,
 } from "lucide-react";
+import { useState } from "react";
 import { FadeContent, LightRays, ShinyText, SplitText, SpotlightCard } from "@/components/ReactBits";
+import StaggeredMenu from "@/components/StaggeredMenu";
+import ReflectiveCard from "@/components/ReflectiveCard";
+import { BrutalButton, DialLoader, MorphButton, NeonSwitch } from "@/components/UiverseElements";
+
+const MENU_ITEMS = [
+  { label: "Home", ariaLabel: "Go to home", link: "#top" },
+  { label: "Workflow", ariaLabel: "See clinical workflow", link: "#workflow" },
+  { label: "Portals", ariaLabel: "Explore role portals", link: "#portals" },
+  { label: "Sign In", ariaLabel: "Sign in to HealSync AI", link: "/login" },
+  { label: "Register", ariaLabel: "Create patient account", link: "/register" },
+];
+
+const SOCIAL_ITEMS = [
+  { label: "Patient Portal", link: "/patient" },
+  { label: "Doctor Portal", link: "/doctor" },
+  { label: "Pharmacy", link: "/pharmacy" },
+  { label: "Admin", link: "/admin" },
+];
 
 const JOURNEY = [
   {
     step: "01",
     title: "Emergency Triage Gate",
     desc: "Deterministic red-flag screening runs before any AI call, immediately surfacing 112 escalation and alerting emergency contacts.",
-    icon: <ShieldCheck className="w-5 h-5 text-teal-600" />,
+    icon: <ShieldCheck className="w-5 h-5 text-[#4c8a7b]" />,
   },
   {
     step: "02",
     title: "Smart Doctor Matching",
     desc: "Ranks available doctors using specialization, location, language preference, urgency, and current workload.",
-    icon: <Stethoscope className="w-5 h-5 text-teal-600" />,
+    icon: <Stethoscope className="w-5 h-5 text-[#4c8a7b]" />,
   },
   {
     step: "03",
     title: "Consultation & Versioned Rx",
     desc: "Supports OPD and teleconsultation with immutable, versioned digital prescriptions issued solely by the treating doctor.",
-    icon: <FileCheck2 className="w-5 h-5 text-teal-600" />,
+    icon: <FileCheck2 className="w-5 h-5 text-[#4c8a7b]" />,
   },
   {
     step: "04",
     title: "Pharmacy & Delivery Tracking",
     desc: "Validated stock decrements, role-scoped email dispatches, and full fulfilment timelines from confirmed to delivered.",
-    icon: <Pill className="w-5 h-5 text-teal-600" />,
+    icon: <Pill className="w-5 h-5 text-[#4c8a7b]" />,
   },
   {
     step: "05",
     title: "Home Diagnostics Network",
     desc: "Matches available lab technicians by area with private PDF/image report uploads and authorized verification.",
-    icon: <Microscope className="w-5 h-5 text-teal-600" />,
+    icon: <Microscope className="w-5 h-5 text-[#4c8a7b]" />,
   },
   {
     step: "06",
     title: "Adherence, Voice & Recovery",
     desc: "Automated appointment, OPD, and dose reminders with YES/NO tracking, Hindi/English neural voice follow-up, and check-ins.",
-    icon: <Bell className="w-5 h-5 text-teal-600" />,
+    icon: <Bell className="w-5 h-5 text-[#4c8a7b]" />,
   },
 ];
 
@@ -64,84 +83,111 @@ const PORTALS = [
 ];
 
 export default function LandingPage() {
+  const [pulseActive, setPulseActive] = useState(true);
+
   return (
-    <div className="min-h-screen bg-[#f8fafc] text-[#0f172a]">
-      {/* Dark Obsidian Hero with React Bits LightRays */}
-      <div className="relative bg-[#0b1120] text-white overflow-hidden">
+    <div id="top" className="min-h-screen bg-[var(--bg)] text-[var(--ink)]">
+      {/* React Bits StaggeredMenu fixed overlay navigation */}
+      <StaggeredMenu
+        position="right"
+        items={MENU_ITEMS}
+        socialItems={SOCIAL_ITEMS}
+        displaySocials={true}
+        displayItemNumbering={true}
+        colors={["#123b35", "#1d5147", "#4c8a7b"]}
+        accentColor="#4c8a7b"
+        menuButtonColor="#f0f3ee"
+        openMenuButtonColor="#123b35"
+        changeMenuColorOnOpen={true}
+        logoLabel="HealSync AI"
+        isFixed={true}
+        onMenuOpen={() => {}}
+        onMenuClose={() => {}}
+      />
+
+      {/* Clinical Evergreen Hero with LightRays + ReflectiveCard + NeonSwitch Background */}
+      <div className="relative bg-[#0c1815] text-[#f0f3ee] overflow-hidden">
         <LightRays />
 
-        <header className="relative z-20 mx-auto flex h-20 max-w-7xl items-center justify-between px-6">
-          <Link href="/" className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-teal-500 to-sky-500 text-white shadow-sm">
-              <Activity className="h-5 w-5" />
-            </span>
-            <span className="text-base font-bold tracking-tight text-white">HealSync AI</span>
-          </Link>
-
-          <nav className="hidden md:flex items-center gap-1 rounded-full border border-white/15 bg-white/5 px-2 py-1.5 backdrop-blur-md text-xs font-medium text-slate-200">
-            <a href="#workflow" className="rounded-full px-3.5 py-1.5 hover:bg-white/10 hover:text-white transition-colors">Workflow</a>
-            <a href="#portals" className="rounded-full px-3.5 py-1.5 hover:bg-white/10 hover:text-white transition-colors">Portals</a>
-            <Link href="/login" className="rounded-full px-3.5 py-1.5 hover:bg-white/10 hover:text-white transition-colors">Demo Access</Link>
-          </nav>
-
-          <div className="flex items-center gap-3">
-            <Link href="/login" className="rounded-lg border border-white/20 bg-white/5 px-4 py-2 text-xs font-semibold text-white hover:bg-white/10 transition-colors">
-              Sign in
-            </Link>
-            <Link href="/register" className="rounded-lg bg-teal-500 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-teal-400 transition-colors">
-              Get started
-            </Link>
+        {/* Subtle NeonSwitch grid backdrop as requested */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-12 bottom-10 opacity-[0.14] flex flex-col gap-6 rotate-[-12deg] z-0"
+        >
+          <NeonSwitch checked={pulseActive} onChange={setPulseActive} label="Background ambient switch 1" large />
+          <div className="ml-12">
+            <NeonSwitch checked={!pulseActive} onChange={(v) => setPulseActive(!v)} label="Background ambient switch 2" large />
           </div>
-        </header>
+          <NeonSwitch checked={pulseActive} onChange={setPulseActive} label="Background ambient switch 3" large />
+        </div>
 
-        <section className="relative z-10 mx-auto max-w-7xl px-6 pt-16 pb-24 sm:pt-24 sm:pb-32">
-          <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-2 rounded-full border border-teal-400/30 bg-teal-500/10 px-3.5 py-1 text-xs font-semibold">
-              <ShieldCheck className="h-3.5 w-3.5 text-teal-300" />
-              <ShinyText>Multi-Agent Continuity of Care Platform</ShinyText>
+        <section className="relative z-10 mx-auto max-w-7xl px-6 pt-32 pb-24 sm:pt-36 sm:pb-28">
+          <div className="grid gap-12 lg:grid-cols-12 lg:items-center">
+            <div className="lg:col-span-7">
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#4c8a7b]/40 bg-[#123b35]/60 px-3.5 py-1 text-xs font-semibold">
+                <ShieldCheck className="h-3.5 w-3.5 text-[#7ec2b1]" />
+                <ShinyText>Multi-Agent Continuity of Care Platform</ShinyText>
+              </div>
+
+              <SplitText
+                text="Healthcare that stays connected after the consultation."
+                className="mt-7 text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.06] text-white"
+                delay={36}
+              />
+
+              <p className="mt-6 max-w-2xl text-base sm:text-lg leading-relaxed text-[#c6d3cb]">
+                HealSync AI unifies patients, doctors, pharmacies, lab technicians, and emergency response in
+                one audited workspace—powered by proposal-only AI agents, deterministic clinical rules,
+                email reminders, and neural voice follow-ups.
+              </p>
+
+              <div className="mt-9 flex flex-wrap items-center gap-6">
+                <BrutalButton href="/login" label="Start Care" hoverLabel="HealSync AI" />
+                <MorphButton href="/register" label="Launch" />
+              </div>
+
+              <div className="mt-12 grid gap-6 sm:grid-cols-3 border-t border-white/10 pt-8 max-w-2xl">
+                <div>
+                  <div className="text-2xl font-bold text-white">6 Sub-Agents</div>
+                  <div className="text-xs text-[#a6b2aa] mt-1">Proposal-only coordination</div>
+                </div>
+                <div>
+                  <div className="text-2xl font-bold text-white">5 Role Portals</div>
+                  <div className="text-xs text-[#a6b2aa] mt-1">Server-side RBAC enforced</div>
+                </div>
+                <div className="flex items-center gap-3">
+                  <NeonSwitch
+                    checked={pulseActive}
+                    onChange={setPulseActive}
+                    label="Toggle Continuity Pulse Preview"
+                  />
+                  <div className="text-xs text-[#a6b2aa]">
+                    Pulse {pulseActive ? "ON" : "OFF"}
+                  </div>
+                </div>
+              </div>
             </div>
 
-            <SplitText
-              text="Healthcare that stays connected after the consultation."
-              className="mt-7 text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.05] text-white"
-              delay={40}
-            />
-
-            <p className="mt-6 max-w-2xl text-base sm:text-lg leading-relaxed text-slate-300">
-              HealSync AI unifies patients, doctors, pharmacies, lab technicians, and emergency response in
-              one audited workspace—powered by proposal-only AI agents, deterministic clinical rules,
-              email reminders, and neural voice follow-ups.
-            </p>
-
-            <div className="mt-9 flex flex-wrap items-center gap-3">
-              <Link
-                href="/login"
-                className="inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-bold text-slate-950 hover:bg-slate-100 transition-colors shadow-lg"
-              >
-                Launch Workspace
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link
-                href="/register"
-                className="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/5 px-6 py-3 text-sm font-semibold text-white hover:bg-white/10 transition-colors"
-              >
-                Register as Patient
-              </Link>
-            </div>
-
-            <div className="mt-14 grid gap-6 sm:grid-cols-3 border-t border-white/10 pt-8 max-w-2xl">
-              <div>
-                <div className="text-2xl font-bold text-white">6 Sub-Agents</div>
-                <div className="text-xs text-slate-400 mt-1">Proposal-only coordination</div>
-              </div>
-              <div>
-                <div className="text-2xl font-bold text-white">5 Role Portals</div>
-                <div className="text-xs text-slate-400 mt-1">Server-side RBAC enforced</div>
-              </div>
-              <div>
-                <div className="text-2xl font-bold text-white">12+ Core Tables</div>
-                <div className="text-xs text-slate-400 mt-1">SQLite / PostgreSQL ready</div>
-              </div>
+            {/* React Bits ReflectiveCard showcasing Continuity Passport */}
+            <div className="lg:col-span-5 flex flex-col items-center lg:items-end gap-4">
+              <ReflectiveCard
+                name="Aarav Sharma"
+                role="HealSync Continuity Passport"
+                badge="Verified Patient"
+                status={pulseActive ? "Pulse Active" : "Standby"}
+                statusColor={pulseActive ? "#6fd1ad" : "#d69b42"}
+                idLabel="Passport ID"
+                idValue="HS-P001-2026"
+                theme="dark"
+                tint="#4c8a7b"
+                metalness={0.95}
+                roughness={0.28}
+                shine={1.1}
+                glare={0.55}
+                width={310}
+                height={390}
+                radius={24}
+              />
             </div>
           </div>
         </section>
@@ -151,10 +197,10 @@ export default function LandingPage() {
       <section id="workflow" className="mx-auto max-w-7xl px-6 py-24">
         <FadeContent>
           <div className="max-w-2xl">
-            <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900">
+            <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-[var(--ink)]">
               One continuous clinical workflow
             </h2>
-            <p className="mt-3 text-base text-slate-600">
+            <p className="mt-3 text-base text-[var(--muted)]">
               Every step writes real persisted records through FastAPI with deterministic safety validation and full audit logging.
             </p>
           </div>
@@ -163,15 +209,15 @@ export default function LandingPage() {
         <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {JOURNEY.map((item, idx) => (
             <FadeContent key={item.step} delay={idx * 0.04}>
-              <SpotlightCard className="p-6 h-full">
+              <SpotlightCard className="p-6 h-full bg-[var(--surface)] border border-[var(--border)]">
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-xs font-bold text-teal-700 bg-teal-50 border border-teal-100 rounded-md px-2 py-0.5">
+                  <span className="font-mono text-xs font-bold text-[#1d5147] dark:text-[#7ec2b1] bg-[#4c8a7b]/15 border border-[#4c8a7b]/30 rounded-md px-2 py-0.5">
                     {item.step}
                   </span>
                   {item.icon}
                 </div>
-                <h3 className="mt-4 text-lg font-bold text-slate-900">{item.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600">{item.desc}</p>
+                <h3 className="mt-4 text-lg font-bold text-[var(--ink)]">{item.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">{item.desc}</p>
               </SpotlightCard>
             </FadeContent>
           ))}
@@ -179,15 +225,20 @@ export default function LandingPage() {
       </section>
 
       {/* Role Portals */}
-      <section id="portals" className="border-t border-slate-200 bg-white">
+      <section id="portals" className="border-t border-[var(--border)] bg-[var(--surface)]">
         <div className="mx-auto max-w-7xl px-6 py-24">
-          <div className="max-w-2xl">
-            <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900">
-              Dedicated workspaces for every care role
-            </h2>
-            <p className="mt-3 text-base text-slate-600">
-              Each account includes a one-click <span className="font-semibold text-slate-900">Run Demo</span> check, and Admin includes <span className="font-semibold text-slate-900">Run Agent Workflow</span>.
-            </p>
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+            <div className="max-w-2xl">
+              <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-[var(--ink)]">
+                Dedicated workspaces for every care role
+              </h2>
+              <p className="mt-3 text-base text-[var(--muted)]">
+                Each account includes a one-click <span className="font-semibold text-[var(--ink)]">Run Demo</span> check, and Admin includes <span className="font-semibold text-[var(--ink)]">Run Agent Workflow</span>.
+              </p>
+            </div>
+            <div className="scale-90 origin-right hidden lg:block">
+              <DialLoader label="Multi-Agent Engine Ready" />
+            </div>
           </div>
 
           <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
@@ -195,16 +246,16 @@ export default function LandingPage() {
               <Link
                 key={p.role}
                 href={p.href}
-                className="hs-card p-5 flex flex-col justify-between gap-5 hover:border-teal-500/60 hover:shadow-md transition-all"
+                className="hs-card p-5 flex flex-col justify-between gap-5 hover:border-[#4c8a7b] hover:shadow-md transition-all"
               >
                 <div>
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-900 text-white">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#123b35] text-white">
                     {p.icon}
                   </div>
-                  <h3 className="mt-4 text-base font-bold text-slate-900">{p.role}</h3>
-                  <p className="mt-1.5 text-xs leading-relaxed text-slate-600">{p.desc}</p>
+                  <h3 className="mt-4 text-base font-bold text-[var(--ink)]">{p.role}</h3>
+                  <p className="mt-1.5 text-xs leading-relaxed text-[var(--muted)]">{p.desc}</p>
                 </div>
-                <span className="inline-flex items-center gap-1 text-xs font-bold text-teal-700">
+                <span className="inline-flex items-center gap-1 text-xs font-bold text-[#1d5147] dark:text-[#7ec2b1]">
                   Open portal <ArrowRight className="h-3.5 w-3.5" />
                 </span>
               </Link>
@@ -214,10 +265,10 @@ export default function LandingPage() {
       </section>
 
       {/* Footer */}
-      <footer className="bg-[#0b1120] text-slate-400 border-t border-slate-800">
+      <footer className="bg-[#0c1815] text-[#a6b2aa] border-t border-[#22342e]">
         <div className="mx-auto flex max-w-7xl flex-col sm:flex-row items-start sm:items-center justify-between gap-4 px-6 py-8 text-xs">
           <div className="flex items-center gap-2 text-white font-semibold">
-            <CheckCircle2 className="h-4 w-4 text-teal-400" />
+            <CheckCircle2 className="h-4 w-4 text-[#6fd1ad]" />
             HealSync AI — End-to-End Continuity of Care Platform
           </div>
           <div>Demo mode uses fictional clinical records. For emergencies, call 112.</div>

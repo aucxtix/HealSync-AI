@@ -1,7 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useEffect, useState } from "react";
-import { Moon, Sun } from "lucide-react";
+import { NeonSwitch } from "@/components/UiverseElements";
 
 type Theme = "light" | "dark";
 
@@ -40,14 +40,12 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 export function ThemeToggle() {
   const { theme, toggleTheme } = useContext(ThemeContext);
   return (
-    <button
-      onClick={toggleTheme}
-      type="button"
-      aria-label={`Switch to ${theme === "light" ? "dark" : "light"} mode`}
-      title={`Switch to ${theme === "light" ? "dark" : "light"} mode`}
-      className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--surface-muted)] transition-colors cursor-pointer"
-    >
-      {theme === "light" ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
-    </button>
+    <div className="scale-[0.72] origin-center flex items-center -mx-2" title={`Switch to ${theme === "light" ? "dark" : "light"} mode`}>
+      <NeonSwitch
+        checked={theme === "dark"}
+        onChange={toggleTheme}
+        label={`Switch to ${theme === "light" ? "dark" : "light"} mode`}
+      />
+    </div>
   );
 }

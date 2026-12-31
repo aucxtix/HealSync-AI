@@ -34,6 +34,7 @@ import {
   StatusBadge,
   Toast,
 } from "@/components/PortalShell";
+import { DoodleFileUpload } from "@/components/UiverseElements";
 
 interface TaskRow {
   task_id: string;
@@ -679,7 +680,14 @@ export default function PatientPortal() {
           <form onSubmit={handleUploadReport} className="hs-card p-6 space-y-4">
             <h2 className="text-base font-semibold text-[#0f172a]">Upload Medical Report (PDF / JPG / PNG)</h2>
             <input className="hs-input" placeholder="Test name (e.g. Complete Blood Count)" value={reportTestName} onChange={(e) => setReportTestName(e.target.value)} required />
-            <input type="file" accept=".pdf,.jpg,.jpeg,.png" onChange={(e) => setReportFile(e.target.files?.[0] || null)} className="text-sm" required />
+            <div className="flex flex-col items-start gap-2">
+              <DoodleFileUpload
+                accept=".pdf,.jpg,.jpeg,.png"
+                label="Choose report"
+                fileName={reportFile?.name}
+                onChange={(file) => setReportFile(file)}
+              />
+            </div>
             <button type="submit" className="hs-btn-primary"><Upload className="w-4 h-4" /> Upload securely</button>
           </form>
           <div className="hs-card p-6 space-y-3">
