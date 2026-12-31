@@ -18,6 +18,8 @@ ROLE_DEFAULTS = {
     "system": ("SMTP_USER", "SMTP_PASS", "SMTP_FROM", "mediconnect.system.agent@gmail.com"),
     "doctor": ("DOCTOR_SMTP_USER", "DOCTOR_SMTP_PASS", "DOCTOR_SMTP_FROM", "mediconnect.doctor7@gmail.com"),
     "pharmacy": ("PHARMACY_SMTP_USER", "PHARMACY_SMTP_PASS", "PHARMACY_SMTP_FROM", "mediconnect.pharma07@gmail.com"),
+    "lab": ("LAB_SMTP_USER", "LAB_SMTP_PASS", "LAB_SMTP_FROM", "mediconnect.lab@gmail.com"),
+    "patient": ("PATIENT_SMTP_USER", "PATIENT_SMTP_PASS", "PATIENT_SMTP_FROM", "furatixxx@gmail.com"),
 }
 
 

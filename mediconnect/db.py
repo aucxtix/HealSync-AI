@@ -169,6 +169,8 @@ def seed_demo_data(conn: sqlite3.Connection) -> None:
         [
             ("D001", "Dr. Asha Mehta", "General Medicine", "mediconnect.doctor7@gmail.com", "Mumbai", "English,Hindi,Marathi", 2, "Mon-Sat 09:30-13:00 (OPD Room 12)"),
             ("D002", "Dr. Rohan Verma", "Cardiology", "rohan.verma@example.com", "Bengaluru", "English,Hindi,Kannada", 4, "Tue-Fri 14:00-17:30 (OPD Room 4)"),
+            ("D003", "Dr. Neha Kulkarni", "Pediatrics", "neha.kulkarni@example.com", "Pune", "English,Hindi,Marathi", 1, "Mon-Fri 10:00-14:00 (OPD Room 7)"),
+            ("D004", "Dr. Vikram Deshmukh", "Dermatology", "vikram.deshmukh@example.com", "Mumbai", "English,Hindi,Gujarati", 3, "Wed-Sat 11:00-15:00 (OPD Room 9)"),
         ],
     )
     conn.executemany(
@@ -177,6 +179,9 @@ def seed_demo_data(conn: sqlite3.Connection) -> None:
             ("S001", "D001", "2026-12-31 10:00", "teleconsultation", 0),
             ("S002", "D001", "2026-12-31 11:00", "opd", 0),
             ("S003", "D002", "2027-01-02 14:30", "teleconsultation", 0),
+            ("S004", "D001", "2027-01-03 16:00", "teleconsultation", 0),
+            ("S005", "D003", "2027-01-04 10:30", "opd", 0),
+            ("S006", "D004", "2027-01-04 12:15", "teleconsultation", 0),
         ],
     )
     conn.executemany(
@@ -184,8 +189,14 @@ def seed_demo_data(conn: sqlite3.Connection) -> None:
         [
             ("PH001", "CityCare Pharmacy", "mediconnect.pharma07@gmail.com", "Paracetamol 500mg", 20),
             ("PH001", "CityCare Pharmacy", "mediconnect.pharma07@gmail.com", "DemoMed 100mg", 0),
+            ("PH001", "CityCare Pharmacy", "mediconnect.pharma07@gmail.com", "Cetirizine 10mg", 45),
+            ("PH001", "CityCare Pharmacy", "mediconnect.pharma07@gmail.com", "Pantoprazole 40mg", 4),
+            ("PH001", "CityCare Pharmacy", "mediconnect.pharma07@gmail.com", "ORS Electral Sachet", 60),
             ("PH002", "HealthPlus Pharmacy", "mediconnect.pharma07@gmail.com", "DemoMed-Sub 100mg", 15),
             ("PH002", "HealthPlus Pharmacy", "mediconnect.pharma07@gmail.com", "Amoxicillin 250mg", 10),
+            ("PH002", "HealthPlus Pharmacy", "mediconnect.pharma07@gmail.com", "Azithromycin 500mg", 3),
+            ("PH002", "HealthPlus Pharmacy", "mediconnect.pharma07@gmail.com", "Metformin 500mg", 35),
+            ("PH002", "HealthPlus Pharmacy", "mediconnect.pharma07@gmail.com", "Vitamin D3 60000 IU", 18),
         ],
     )
     conn.executemany(
@@ -193,13 +204,16 @@ def seed_demo_data(conn: sqlite3.Connection) -> None:
         [
             ("TECH01", "Ravi Patil", "Mumbai", 1),
             ("TECH02", "Sneha Rao", "Bengaluru", 1),
+            ("TECH03", "Siddharth Joshi", "Pune", 1),
         ],
     )
     conn.executemany(
         "INSERT INTO labs (lab_id, patient_id, treating_doctor_id, test_name, lab_verified, summary) VALUES (?, ?, ?, ?, ?, ?)",
         [
-            ("L001", "P001", "D001", "Complete Blood Count", 1, "Lab-verified CBC report"),
+            ("L001", "P001", "D001", "Complete Blood Count", 1, "Lab-verified CBC report — WBC and Hemoglobin within normal range"),
             ("L002", "P001", "D001", "Lipid Profile", 0, "Pending lab verification"),
+            ("L003", "P001", "D001", "Thyroid Profile (TSH)", 1, "Lab-verified TSH 2.4 uIU/mL"),
+            ("L004", "P002", "D002", "HbA1c Glycated Hemoglobin", 1, "Lab-verified HbA1c 5.6%"),
         ],
     )
     conn.executemany(

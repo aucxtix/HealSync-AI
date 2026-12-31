@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import datetime as dt
+import os
 import sqlite3
 import uuid
 from pathlib import Path
@@ -478,24 +479,28 @@ def run_role_demo(
     elif role == "lab_tech":
         tech = conn.execute("SELECT area, available FROM technicians WHERE tech_id = ?", (entity_id,)).fetchone()
         assigned = conn.execute("SELECT COUNT(*) FROM collection_assignments WHERE tech_id = ?", (entity_id,)).fetchone()[0]
-        sys_email = "mediconnect.system.agent@gmail.com"
+        lab_email = (
+            os.environ.get("LAB_SMTP_FROM", "").strip()
+            or os.environ.get("LAB_SMTP_USER", "").strip()
+            or "mediconnect.lab@gmail.com"
+        )
         if scenario == "collection_progress":
             status = send_email(
-                conn, sys_email, "🔬 HealSync AI: Sample Collection Progress (Demo)",
+                conn, lab_email, "🔬 HealSync AI: Sample Collection Progress (Demo)",
                 f"Technician {entity_id} updated collection status: sample_collected -> processing.",
-                category="demo_collection", sender_role="system",
+                category="demo_collection", sender_role="lab",
             )
             steps.append({"step": "Collection Workflow", "status": "ok", "detail": "Simulated sample_collected → processing transition."})
-            steps.append(_mail_step(sys_email, status))
+            steps.append(_mail_step(lab_email, status))
         else:
             steps.append({"step": "Technician Status", "status": "ok", "detail": f"Area: {tech['area'] if tech else 'N/A'} | Available: {bool(tech['available']) if tech else False}."})
             steps.append({"step": "Assigned Collections", "status": "ok", "detail": f"{assigned} home collection(s) assigned."})
             mail_status = send_email(
-                conn, sys_email, "🔬 HealSync AI: Live Lab Technician Workflow Demo",
+                conn, lab_email, "🔬 HealSync AI: Live Lab Technician Workflow Demo",
                 f"Lab Technician {entity_id} demo completed!\n• Area: {tech['area'] if tech else 'N/A'}\n• Assigned Collections: {assigned}",
-                category="demo_lab", sender_role="system",
+                category="demo_lab", sender_role="lab",
             )
-            steps.append(_mail_step(sys_email, mail_status))
+            steps.append(_mail_step(lab_email, mail_status))
 
     else:
         sys_email = "mediconnect.system.agent@gmail.com"

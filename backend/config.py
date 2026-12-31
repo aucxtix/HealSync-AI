@@ -49,6 +49,8 @@ def get_integration_status() -> dict[str, dict[str, Any]]:
     smtp_pass = os.environ.get("SMTP_PASS", "").strip()
     pharm_pass = os.environ.get("PHARMACY_SMTP_PASS", "").replace(" ", "").strip()
     doc_pass = os.environ.get("DOCTOR_SMTP_PASS", "").replace(" ", "").strip()
+    lab_pass = os.environ.get("LAB_SMTP_PASS", "").replace(" ", "").strip()
+    pat_pass = os.environ.get("PATIENT_SMTP_PASS", "").replace(" ", "").strip()
     sarvam_key = os.environ.get("SARVAM_API_KEY", "").strip()
     database_url = os.environ.get("DATABASE_URL", "").strip()
 
@@ -77,6 +79,16 @@ def get_integration_status() -> dict[str, dict[str, Any]]:
             "mode": "live" if (pharm_pass and len(pharm_pass) == 16) else "fallback",
             "status": "configured" if (pharm_pass and len(pharm_pass) == 16) else "system_relay_fallback",
             "detail": os.environ.get("PHARMACY_SMTP_USER", "mediconnect.pharma07@gmail.com"),
+        },
+        "email_lab": {
+            "mode": "live" if (lab_pass and len(lab_pass) == 16) else "fallback",
+            "status": "configured" if (lab_pass and len(lab_pass) == 16) else "system_relay_fallback",
+            "detail": os.environ.get("LAB_SMTP_USER", "mediconnect.lab@gmail.com"),
+        },
+        "email_patient": {
+            "mode": "live" if (pat_pass and len(pat_pass) == 16) else "fallback",
+            "status": "configured" if (pat_pass and len(pat_pass) == 16) else "system_relay_fallback",
+            "detail": os.environ.get("PATIENT_SMTP_USER", "furatixxx@gmail.com"),
         },
         "sarvam_voice": {
             "mode": "live" if sarvam_key else "neural_fallback",

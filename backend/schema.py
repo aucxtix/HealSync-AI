@@ -199,4 +199,28 @@ def seed_demo_accounts(conn: sqlite3.Connection) -> None:
                 "VALUES (?, ?, 1, ?, ?, ?, 'Initial doctor prescription')",
                 (f"PV_{p['task_id']}_1", p["task_id"], p["doctor_id"] or "D001", p["patient_id"], p["payload"] or json.dumps({})),
             )
+    # Seed realistic clinical notes, sample collection assignment, and sponsorship pool entries
+    if conn.execute("SELECT COUNT(*) FROM clinical_notes").fetchone()[0] == 0:
+        conn.execute(
+            "INSERT INTO clinical_notes (note_id, patient_id, doctor_id, appointment_task_id, note_text) "
+            "VALUES ('NOTE_DEMO_1', 'P001', 'D001', '', 'Patient presented with mild seasonal fever. Advised hydration, rest, and Paracetamol 500mg after meals. Follow up in 5 days.')"
+        )
+    if conn.execute("SELECT COUNT(*) FROM collection_assignments").fetchone()[0] == 0:
+        conn.execute(
+            "INSERT OR IGNORE INTO collection_assignments (task_id, tech_id, status, scheduled_time) "
+            "VALUES ('T_TEST_1', 'TECH01', 'assigned', 'Tomorrow 09:00-11:00')"
+        )
+    if conn.execute("SELECT COUNT(*) FROM sponsorship_pool").fetchone()[0] == 0:
+        conn.executemany(
+            "INSERT INTO sponsorship_pool (sponsor_patient_id, amount, beneficiary_patient_id) VALUES (?, ?, ?)",
+            [
+                ("P001", 250.0, "P002"),
+                ("P002", 150.0, ""),
+            ],
+        )
+    if conn.execute("SELECT COUNT(*) FROM recovery_checkins").fetchone()[0] == 0:
+        conn.execute(
+            "INSERT INTO recovery_checkins (patient_id, raw_text, trend, residual_symptom, severity, follow_up) "
+            "VALUES ('P001', 'Fever came down from yesterday, feeling much more energetic today.', 'Improving', 'Mild fatigue', 'Mild', 'Continue monitoring and rest')"
+        )
     conn.commit()
