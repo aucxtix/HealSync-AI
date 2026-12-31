@@ -95,11 +95,52 @@ def ai_chat(
         raw_reply = master.run(prompt)
         outcomes = validate_proposals(conn, session_id)
         final_reply = format_outcomes_reply(raw_reply, outcomes)
-        audit_actor(conn, user, "ai_chat_completed", session_id, f"proposals={len(outcomes)}")
+
+        # If the user explicitly asked to send an email now, actually dispatch it via SMTP
+        lower_msg = body.message.lower()
+        wants_email_now = any(k in lower_msg for k in ("send email", "send me a email", "send me an email", "email me", "send the email", "send mail", "send now"))
+        dispatched_status = ""
+        if wants_email_now and patient_id:
+            pat_row = conn.execute("SELECT name, email FROM patients WHERE patient_id = ?", (patient_id,)).fetchone()
+            if pat_row and pat_row[1]:
+                from mediconnect.notifications import send_email
+
+                booking = conn.execute(
+                    "SELECT summary, deadline FROM tasks WHERE patient_id = ? AND type = 'booking' ORDER BY id DESC LIMIT 1",
+                    (patient_id,),
+                ).fetchone()
+                subj = "HealSync AI: Your Recent Appointment Summary"
+                email_body = (
+                    f"Hello {pat_row[0]},\n\n"
+                    f"As requested in your HealSync AI assistant chat, here is your latest appointment update:\n\n"
+                    f"• {booking[0] if booking else 'No confirmed booking found yet.'}\n"
+                    + (f"• Scheduled Time: {booking[1]}\n" if booking and booking[1] else "")
+                    + "\nReply to this email anytime if you need help from our care team.\n\n— System Support | HealSync AI"
+                )
+                dispatched_status = send_email(
+                    conn,
+                    recipient=pat_row[1],
+                    subject=subj,
+                    body=email_body,
+                    category="appointment_reminder",
+                    sender_role="system",
+                )
+                if dispatched_status.startswith("sent_smtp"):
+                    final_reply += f"\n\n✅ Email dispatched right now to {pat_row[1]} ({dispatched_status}). Check your inbox!"
+                else:
+                    final_reply += f"\n\n⚠️ Email status: {dispatched_status}"
+                # Mark any reminder tasks created in this session as sent so duplicate reminders aren't queued
+                for o in outcomes:
+                    if "reminder" in o.type:
+                        conn.execute("UPDATE tasks SET status = 'sent' WHERE task_id = ?", (o.task_id,))
+                conn.commit()
+
+        audit_actor(conn, user, "ai_chat_completed", session_id, f"proposals={len(outcomes)} email={dispatched_status or 'none'}")
         return {
             "session_id": session_id,
             "emergency": False,
             "reply": final_reply,
+            "email_status": dispatched_status,
             "outcomes": [
                 {
                     "task_id": o.task_id,

@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
-import { Bell, CheckCircle2, ShieldCheck, XCircle } from "lucide-react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { Bell, CheckCircle2, Loader2, ShieldCheck, XCircle } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import { StatusBadge } from "@/components/PortalShell";
 
@@ -29,6 +29,7 @@ export function PatientConsentAndReminders({ onNotify }: { onNotify: (msg: strin
   const [consents, setConsents] = useState<ConsentRow[]>([]);
   const [history, setHistory] = useState<ReminderRow[]>([]);
   const [busyId, setBusyId] = useState("");
+  const lockRef = useRef(false);
   const [selectedMed, setSelectedMed] = useState("Metformin 500mg (Evening)");
 
   const load = useCallback(async () => {
@@ -49,6 +50,8 @@ export function PatientConsentAndReminders({ onNotify }: { onNotify: (msg: strin
   }, [load]);
 
   async function decideConsent(rxId: string, decision: "approve" | "deny") {
+    if (lockRef.current || busyId) return;
+    lockRef.current = true;
     setBusyId(`${rxId}-${decision}`);
     try {
       const res = await apiFetch<{ decision: string; matched_pharmacy_id: string; order_status: string }>(
@@ -60,15 +63,18 @@ export function PatientConsentAndReminders({ onNotify }: { onNotify: (msg: strin
           ? `Approved! Matched pharmacy: ${res.matched_pharmacy_id || "awaiting stock"} (${res.order_status}).`
           : `Declined. Prescription ${rxId} stays private in your account.`
       );
-      load();
+      await load();
     } catch (err) {
       onNotify(err instanceof Error ? err.message : "Failed to save decision.", "error");
     } finally {
+      lockRef.current = false;
       setBusyId("");
     }
   }
 
   async function sendReminderResponse(response: "Taken" | "Not Taken" | "Remind Me Later" | "Need Help") {
+    if (lockRef.current || busyId) return;
+    lockRef.current = true;
     setBusyId(response);
     try {
       await apiFetch("/api/continuity/reminders/respond", {
@@ -76,10 +82,11 @@ export function PatientConsentAndReminders({ onNotify }: { onNotify: (msg: strin
         body: JSON.stringify({ medicine: selectedMed, response }),
       });
       onNotify(`Reminder recorded: ${selectedMed} → ${response}`);
-      load();
+      await load();
     } catch (err) {
       onNotify(err instanceof Error ? err.message : "Could not record response.", "error");
     } finally {
+      lockRef.current = false;
       setBusyId("");
     }
   }
@@ -172,7 +179,13 @@ export function PatientConsentAndReminders({ onNotify }: { onNotify: (msg: strin
                   : "border-[var(--border)] bg-[var(--surface-muted)]/60 text-[var(--ink)] hover:border-[#1b3b6f]"
               }`}
             >
-              {busyId === opt ? "Saving..." : opt}
+              {busyId === opt ? (
+                <span className="inline-flex items-center justify-center gap-1.5">
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" /> Saving...
+                </span>
+              ) : (
+                opt
+              )}
             </button>
           ))}
         </div>

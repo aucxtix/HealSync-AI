@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   Activity,
@@ -12,6 +12,7 @@ import {
   HeartHandshake,
   History,
   LayoutDashboard,
+  Loader2,
   PhoneCall,
   Pill,
   Send,
@@ -96,6 +97,10 @@ export default function PatientPortal() {
   // Adherence & voice
   const [adhMed, setAdhMed] = useState("Paracetamol 500mg");
   const [adhReason, setAdhReason] = useState("");
+  const [adherenceBusy, setAdherenceBusy] = useState<"" | "YES" | "NO" | "IGNORE">("");
+  const adherenceLockRef = useRef(false);
+  const [voiceBusy, setVoiceBusy] = useState(false);
+  const [bookBusy, setBookBusy] = useState("");
   const [voiceUrl, setVoiceUrl] = useState("");
   const [voiceScript, setVoiceScript] = useState("");
   const [voiceStatus, setVoiceStatus] = useState("");
@@ -211,16 +216,20 @@ export default function PatientPortal() {
   }
 
   async function handleBookSlot(slotId: string) {
+    if (bookBusy) return;
+    setBookBusy(slotId);
     try {
       const res = await apiFetch<{ summary: string }>("/api/appointments/book", {
         method: "POST",
         body: JSON.stringify({ slot_id: slotId }),
       });
       notify(`Proposed: ${res.summary}. Approve it in Overview or Rx & Orders.`);
-      loadDashboard();
-      loadDoctors();
+      await loadDashboard();
+      await loadDoctors();
     } catch (err) {
       notify(err instanceof Error ? err.message : "Booking failed.", "error");
+    } finally {
+      setBookBusy("");
     }
   }
 
@@ -250,6 +259,9 @@ export default function PatientPortal() {
   }
 
   async function handleAdherence(response: "YES" | "NO" | "IGNORE") {
+    if (adherenceLockRef.current || adherenceBusy) return;
+    adherenceLockRef.current = true;
+    setAdherenceBusy(response);
     try {
       const res = await apiFetch<{ voice_escalation_triggered: boolean }>("/api/adherence/respond", {
         method: "POST",
@@ -261,13 +273,18 @@ export default function PatientPortal() {
           : `Logged response: ${response}`
       );
       setAdhReason("");
-      loadDashboard();
+      await loadDashboard();
     } catch (err) {
       notify(err instanceof Error ? err.message : "Failed to log adherence.", "error");
+    } finally {
+      adherenceLockRef.current = false;
+      setAdherenceBusy("");
     }
   }
 
   async function handleGenerateVoice() {
+    if (voiceBusy) return;
+    setVoiceBusy(true);
     try {
       const res = await apiFetch<{ script: string; tts_status: string; audio_url: string }>(
         "/api/voice/generate",
@@ -286,6 +303,8 @@ export default function PatientPortal() {
       notify("Voice reminder generated.");
     } catch (err) {
       notify(err instanceof Error ? err.message : "Voice generation failed.", "error");
+    } finally {
+      setVoiceBusy(false);
     }
   }
 
@@ -497,7 +516,7 @@ export default function PatientPortal() {
               onChange={(e) => setChatInput(e.target.value)}
             />
             <button type="submit" disabled={chatBusy} className="hs-btn-primary">
-              <Send className="w-4 h-4" />
+              {chatBusy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
               {chatBusy ? "Thinking..." : "Send"}
             </button>
           </form>
@@ -536,7 +555,13 @@ export default function PatientPortal() {
                   ) : (
                     <div className="flex flex-wrap gap-2">
                       {d.available_slots.map((s) => (
-                        <button key={s.slot_id} onClick={() => handleBookSlot(s.slot_id)} className="hs-btn-ghost text-xs">
+                        <button
+                          key={s.slot_id}
+                          disabled={Boolean(bookBusy)}
+                          onClick={() => handleBookSlot(s.slot_id)}
+                          className="hs-btn-ghost text-xs disabled:opacity-50"
+                        >
+                          {bookBusy === s.slot_id && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                           {s.slot_time} ({s.visit_type})
                         </button>
                       ))}
@@ -593,9 +618,30 @@ export default function PatientPortal() {
             <input className="hs-input" value={adhMed} onChange={(e) => setAdhMed(e.target.value)} placeholder="Medicine name" />
             <input className="hs-input" value={adhReason} onChange={(e) => setAdhReason(e.target.value)} placeholder="Optional reason (e.g. Forgot, side effect)" />
             <div className="flex flex-wrap gap-2">
-              <button onClick={() => handleAdherence("YES")} className="hs-btn-teal">YES — Taken</button>
-              <button onClick={() => handleAdherence("NO")} className="hs-btn-ghost">NO — Missed</button>
-              <button onClick={() => handleAdherence("IGNORE")} className="hs-btn-danger">IGNORE</button>
+              <button
+                disabled={Boolean(adherenceBusy)}
+                onClick={() => handleAdherence("YES")}
+                className="hs-btn-teal disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {adherenceBusy === "YES" && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                {adherenceBusy === "YES" ? "Saving..." : "YES — Taken"}
+              </button>
+              <button
+                disabled={Boolean(adherenceBusy)}
+                onClick={() => handleAdherence("NO")}
+                className="hs-btn-ghost disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {adherenceBusy === "NO" && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                {adherenceBusy === "NO" ? "Saving..." : "NO — Missed"}
+              </button>
+              <button
+                disabled={Boolean(adherenceBusy)}
+                onClick={() => handleAdherence("IGNORE")}
+                className="hs-btn-danger disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {adherenceBusy === "IGNORE" && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                {adherenceBusy === "IGNORE" ? "Saving..." : "IGNORE"}
+              </button>
             </div>
             <div className="pt-4 border-t border-[#f1f5f9] space-y-2">
               <div className="text-xs font-semibold text-[#334155]">Recent Logs</div>
@@ -613,8 +659,9 @@ export default function PatientPortal() {
             <p className="text-xs text-[#475569]">
               Preview your multilingual voice reminder. Audio is delivered only to the patient; doctors receive a text-only notice on repeated misses.
             </p>
-            <button onClick={handleGenerateVoice} className="hs-btn-primary">
-              <Volume2 className="w-4 h-4" /> Generate voice reminder
+            <button disabled={voiceBusy} onClick={handleGenerateVoice} className="hs-btn-primary disabled:opacity-60">
+              {voiceBusy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Volume2 className="w-4 h-4" />}
+              {voiceBusy ? "Generating..." : "Generate voice reminder"}
             </button>
             {voiceScript && (
               <div className="rounded-lg bg-[#f1f5f9] p-4 space-y-3">

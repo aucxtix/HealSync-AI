@@ -2,6 +2,10 @@
 
 from __future__ import annotations
 
+import hashlib
+import threading
+import time
+
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -27,6 +31,52 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+_IDEMPOTENCY_LOCK = threading.Lock()
+_IN_FLIGHT_MUTATIONS: set[str] = set()
+_RECENT_MUTATIONS: dict[str, float] = {}
+_COOLDOWN_SECONDS = 3.5
+
+
+@app.middleware("http")
+async def global_double_submit_guard(request: Request, call_next):
+    """Prevent duplicate/spam button clicks across ALL accounts and ALL mutating API routes."""
+    if request.method in {"POST", "PUT", "PATCH", "DELETE"} and not request.url.path.startswith(
+        ("/api/auth/", "/api/health")
+    ):
+        body = await request.body()
+        auth_hdr = request.headers.get("authorization", "")
+        sig_raw = f"{auth_hdr}|{request.method}|{request.url.path}|{body.decode('utf-8', errors='ignore')}"
+        sig = hashlib.sha256(sig_raw.encode("utf-8")).hexdigest()
+        now = time.monotonic()
+
+        with _IDEMPOTENCY_LOCK:
+            # Clean expired entries opportunistically
+            expired = [k for k, ts in _RECENT_MUTATIONS.items() if now - ts > _COOLDOWN_SECONDS]
+            for k in expired:
+                _RECENT_MUTATIONS.pop(k, None)
+
+            if sig in _IN_FLIGHT_MUTATIONS or (now - _RECENT_MUTATIONS.get(sig, 0.0)) < _COOLDOWN_SECONDS:
+                return JSONResponse(
+                    status_code=409,
+                    content={"detail": "Request already in progress or just submitted. Please wait a moment."},
+                )
+            _IN_FLIGHT_MUTATIONS.add(sig)
+
+        try:
+            response = await call_next(request)
+            with _IDEMPOTENCY_LOCK:
+                _IN_FLIGHT_MUTATIONS.discard(sig)
+                if 200 <= response.status_code < 400:
+                    _RECENT_MUTATIONS[sig] = time.monotonic()
+            return response
+        except Exception:
+            with _IDEMPOTENCY_LOCK:
+                _IN_FLIGHT_MUTATIONS.discard(sig)
+            raise
+
+    return await call_next(request)
 
 
 @app.middleware("http")
