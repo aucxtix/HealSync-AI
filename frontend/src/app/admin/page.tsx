@@ -24,6 +24,12 @@ export default function AdminPortal() {
   const [audit, setAudit] = useState<Array<Record<string, string>>>([]);
   const [tasks, setTasks] = useState<Array<Record<string, string>>>([]);
   const [emails, setEmails] = useState<Array<Record<string, string>>>([]);
+  const [mailboxes, setMailboxes] = useState<Array<Record<string, string | number>>>([]);
+  const [matrix, setMatrix] = useState<Array<{ sender_role: string; recipient_role: string; allowed: number; constraint_note: string }>>([]);
+  const [templates, setTemplates] = useState<Array<Record<string, string>>>([]);
+  const [inboundLog, setInboundLog] = useState<Array<Record<string, string>>>([]);
+  const [testForm, setTestForm] = useState({ sender_role: "doctor", recipient: "furatixxx@gmail.com", subject: "Follow-up", body: "I have mild fever" });
+  const [testResult, setTestResult] = useState<Record<string, unknown> | null>(null);
   const [auditSearch, setAuditSearch] = useState("");
   const [agentBusy, setAgentBusy] = useState(false);
   const [agentSteps, setAgentSteps] = useState<Array<{ step: string; status: string; detail: string }> | null>(null);
@@ -33,18 +39,26 @@ export default function AdminPortal() {
 
   const loadAll = useCallback(async () => {
     try {
-      const [ov, us, au, tk, em] = await Promise.all([
+      const [ov, us, au, tk, em, mb, mx, tp, gh] = await Promise.all([
         apiFetch<Record<string, unknown>>("/api/admin/overview"),
         apiFetch<{ items: Array<Record<string, string>> }>("/api/admin/users"),
         apiFetch<{ items: Array<Record<string, string>> }>("/api/admin/audit?limit=100"),
         apiFetch<{ items: Array<Record<string, string>> }>("/api/admin/tasks"),
         apiFetch<{ items: Array<Record<string, string>> }>("/api/admin/notifications"),
+        apiFetch<{ items: Array<Record<string, string | number>> }>("/api/admin/email-governance/mailboxes"),
+        apiFetch<{ items: Array<{ sender_role: string; recipient_role: string; allowed: number; constraint_note: string }> }>("/api/admin/email-governance/matrix"),
+        apiFetch<{ items: Array<Record<string, string>> }>("/api/admin/email-governance/templates"),
+        apiFetch<{ inbound_log: Array<Record<string, string>> }>("/api/admin/email-governance/history"),
       ]);
       setOverview(ov);
       setUsers(us.items);
       setAudit(au.items);
       setTasks(tk.items);
       setEmails(em.items);
+      setMailboxes(mb.items);
+      setMatrix(mx.items);
+      setTemplates(tp.items);
+      setInboundLog(gh.inbound_log);
     } catch (err) {
       notify(err instanceof Error ? err.message : "Failed to load admin overview.", "error");
     }
@@ -73,6 +87,7 @@ export default function AdminPortal() {
     { id: "tasks", label: "AI Tasks & Healing", icon: <Bot className="w-4 h-4" />, badge: counts.failed_workflows },
     { id: "audit", label: "Global Audit Log", icon: <ShieldAlert className="w-4 h-4" /> },
     { id: "emails", label: "Email Outbox", icon: <Mail className="w-4 h-4" /> },
+    { id: "governance", label: "Email Governance", icon: <ShieldAlert className="w-4 h-4" /> },
   ];
 
   async function toggleUserStatus(uid: string, current: string) {
@@ -127,6 +142,32 @@ export default function AdminPortal() {
       loadAll();
     } catch (err) {
       notify(err instanceof Error ? err.message : "Retry failed.", "error");
+    }
+  }
+
+  async function handleToggleMatrix(sender_role: string, recipient_role: string, current: number) {
+    try {
+      await apiFetch("/api/admin/email-governance/matrix", {
+        method: "PUT",
+        body: JSON.stringify({ sender_role, recipient_role, allowed: !current }),
+      });
+      notify(`Updated policy ${sender_role} → ${recipient_role}`);
+      loadAll();
+    } catch (err) {
+      notify(err instanceof Error ? err.message : "Policy update blocked.", "error");
+    }
+  }
+
+  async function handleTestPolicy(e: React.FormEvent) {
+    e.preventDefault();
+    try {
+      const res = await apiFetch<Record<string, unknown>>("/api/admin/email-governance/test-authorize", {
+        method: "POST",
+        body: JSON.stringify(testForm),
+      });
+      setTestResult(res);
+    } catch (err) {
+      notify(err instanceof Error ? err.message : "Test failed.", "error");
     }
   }
 
@@ -325,6 +366,89 @@ export default function AdminPortal() {
               ))}
             </tbody>
           </table>
+        </div>
+      )}
+
+      {tab === "governance" && (
+        <div className="space-y-6">
+          <div className="hs-card overflow-x-auto">
+            <div className="p-4 border-b border-[#e2e8f0] font-bold text-sm text-[#0f172a]">Mailbox Registry (No Credentials Exposed)</div>
+            <table className="w-full text-xs text-left">
+              <thead className="bg-[#f1f5f9] uppercase text-[#475569]">
+                <tr><th className="p-3">ID</th><th className="p-3">Display Name</th><th className="p-3">Email</th><th className="p-3">Role</th><th className="p-3">Self Policy</th><th className="p-3">Status</th></tr>
+              </thead>
+              <tbody>
+                {mailboxes.map((mb) => (
+                  <tr key={String(mb.mailbox_id)} className="border-t border-[#f1f5f9]">
+                    <td className="p-3 font-mono">{mb.mailbox_id}</td>
+                    <td className="p-3 font-medium">{mb.display_name}</td>
+                    <td className="p-3 font-mono">{mb.email_address}</td>
+                    <td className="p-3 capitalize">{mb.role}</td>
+                    <td className="p-3"><StatusBadge status={String(mb.self_email_policy)} /></td>
+                    <td className="p-3"><StatusBadge status={mb.active ? "active" : "suspended"} /></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="hs-card overflow-x-auto">
+            <div className="p-4 border-b border-[#e2e8f0] font-bold text-sm text-[#0f172a]">Sender → Recipient Permission Matrix</div>
+            <table className="w-full text-xs text-left">
+              <thead className="bg-[#f1f5f9] uppercase text-[#475569]">
+                <tr><th className="p-3">Sender</th><th className="p-3">Recipient</th><th className="p-3">Constraint</th><th className="p-3 text-right">Rule</th></tr>
+              </thead>
+              <tbody>
+                {matrix.map((m) => (
+                  <tr key={`${m.sender_role}-${m.recipient_role}`} className="border-t border-[#f1f5f9]">
+                    <td className="p-3 font-semibold capitalize">{m.sender_role}</td>
+                    <td className="p-3 capitalize">{m.recipient_role}</td>
+                    <td className="p-3 text-[#475569]">{m.constraint_note}</td>
+                    <td className="p-3 text-right">
+                      <button onClick={() => handleToggleMatrix(m.sender_role, m.recipient_role, m.allowed)} className="hs-btn-ghost text-xs py-1 px-2.5">
+                        {m.allowed ? "Allowed" : "Blocked"}
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="grid gap-6 lg:grid-cols-2">
+            <form onSubmit={handleTestPolicy} className="hs-card p-5 space-y-3">
+              <div className="font-bold text-sm text-[#0f172a]">Email Policy & Routing Test Console</div>
+              <div className="grid grid-cols-2 gap-2">
+                <select className="hs-input" value={testForm.sender_role} onChange={(e) => setTestForm({ ...testForm, sender_role: e.target.value })}>
+                  <option value="admin">admin</option><option value="system">system</option><option value="doctor">doctor</option>
+                  <option value="pharmacy">pharmacy</option><option value="lab">lab</option><option value="patient">patient</option>
+                </select>
+                <input className="hs-input" placeholder="Recipient email" value={testForm.recipient} onChange={(e) => setTestForm({ ...testForm, recipient: e.target.value })} />
+              </div>
+              <input className="hs-input" placeholder="Subject" value={testForm.subject} onChange={(e) => setTestForm({ ...testForm, subject: e.target.value })} />
+              <textarea className="hs-input" placeholder="Message body to test smart routing..." value={testForm.body} onChange={(e) => setTestForm({ ...testForm, body: e.target.value })} />
+              <button type="submit" className="hs-btn-primary text-xs">Test Policy & Routing</button>
+              {testResult && (
+                <pre className="rounded-lg bg-[#0b1120] text-[#cbd5e1] p-3 text-[11px] overflow-x-auto">{JSON.stringify(testResult, null, 2)}</pre>
+              )}
+            </form>
+
+            <div className="hs-card p-5 space-y-3 max-h-[420px] overflow-y-auto">
+              <div className="font-bold text-sm text-[#0f172a]">Approved Email Templates ({templates.length})</div>
+              {templates.map((tp) => (
+                <div key={tp.template_key} className="rounded-lg border border-[#e2e8f0] p-3 text-xs">
+                  <div className="font-semibold text-[#0f172a]">{tp.title} <span className="font-mono text-[#64748b]">({tp.template_key})</span></div>
+                  <div className="text-[#475569] mt-0.5">{tp.subject_template}</div>
+                </div>
+              ))}
+              <div className="pt-2 border-t border-[#e2e8f0] font-bold text-xs text-[#0f172a]">Recent Inbound Routing ({inboundLog.length})</div>
+              {inboundLog.map((il, idx) => (
+                <div key={idx} className="text-xs border-b border-[#f1f5f9] pb-1.5">
+                  <span className="font-mono text-[#0f766e]">{il.ref_id}</span> • {il.sender_email} → <span className="font-semibold">{il.routed_role}</span> ({il.status})
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       )}
 

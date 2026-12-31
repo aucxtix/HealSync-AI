@@ -9,6 +9,8 @@ from pathlib import Path
 import bcrypt
 
 from mediconnect.db import init_db
+from mediconnect.email_policy import init_email_governance_schema
+from mediconnect.email_templates import seed_email_templates
 
 EXTENDED_SCHEMA_SQL = """
 CREATE TABLE IF NOT EXISTS users (
@@ -139,6 +141,8 @@ def init_platform_db(db_path: str | Path, seed_demo: bool = True) -> sqlite3.Con
     """Initialize existing 12 `mediconnect` tables + additive platform tables without losing data."""
     conn = init_db(db_path, seed=seed_demo)
     conn.executescript(EXTENDED_SCHEMA_SQL)
+    init_email_governance_schema(conn)
+    seed_email_templates(conn)
     _ensure_doctor_extra_columns(conn)
     if seed_demo:
         seed_demo_accounts(conn)
@@ -156,13 +160,13 @@ def _ensure_doctor_extra_columns(conn: sqlite3.Connection) -> None:
 
 
 DEMO_ACCOUNTS = [
-    ("USR_PAT_1", "patient@healsync.demo", "Aarav Sharma", "patient", "Patient@123", "P001"),
+    ("USR_PAT_1", "furatixxx@gmail.com", "Aarav Sharma", "patient", "Patient@123", "P001"),
     ("USR_PAT_2", "priya@healsync.demo", "Priya Nair", "patient", "Patient@123", "P002"),
-    ("USR_DOC_1", "doctor@healsync.demo", "Dr. Asha Mehta", "doctor", "Doctor@123", "D001"),
+    ("USR_DOC_1", "mediconnect.doctor7@gmail.com", "Dr. Asha Mehta", "doctor", "Doctor@123", "D001"),
     ("USR_DOC_2", "rohan@healsync.demo", "Dr. Rohan Verma", "doctor", "Doctor@123", "D002"),
-    ("USR_PHARM_1", "pharmacy@healsync.demo", "CityCare Pharmacy", "pharmacist", "Pharma@123", "PH001"),
-    ("USR_TECH_1", "lab@healsync.demo", "Ravi Patil", "lab_tech", "LabTech@123", "TECH01"),
-    ("USR_ADMIN_1", "admin@healsync.demo", "HealSync Admin", "admin", "Admin@123", "ADMIN01"),
+    ("USR_PHARM_1", "mediconnect.pharma07@gmail.com", "CityCare Pharmacy", "pharmacist", "Pharma@123", "PH001"),
+    ("USR_TECH_1", "mediconnect.labtech@gmail.com", "Ravi Patil", "lab_tech", "LabTech@123", "TECH01"),
+    ("USR_ADMIN_1", "mediconnect.system.agent@gmail.com", "HealSync Admin", "admin", "Admin@123", "ADMIN01"),
     ("USR_BOT_1", "bot@healsync.internal", "HealSync Orchestrator Bot", "bot", "DisabledBotLogin!99", "BOT01"),
 ]
 
@@ -170,8 +174,13 @@ DEMO_ACCOUNTS = [
 def seed_demo_accounts(conn: sqlite3.Connection) -> None:
     """Seed safe demo-only login accounts linked to existing domain entities."""
     for user_id, email, name, role, raw_pw, linked_id in DEMO_ACCOUNTS:
-        exists = conn.execute("SELECT 1 FROM users WHERE user_id = ? OR email = ?", (user_id, email)).fetchone()
-        if not exists:
+        by_id = conn.execute("SELECT user_id, email FROM users WHERE user_id = ?", (user_id,)).fetchone()
+        if by_id:
+            if by_id["email"] != email:
+                conn.execute("UPDATE users SET email = ? WHERE user_id = ?", (email, user_id))
+            continue
+        by_email = conn.execute("SELECT 1 FROM users WHERE lower(email) = lower(?)", (email,)).fetchone()
+        if not by_email:
             conn.execute(
                 "INSERT INTO users (user_id, email, name, role, password_hash, linked_entity_id, status) "
                 "VALUES (?, ?, ?, ?, ?, ?, 'active')",

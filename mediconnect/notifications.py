@@ -1,4 +1,4 @@
-"""Email notification and scheduled reminder dispatcher for system, doctor, and pharmacy roles."""
+"""Policy-enforced SMTP notification dispatcher for HealSync AI."""
 
 from __future__ import annotations
 
@@ -8,17 +8,21 @@ import mimetypes
 import os
 import smtplib
 import sqlite3
+import time
 from email.message import EmailMessage
 from pathlib import Path
 from typing import Any
 
 from .db import log_audit
+from .email_policy import authorize_email_send, sanitize_header
 
 ROLE_DEFAULTS = {
     "system": ("SMTP_USER", "SMTP_PASS", "SMTP_FROM", "mediconnect.system.agent@gmail.com"),
+    "admin": ("ADMIN_SMTP_USER", "ADMIN_SMTP_PASS", "ADMIN_SMTP_FROM", "mediconnect.system.agent@gmail.com"),
     "doctor": ("DOCTOR_SMTP_USER", "DOCTOR_SMTP_PASS", "DOCTOR_SMTP_FROM", "mediconnect.doctor7@gmail.com"),
     "pharmacy": ("PHARMACY_SMTP_USER", "PHARMACY_SMTP_PASS", "PHARMACY_SMTP_FROM", "mediconnect.pharma07@gmail.com"),
-    "lab": ("LAB_SMTP_USER", "LAB_SMTP_PASS", "LAB_SMTP_FROM", "mediconnect.lab@gmail.com"),
+    # Lab technician emails intentionally use mediconnect.system.agent@gmail.com until instructed
+    "lab": ("LAB_SMTP_USER", "LAB_SMTP_PASS", "LAB_SMTP_FROM", "mediconnect.system.agent@gmail.com"),
     "patient": ("PATIENT_SMTP_USER", "PATIENT_SMTP_PASS", "PATIENT_SMTP_FROM", "furatixxx@gmail.com"),
 }
 
@@ -26,21 +30,23 @@ ROLE_DEFAULTS = {
 def _resolve_smtp_credentials(sender_role: str) -> tuple[str, str, str, str]:
     """Return (smtp_user, smtp_pass, smtp_from, reply_to) for the given sender_role."""
     sys_user = os.environ.get("SMTP_USER", "").strip()
-    sys_pass = os.environ.get("SMTP_PASS", "").strip()
+    sys_pass = os.environ.get("SMTP_PASS", "").replace(" ", "").strip()
     sys_from = os.environ.get("SMTP_FROM", sys_user or "mediconnect.system.agent@gmail.com").strip()
 
-    if sender_role not in ROLE_DEFAULTS or sender_role == "system":
+    if sender_role == "lab" and os.environ.get("LAB_USE_DIRECT_SMTP", "").lower() != "true":
+        return sys_user, sys_pass, sys_from, sys_from
+
+    if sender_role not in ROLE_DEFAULTS or sender_role in {"system", "admin"}:
         return sys_user, sys_pass, sys_from, sys_from
 
     u_key, p_key, f_key, default_addr = ROLE_DEFAULTS[sender_role]
     role_user = os.environ.get(u_key, "").strip()
-    role_pass = os.environ.get(p_key, "").strip()
+    role_pass = os.environ.get(p_key, "").replace(" ", "").strip()
     role_from = os.environ.get(f_key, role_user or default_addr).strip()
 
     if role_user and role_pass:
-        return role_user, role_pass.replace(" ", ""), role_from, role_from
-    # Fall back to system SMTP relay while preserving the role's Reply-To address
-    return sys_user, sys_pass.replace(" ", ""), sys_from, role_from
+        return role_user, role_pass, role_from, role_from
+    return sys_user, sys_pass, sys_from, role_from
 
 
 def _attach_files(msg: EmailMessage, attachments: list[str] | None) -> None:
@@ -48,9 +54,19 @@ def _attach_files(msg: EmailMessage, attachments: list[str] | None) -> None:
         p = Path(file_path)
         if not p.is_file():
             continue
+        if p.stat().st_size > 15 * 1024 * 1024:
+            continue
         ctype, _ = mimetypes.guess_type(str(p))
         maintype, subtype = (ctype.split("/", 1) if ctype and "/" in ctype else ("application", "octet-stream"))
         msg.add_attachment(p.read_bytes(), maintype=maintype, subtype=subtype, filename=p.name)
+
+
+def _ensure_outbox_columns(conn: sqlite3.Connection) -> None:
+    cols = {r["name"] for r in conn.execute("PRAGMA table_info(email_outbox)").fetchall()}
+    if "sender_role" not in cols:
+        conn.execute("ALTER TABLE email_outbox ADD COLUMN sender_role TEXT NOT NULL DEFAULT 'system'")
+    if "sender_email" not in cols:
+        conn.execute("ALTER TABLE email_outbox ADD COLUMN sender_email TEXT NOT NULL DEFAULT ''")
 
 
 def send_email(
@@ -62,64 +78,93 @@ def send_email(
     sender_role: str = "system",
     in_reply_to: str = "",
     attachments: list[str] | None = None,
+    policy_context: dict[str, Any] | None = None,
+    enforce_policy: bool = True,
 ) -> str:
-    """Send an email via SMTP if configured, and always record it in `email_outbox`."""
-    smtp_host = os.environ.get("SMTP_HOST", "").strip()
-    smtp_port = int(os.environ.get("SMTP_PORT", "587"))
+    """Authorize through centralized policy, sanitize headers, send via SMTP with retry, and log."""
+    _ensure_outbox_columns(conn)
+    clean_recipient = sanitize_header(recipient)
+    clean_subject = sanitize_header(subject)
+    clean_reply_to_hdr = sanitize_header(in_reply_to)
     smtp_user, smtp_pass, smtp_from, reply_to = _resolve_smtp_credentials(sender_role)
 
+    if enforce_policy:
+        decision = authorize_email_send(conn, sender_role, clean_recipient, policy_context)
+        if not decision.allowed:
+            status = f"blocked: {decision.reason}"
+            conn.execute(
+                "INSERT INTO email_outbox (sender_role, sender_email, recipient, subject, body, category, delivery_status) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?)",
+                (sender_role, reply_to or smtp_from, clean_recipient, clean_subject, body, category, status),
+            )
+            conn.commit()
+            return status
+
+    smtp_host = os.environ.get("SMTP_HOST", "").strip()
+    smtp_port = int(os.environ.get("SMTP_PORT", "587"))
     status = "logged_local"
-    if smtp_host and recipient:
+
+    if smtp_host and clean_recipient:
         msg = EmailMessage()
-        msg["From"] = smtp_from
-        msg["To"] = recipient
-        msg["Subject"] = subject
+        msg["From"] = sanitize_header(smtp_from)
+        msg["To"] = clean_recipient
+        msg["Subject"] = clean_subject
         if reply_to and reply_to != smtp_from:
-            msg["Reply-To"] = reply_to
-        if in_reply_to:
-            msg["In-Reply-To"] = in_reply_to
-            msg["References"] = in_reply_to
+            msg["Reply-To"] = sanitize_header(reply_to)
+        if clean_reply_to_hdr:
+            msg["In-Reply-To"] = clean_reply_to_hdr
+            msg["References"] = clean_reply_to_hdr
         msg.set_content(body)
         _attach_files(msg, attachments)
-        try:
-            with smtplib.SMTP(smtp_host, smtp_port, timeout=15) as server:
-                server.starttls()
-                if smtp_user and smtp_pass:
-                    server.login(smtp_user, smtp_pass)
-                server.send_message(msg)
-            status = "sent_smtp"
-        except Exception as exc:
+
+        last_exc: Exception | None = None
+        for attempt in range(2):
+            try:
+                with smtplib.SMTP(smtp_host, smtp_port, timeout=15) as server:
+                    server.starttls()
+                    if smtp_user and smtp_pass:
+                        server.login(smtp_user, smtp_pass)
+                    server.send_message(msg)
+                status = "sent_smtp"
+                last_exc = None
+                break
+            except Exception as exc:
+                last_exc = exc
+                if attempt == 0:
+                    time.sleep(0.5)
+
+        if last_exc is not None:
             if sender_role != "system":
                 sys_user, sys_pass, sys_from, _ = _resolve_smtp_credentials("system")
                 if sys_user and sys_pass and sys_user != smtp_user:
                     try:
-                        fallback_msg = EmailMessage()
-                        fallback_msg["From"] = sys_from
-                        fallback_msg["To"] = recipient
-                        fallback_msg["Subject"] = subject
+                        fb = EmailMessage()
+                        fb["From"] = sanitize_header(sys_from)
+                        fb["To"] = clean_recipient
+                        fb["Subject"] = clean_subject
                         if reply_to:
-                            fallback_msg["Reply-To"] = reply_to
-                        if in_reply_to:
-                            fallback_msg["In-Reply-To"] = in_reply_to
-                            fallback_msg["References"] = in_reply_to
-                        fallback_msg.set_content(body)
-                        _attach_files(fallback_msg, attachments)
+                            fb["Reply-To"] = sanitize_header(reply_to)
+                        if clean_reply_to_hdr:
+                            fb["In-Reply-To"] = clean_reply_to_hdr
+                            fb["References"] = clean_reply_to_hdr
+                        fb.set_content(body)
+                        _attach_files(fb, attachments)
                         with smtplib.SMTP(smtp_host, smtp_port, timeout=15) as server:
                             server.starttls()
                             server.login(sys_user, sys_pass)
-                            server.send_message(fallback_msg)
+                            server.send_message(fb)
                         status = "sent_smtp_fallback"
                     except Exception as fb_exc:
-                        status = f"smtp_error: {exc} | fallback_error: {fb_exc}"
+                        status = f"smtp_error: {last_exc} | fallback_error: {fb_exc}"
                 else:
-                    status = f"smtp_error: {exc}"
+                    status = f"smtp_error: {last_exc}"
             else:
-                status = f"smtp_error: {exc}"
+                status = f"smtp_error: {last_exc}"
 
     conn.execute(
         "INSERT INTO email_outbox (sender_role, sender_email, recipient, subject, body, category, delivery_status) "
         "VALUES (?, ?, ?, ?, ?, ?, ?)",
-        (sender_role, reply_to or smtp_from, recipient, subject, body, category, status),
+        (sender_role, reply_to or smtp_from, clean_recipient, clean_subject, body, category, status),
     )
     conn.commit()
     return status
@@ -157,9 +202,7 @@ def send_due_reminders(
         if due is None or due > current:
             continue
 
-        patient = conn.execute(
-            "SELECT * FROM patients WHERE patient_id = ?", (r["patient_id"],)
-        ).fetchone()
+        patient = conn.execute("SELECT * FROM patients WHERE patient_id = ?", (r["patient_id"],)).fetchone()
         if not patient or not patient["email"]:
             continue
 
@@ -197,13 +240,7 @@ def send_due_reminders(
         )
 
         conn.execute("UPDATE tasks SET status = 'sent' WHERE id = ?", (r["id"],))
-        log_audit(
-            conn,
-            "reminder_service",
-            f"email_reminder_sent:{kind}",
-            r["task_id"],
-            f"to={patient['email']} status={delivery_status}",
-        )
+        log_audit(conn, "reminder_service", f"email_reminder_sent:{kind}", r["task_id"], f"to={patient['email']} status={delivery_status}")
         sent.append(
             {
                 "task_id": r["task_id"],

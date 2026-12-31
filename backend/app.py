@@ -7,7 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from .config import CORS_ORIGINS, DB_PATH, get_integration_status
-from .routers import admin, ai_ops, auth, doctors, labs, patients, pharmacy
+from .routers import admin, ai_ops, auth, doctors, email_governance, labs, patients, pharmacy
 from .schema import init_platform_db
 
 app = FastAPI(
@@ -68,3 +68,4 @@ app.include_router(pharmacy.router)
 app.include_router(labs.router)
 app.include_router(ai_ops.router)
 app.include_router(admin.router)
+app.include_router(email_governance.router)

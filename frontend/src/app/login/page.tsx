@@ -7,16 +7,16 @@ import { Activity, ArrowRight, ShieldCheck } from "lucide-react";
 import { AuthUser, apiFetch, roleHome, setSession } from "@/lib/api";
 
 const DEMO_USERS = [
-  { label: "Patient (P001)", email: "patient@healsync.demo", pass: "Patient@123" },
-  { label: "Doctor (D001)", email: "doctor@healsync.demo", pass: "Doctor@123" },
-  { label: "Pharmacist", email: "pharmacy@healsync.demo", pass: "Pharma@123" },
-  { label: "Lab Tech", email: "lab@healsync.demo", pass: "LabTech@123" },
-  { label: "Admin", email: "admin@healsync.demo", pass: "Admin@123" },
+  { label: "Patient (P001)", email: "furatixxx@gmail.com", pass: "Patient@123" },
+  { label: "Doctor (D001)", email: "mediconnect.doctor7@gmail.com", pass: "Doctor@123" },
+  { label: "Pharmacist", email: "mediconnect.pharma07@gmail.com", pass: "Pharma@123" },
+  { label: "Lab Tech", email: "mediconnect.labtech@gmail.com", pass: "LabTech@123" },
+  { label: "Admin", email: "mediconnect.system.agent@gmail.com", pass: "Admin@123" },
 ];
 
 export default function LoginPage() {
   const router = useRouter();
-  const [email, setEmail] = useState("patient@healsync.demo");
+  const [email, setEmail] = useState("furatixxx@gmail.com");
   const [password, setPassword] = useState("Patient@123");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);

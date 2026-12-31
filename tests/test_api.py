@@ -43,7 +43,7 @@ class TestHealSyncAPI(unittest.TestCase):
         self.assertIn("integrations", h.json())
 
         # Invalid login rejected
-        bad = self.client.post("/api/auth/login", json={"email": "patient@healsync.demo", "password": "wrong"})
+        bad = self.client.post("/api/auth/login", json={"email": "furatixxx@gmail.com", "password": "wrong"})
         self.assertEqual(bad.status_code, 401)
 
         # Register new patient
@@ -70,11 +70,11 @@ class TestHealSyncAPI(unittest.TestCase):
         self.assertEqual(after.status_code, 401)
 
     def test_rbac_enforcement(self) -> None:
-        pat_h = self._login("patient@healsync.demo", "Patient@123")
-        doc_h = self._login("doctor@healsync.demo", "Doctor@123")
-        pharm_h = self._login("pharmacy@healsync.demo", "Pharma@123")
-        tech_h = self._login("lab@healsync.demo", "LabTech@123")
-        admin_h = self._login("admin@healsync.demo", "Admin@123")
+        pat_h = self._login("furatixxx@gmail.com", "Patient@123")
+        doc_h = self._login("mediconnect.doctor7@gmail.com", "Doctor@123")
+        pharm_h = self._login("mediconnect.pharma07@gmail.com", "Pharma@123")
+        tech_h = self._login("mediconnect.labtech@gmail.com", "LabTech@123")
+        admin_h = self._login("mediconnect.system.agent@gmail.com", "Admin@123")
 
         # Patient cannot access admin overview or doctor portal
         self.assertEqual(self.client.get("/api/admin/overview", headers=pat_h).status_code, 403)
@@ -106,10 +106,10 @@ class TestHealSyncAPI(unittest.TestCase):
         self.assertEqual(self.client.get("/api/admin/overview", headers=bot_h).status_code, 403)
 
     def test_end_to_end_healthcare_workflows(self) -> None:
-        pat_h = self._login("patient@healsync.demo", "Patient@123")
-        doc_h = self._login("doctor@healsync.demo", "Doctor@123")
-        pharm_h = self._login("pharmacy@healsync.demo", "Pharma@123")
-        admin_h = self._login("admin@healsync.demo", "Admin@123")
+        pat_h = self._login("furatixxx@gmail.com", "Patient@123")
+        doc_h = self._login("mediconnect.doctor7@gmail.com", "Doctor@123")
+        pharm_h = self._login("mediconnect.pharma07@gmail.com", "Pharma@123")
+        admin_h = self._login("mediconnect.system.agent@gmail.com", "Admin@123")
 
         # 1. Doctor matching + book slot S001 + approve
         m = self.client.get("/api/doctors/match?specialty=General&location=Mumbai", headers=pat_h)
