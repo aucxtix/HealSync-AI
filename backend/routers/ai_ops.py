@@ -286,7 +286,9 @@ def run_role_demo(
     user: dict[str, Any] = Depends(require_roles("patient", "doctor", "pharmacist", "lab_tech", "admin")),
     conn: sqlite3.Connection = Depends(get_db),
 ):
-    """Run a safe, role-scoped end-to-end workflow demo check for the current account."""
+    """Run a live, role-scoped end-to-end workflow demo check AND send a real email."""
+    from mediconnect.notifications import send_email
+
     role = user["role"]
     entity_id = user["linked_entity_id"]
     steps: list[dict[str, str]] = []
@@ -294,38 +296,143 @@ def run_role_demo(
     if role == "patient":
         patient = conn.execute("SELECT * FROM patients WHERE patient_id = ?", (entity_id,)).fetchone()
         doc_count = conn.execute("SELECT COUNT(*) FROM doctors").fetchone()[0]
-        steps.append({"step": "Patient Profile", "status": "ok", "detail": f"Loaded {patient['name'] if patient else entity_id} ({doc_count} doctors available)."})
+        p_name = patient["name"] if patient else entity_id
+        p_email = patient["email"] if patient else user["email"]
+        steps.append({"step": "Patient Profile", "status": "ok", "detail": f"Loaded {p_name} ({doc_count} doctors available)."})
         em_pass = check_emergency(conn, f"demo_{entity_id}", "I feel fine today") is None
         steps.append({"step": "Emergency Gate", "status": "ok" if em_pass else "failed", "detail": "Pre-LLM safety triage gate active."})
         chk = submit_recovery_checkin(conn, entity_id, "Demo check-in: I am feeling better today.")
         steps.append({"step": "Recovery Check-in", "status": "ok", "detail": f"Structured trend: {chk['trend']} ({chk['severity']})."})
         voice = run_sarvam_voice_demo(conn, entity_id, "Paracetamol 500mg", output_dir=VOICE_DIR)
         steps.append({"step": "Voice Reminder", "status": "ok", "detail": f"Generated {voice['language']} audio ({voice['tts_status']})."})
+        mail_status = send_email(
+            conn,
+            recipient=p_email,
+            subject="✅ HealSync AI: Live Patient Workflow Demo & Voice Reminder",
+            body=(
+                f"Hello {p_name},\n\n"
+                "Your HealSync AI Patient Portal demo ran successfully!\n\n"
+                f"• Emergency Triage Gate: Active\n"
+                f"• Recovery Check-in: {chk['trend']} ({chk['severity']})\n"
+                f"• Voice Reminder Script ({voice['language']}):\n  \"{voice['script']}\"\n\n"
+                "Attached: Your spoken neural voice reminder (.wav) and transcript.\n\n"
+                "Warm regards,\nHealSync AI Care Team"
+            ),
+            category="demo_patient",
+            sender_role="system",
+            attachments=[voice["audio_file"], voice["transcript_file"]],
+        )
+        steps.append({
+            "step": "Email Dispatched",
+            "status": "ok" if mail_status.startswith("sent_smtp") else "failed",
+            "detail": f"Sent to {p_email} ({mail_status}).",
+        })
     elif role == "doctor":
+        doc = conn.execute("SELECT * FROM doctors WHERE doctor_id = ?", (entity_id,)).fetchone()
+        d_email = doc["email"] if doc else user["email"]
         assigned = conn.execute("SELECT COUNT(*) FROM patients WHERE treating_doctor_id = ?", (entity_id,)).fetchone()[0]
         open_slots = conn.execute("SELECT COUNT(*) FROM slots WHERE doctor_id = ? AND is_booked = 0", (entity_id,)).fetchone()[0]
         rx_count = conn.execute("SELECT COUNT(*) FROM tasks WHERE doctor_id = ? AND type = 'prescription'", (entity_id,)).fetchone()[0]
         steps.append({"step": "Assigned Patients", "status": "ok", "detail": f"{assigned} patient(s) linked to {entity_id}."})
         steps.append({"step": "Schedule & Slots", "status": "ok", "detail": f"{open_slots} open slot(s) ready for booking."})
         steps.append({"step": "Prescription Ledger", "status": "ok", "detail": f"{rx_count} versioned prescription(s) tracked."})
+        mail_status = send_email(
+            conn,
+            recipient=d_email,
+            subject="🩺 HealSync AI: Live Doctor Workflow Demo",
+            body=(
+                f"Hello {doc['name'] if doc else entity_id},\n\n"
+                "Your HealSync AI Doctor Portal demo ran successfully!\n\n"
+                f"• Assigned Patients: {assigned}\n"
+                f"• Open Slots: {open_slots}\n"
+                f"• Versioned Prescriptions: {rx_count}\n\n"
+                "— HealSync Medical Team"
+            ),
+            category="demo_doctor",
+            sender_role="doctor",
+        )
+        steps.append({
+            "step": "Email Dispatched",
+            "status": "ok" if mail_status.startswith("sent_smtp") else "failed",
+            "detail": f"Sent to {d_email} ({mail_status}).",
+        })
     elif role == "pharmacist":
         skus = conn.execute("SELECT COUNT(*) FROM stock").fetchone()[0]
         low = conn.execute("SELECT COUNT(*) FROM stock WHERE quantity <= 5").fetchone()[0]
         orders = conn.execute("SELECT COUNT(*) FROM tasks WHERE type = 'pharmacy_order'").fetchone()[0]
+        ph_row = conn.execute("SELECT pharmacy_email FROM stock LIMIT 1").fetchone()
+        ph_email = ph_row["pharmacy_email"] if ph_row else "mediconnect.pharma07@gmail.com"
         steps.append({"step": "Inventory Check", "status": "ok", "detail": f"{skus} medicine SKU(s) active ({low} low-stock alert(s))."})
         steps.append({"step": "Fulfilment Queue", "status": "ok", "detail": f"{orders} pharmacy order(s) in queue."})
+        mail_status = send_email(
+            conn,
+            recipient=ph_email,
+            subject="💊 HealSync AI: Live Pharmacy Workflow Demo",
+            body=(
+                "Hello HealSync Pharmacy Partner,\n\n"
+                "Your Pharmacy Portal demo ran successfully!\n\n"
+                f"• Total SKUs: {skus}\n"
+                f"• Low-Stock Alerts: {low}\n"
+                f"• Orders in Queue: {orders}\n\n"
+                "— HealSync Pharmacy Fulfilment"
+            ),
+            category="demo_pharmacy",
+            sender_role="pharmacy",
+        )
+        steps.append({
+            "step": "Email Dispatched",
+            "status": "ok" if mail_status.startswith("sent_smtp") else "failed",
+            "detail": f"Sent to {ph_email} ({mail_status}).",
+        })
     elif role == "lab_tech":
         assigned = conn.execute("SELECT COUNT(*) FROM collection_assignments WHERE tech_id = ?", (entity_id,)).fetchone()[0]
         tech = conn.execute("SELECT area, available FROM technicians WHERE tech_id = ?", (entity_id,)).fetchone()
+        sys_email = "mediconnect.system.agent@gmail.com"
         steps.append({"step": "Technician Status", "status": "ok", "detail": f"Area: {tech['area'] if tech else 'N/A'} | Available: {bool(tech['available']) if tech else False}."})
         steps.append({"step": "Assigned Collections", "status": "ok", "detail": f"{assigned} home collection(s) assigned."})
+        mail_status = send_email(
+            conn,
+            recipient=sys_email,
+            subject="🔬 HealSync AI: Live Lab Technician Workflow Demo",
+            body=(
+                f"Lab Technician {entity_id} demo ran successfully!\n\n"
+                f"• Area: {tech['area'] if tech else 'N/A'}\n"
+                f"• Assigned Collections: {assigned}\n"
+            ),
+            category="demo_lab",
+            sender_role="system",
+        )
+        steps.append({
+            "step": "Email Dispatched",
+            "status": "ok" if mail_status.startswith("sent_smtp") else "failed",
+            "detail": f"Sent to {sys_email} ({mail_status}).",
+        })
     else:
         users_cnt = conn.execute("SELECT COUNT(*) FROM users").fetchone()[0]
         tasks_cnt = conn.execute("SELECT COUNT(*) FROM tasks").fetchone()[0]
         aud_cnt = conn.execute("SELECT COUNT(*) FROM audit_log").fetchone()[0]
+        sys_email = "mediconnect.system.agent@gmail.com"
         steps.append({"step": "RBAC Accounts", "status": "ok", "detail": f"{users_cnt} registered account(s) active."})
         steps.append({"step": "Workflow Tasks", "status": "ok", "detail": f"{tasks_cnt} task record(s) persisted."})
         steps.append({"step": "Audit Trail", "status": "ok", "detail": f"{aud_cnt} immutable audit log entries."})
+        mail_status = send_email(
+            conn,
+            recipient=sys_email,
+            subject="🛡️ HealSync AI: Live Admin Workflow Demo",
+            body=(
+                "HealSync AI Admin demo check completed successfully!\n\n"
+                f"• RBAC Accounts: {users_cnt}\n"
+                f"• Workflow Tasks: {tasks_cnt}\n"
+                f"• Audit Log Entries: {aud_cnt}\n"
+            ),
+            category="demo_admin",
+            sender_role="system",
+        )
+        steps.append({
+            "step": "Email Dispatched",
+            "status": "ok" if mail_status.startswith("sent_smtp") else "failed",
+            "detail": f"Sent to {sys_email} ({mail_status}).",
+        })
 
     audit_actor(conn, user, "role_demo_executed", role, f"steps={len(steps)}")
     return {"role": role, "overall": "ok", "steps": steps}
