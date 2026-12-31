@@ -18,6 +18,7 @@ import { FadeContent, ShinyText, SplitText, SpotlightCard } from "@/components/R
 import StaggeredMenu from "@/components/StaggeredMenu";
 import ReflectiveCard from "@/components/ReflectiveCard";
 import { BrutalButton, DialLoader, MorphButton, NeonSwitch } from "@/components/UiverseElements";
+import WorkflowShowcase from "@/components/WorkflowShowcase";
 
 const MENU_ITEMS = [
   { label: "Home", ariaLabel: "Go to home", link: "#top" },
@@ -214,20 +215,27 @@ export default function LandingPage() {
         </section>
       </div>
 
-      {/* Continuous Care Workflow */}
+      {/* Interactive End-to-End Workflow Showcase (Open-Up Hover Accordion) */}
       <section id="workflow" className="mx-auto max-w-7xl px-6 py-24 bg-[#faf8f5]">
         <FadeContent>
-          <div className="max-w-2xl">
-            <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#0f172a]">
-              One continuous clinical workflow
-            </h2>
-            <p className="mt-3 text-base text-[#5c6470]">
-              Every step writes real persisted records through FastAPI with deterministic safety validation and full audit logging.
-            </p>
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+            <div className="max-w-2xl">
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#1b3b6f]/25 bg-[#1b3b6f]/8 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#1b3b6f] mb-4">
+                Interactive 8-Stage Architecture
+              </div>
+              <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#0f172a]">
+                Hover to explore the entire workflow
+              </h2>
+              <p className="mt-3 text-base text-[#5c6470]">
+                Every stage connects real backend agents, deterministic safety rules, persisted records, and full audit logging—from emergency triage to recovery.
+              </p>
+            </div>
           </div>
         </FadeContent>
 
-        <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <WorkflowShowcase />
+
+        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {JOURNEY.map((item, idx) => (
             <FadeContent key={item.step} delay={idx * 0.04}>
               <SpotlightCard className="p-6 h-full bg-white border border-[#e5dfd5] shadow-sm">
