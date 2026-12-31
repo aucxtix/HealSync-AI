@@ -1,0 +1,202 @@
+"""Additive SQLite migrations preserving all 12 existing `mediconnect` tables."""
+
+from __future__ import annotations
+
+import json
+import sqlite3
+from pathlib import Path
+
+import bcrypt
+
+from mediconnect.db import init_db
+
+EXTENDED_SCHEMA_SQL = """
+CREATE TABLE IF NOT EXISTS users (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id TEXT UNIQUE NOT NULL,
+    email TEXT UNIQUE NOT NULL,
+    name TEXT NOT NULL,
+    role TEXT NOT NULL CHECK (role IN ('patient', 'doctor', 'pharmacist', 'lab_tech', 'admin', 'bot')),
+    password_hash TEXT NOT NULL,
+    linked_entity_id TEXT NOT NULL DEFAULT '',
+    status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'suspended', 'deletion_requested')),
+    phone TEXT NOT NULL DEFAULT '',
+    notification_prefs TEXT NOT NULL DEFAULT '{"email": true, "reminders": true, "voice_preview": true}',
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS revoked_tokens (
+    jti TEXT PRIMARY KEY,
+    revoked_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS password_reset_tokens (
+    token TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL,
+    expires_at TEXT NOT NULL,
+    used INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS medical_profiles (
+    patient_id TEXT PRIMARY KEY,
+    medical_history TEXT NOT NULL DEFAULT '',
+    allergies TEXT NOT NULL DEFAULT '',
+    current_symptoms TEXT NOT NULL DEFAULT '',
+    blood_group TEXT NOT NULL DEFAULT '',
+    updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS clinical_notes (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    note_id TEXT UNIQUE NOT NULL,
+    patient_id TEXT NOT NULL,
+    doctor_id TEXT NOT NULL,
+    appointment_task_id TEXT NOT NULL DEFAULT '',
+    note_text TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS prescription_versions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    version_id TEXT UNIQUE NOT NULL,
+    task_id TEXT NOT NULL,
+    version INTEGER NOT NULL,
+    doctor_id TEXT NOT NULL,
+    patient_id TEXT NOT NULL,
+    payload TEXT NOT NULL,
+    change_reason TEXT NOT NULL DEFAULT 'Initial prescription',
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS ambulance_requests (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    request_id TEXT UNIQUE NOT NULL,
+    patient_id TEXT NOT NULL,
+    severity TEXT NOT NULL DEFAULT 'high',
+    location TEXT NOT NULL,
+    emergency_contact TEXT NOT NULL DEFAULT '',
+    hospital_destination TEXT NOT NULL DEFAULT '',
+    status TEXT NOT NULL DEFAULT 'requested'
+        CHECK (status IN ('requested', 'awaiting_dispatch', 'confirmed', 'en_route', 'arrived', 'completed', 'cancelled', 'failed')),
+    notes TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS report_files (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    file_id TEXT UNIQUE NOT NULL,
+    lab_id TEXT NOT NULL,
+    patient_id TEXT NOT NULL,
+    stored_path TEXT NOT NULL,
+    original_name TEXT NOT NULL,
+    mime_type TEXT NOT NULL,
+    size_bytes INTEGER NOT NULL,
+    uploaded_by TEXT NOT NULL,
+    reviewed_by_doctor TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS collection_assignments (
+    task_id TEXT PRIMARY KEY,
+    tech_id TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'assigned'
+        CHECK (status IN ('assigned', 'accepted', 'sample_collected', 'processing', 'completed', 'cancelled')),
+    scheduled_time TEXT NOT NULL DEFAULT '',
+    updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS account_deletion_requests (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    request_id TEXT UNIQUE NOT NULL,
+    user_id TEXT NOT NULL,
+    reason TEXT NOT NULL DEFAULT '',
+    status TEXT NOT NULL DEFAULT 'pending',
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_tasks_patient_status ON tasks(patient_id, status);
+CREATE INDEX IF NOT EXISTS idx_tasks_type_status ON tasks(type, status);
+CREATE INDEX IF NOT EXISTS idx_audit_created ON audit_log(created_at);
+CREATE INDEX IF NOT EXISTS idx_users_role ON users(role);
+"""
+
+
+def hash_password(password: str) -> str:
+    return bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
+
+
+def verify_password(password: str, hashed: str) -> bool:
+    try:
+        return bcrypt.checkpw(password.encode("utf-8"), hashed.encode("utf-8"))
+    except Exception:
+        return False
+
+
+def init_platform_db(db_path: str | Path, seed_demo: bool = True) -> sqlite3.Connection:
+    """Initialize existing 12 `mediconnect` tables + additive platform tables without losing data."""
+    conn = init_db(db_path, seed=seed_demo)
+    conn.executescript(EXTENDED_SCHEMA_SQL)
+    _ensure_doctor_extra_columns(conn)
+    if seed_demo:
+        seed_demo_accounts(conn)
+    conn.commit()
+    return conn
+
+
+def _ensure_doctor_extra_columns(conn: sqlite3.Connection) -> None:
+    cols = {r["name"] for r in conn.execute("PRAGMA table_info(doctors)").fetchall()}
+    if "qualification" not in cols:
+        conn.execute("ALTER TABLE doctors ADD COLUMN qualification TEXT NOT NULL DEFAULT 'MBBS, MD'")
+    if "bio" not in cols:
+        conn.execute("ALTER TABLE doctors ADD COLUMN bio TEXT NOT NULL DEFAULT 'Continuity-of-care specialist'")
+    conn.commit()
+
+
+DEMO_ACCOUNTS = [
+    ("USR_PAT_1", "patient@healsync.demo", "Aarav Sharma", "patient", "Patient@123", "P001"),
+    ("USR_PAT_2", "priya@healsync.demo", "Priya Nair", "patient", "Patient@123", "P002"),
+    ("USR_DOC_1", "doctor@healsync.demo", "Dr. Asha Mehta", "doctor", "Doctor@123", "D001"),
+    ("USR_DOC_2", "rohan@healsync.demo", "Dr. Rohan Verma", "doctor", "Doctor@123", "D002"),
+    ("USR_PHARM_1", "pharmacy@healsync.demo", "CityCare Pharmacy", "pharmacist", "Pharma@123", "PH001"),
+    ("USR_TECH_1", "lab@healsync.demo", "Ravi Patil", "lab_tech", "LabTech@123", "TECH01"),
+    ("USR_ADMIN_1", "admin@healsync.demo", "HealSync Admin", "admin", "Admin@123", "ADMIN01"),
+    ("USR_BOT_1", "bot@healsync.internal", "HealSync Orchestrator Bot", "bot", "DisabledBotLogin!99", "BOT01"),
+]
+
+
+def seed_demo_accounts(conn: sqlite3.Connection) -> None:
+    """Seed safe demo-only login accounts linked to existing domain entities."""
+    for user_id, email, name, role, raw_pw, linked_id in DEMO_ACCOUNTS:
+        exists = conn.execute("SELECT 1 FROM users WHERE user_id = ? OR email = ?", (user_id, email)).fetchone()
+        if not exists:
+            conn.execute(
+                "INSERT INTO users (user_id, email, name, role, password_hash, linked_entity_id, status) "
+                "VALUES (?, ?, ?, ?, ?, ?, 'active')",
+                (user_id, email, name, role, hash_password(raw_pw), linked_id),
+            )
+
+    # Seed medical profile for P001 if absent
+    mp = conn.execute("SELECT 1 FROM medical_profiles WHERE patient_id = 'P001'").fetchone()
+    if not mp:
+        conn.execute(
+            "INSERT INTO medical_profiles (patient_id, medical_history, allergies, current_symptoms, blood_group) "
+            "VALUES ('P001', 'Seasonal viral fever history (2025)', 'No known drug allergies', 'Mild evening fatigue', 'O+')"
+        )
+
+    # Ensure existing active prescriptions have an initial version record
+    prescs = conn.execute("SELECT * FROM tasks WHERE type = 'prescription'").fetchall()
+    for p in prescs:
+        pv = conn.execute(
+            "SELECT 1 FROM prescription_versions WHERE task_id = ? AND version = 1",
+            (p["task_id"],),
+        ).fetchone()
+        if not pv:
+            conn.execute(
+                "INSERT INTO prescription_versions (version_id, task_id, version, doctor_id, patient_id, payload, change_reason) "
+                "VALUES (?, ?, 1, ?, ?, ?, 'Initial doctor prescription')",
+                (f"PV_{p['task_id']}_1", p["task_id"], p["doctor_id"] or "D001", p["patient_id"], p["payload"] or json.dumps({})),
+            )
+    conn.commit()
