@@ -1,0 +1,214 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-muted: #f1f5f9;
+  --obsidian: #0b1120;
+  --obsidian-soft: #162033;
+  --teal: #0f766e;
+  --teal-bright: #14b8a6;
+  --teal-soft: #f0fdfa;
+  --sky: #0284c7;
+  --ink: #0f172a;
+  --muted: #475569;
+  --border: #e2e8f0;
+  --emergency: #dc2626;
+  --emergency-soft: #fef2f2;
+  --amber: #b45309;
+  --amber-soft: #fffbeb;
+}
+
+@theme inline {
+  --color-background: var(--bg);
+  --color-foreground: var(--ink);
+  --font-sans: var(--font-plus-jakarta), system-ui, sans-serif;
+  --font-serif: var(--font-instrument-serif), Georgia, serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+}
+
+html,
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+:focus-visible {
+  outline: 2px solid var(--sky);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@keyframes hs-ray-drift {
+  0%,
+  100% {
+    transform: rotate(-8deg) translateX(-3%);
+    opacity: 0.55;
+  }
+  50% {
+    transform: rotate(-4deg) translateX(3%);
+    opacity: 0.85;
+  }
+}
+
+@keyframes hs-shiny {
+  0% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: -100% 50%;
+  }
+}
+
+.hs-shiny-text {
+  background: linear-gradient(
+    110deg,
+    #cbd5e1 35%,
+    #ffffff 48%,
+    #5eead4 52%,
+    #cbd5e1 65%
+  );
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: hs-shiny 5s linear infinite;
+}
+
+.hs-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.hs-input {
+  width: 100%;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 0.625rem 0.875rem;
+  font-size: 0.875rem;
+  color: var(--ink);
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.hs-input::placeholder {
+  color: #64748b;
+}
+
+.hs-input:focus {
+  outline: none;
+  border-color: var(--sky);
+  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.16);
+}
+
+.hs-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background: var(--obsidian);
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 0.875rem;
+  padding: 0.625rem 1.125rem;
+  border-radius: 10px;
+  transition: background 150ms ease, transform 120ms ease, box-shadow 150ms ease;
+  cursor: pointer;
+}
+
+.hs-btn-primary:hover {
+  background: #1e293b;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.16);
+}
+
+.hs-btn-primary:active {
+  transform: translateY(1px);
+}
+
+.hs-btn-primary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.hs-btn-teal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background: var(--teal);
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 0.875rem;
+  padding: 0.625rem 1.125rem;
+  border-radius: 10px;
+  transition: background 150ms ease, transform 120ms ease;
+  cursor: pointer;
+}
+
+.hs-btn-teal:hover {
+  background: #0d9488;
+}
+
+.hs-btn-teal:active {
+  transform: translateY(1px);
+}
+
+.hs-btn-teal:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.hs-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background: #ffffff;
+  color: var(--ink);
+  border: 1px solid #cbd5e1;
+  font-weight: 500;
+  font-size: 0.875rem;
+  padding: 0.55rem 1rem;
+  border-radius: 10px;
+  transition: background 150ms ease, border-color 150ms ease;
+  cursor: pointer;
+}
+
+.hs-btn-ghost:hover {
+  background: var(--surface-muted);
+  border-color: #94a3b8;
+}
+
+.hs-btn-danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background: var(--emergency);
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 0.875rem;
+  padding: 0.625rem 1.125rem;
+  border-radius: 10px;
+  transition: background 150ms ease;
+  cursor: pointer;
+}
+
+.hs-btn-danger:hover {
+  background: #b91c1c;
+}
