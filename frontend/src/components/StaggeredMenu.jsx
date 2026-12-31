@@ -188,8 +188,9 @@ export const StaggeredMenu = ({
       const targetColor = changeMenuColorOnOpen && opening ? openMenuButtonColor : menuButtonColor;
       colorTweenRef.current = gsap.to(toggleBtnRef.current, {
         color: targetColor,
-        backgroundColor: opening ? 'rgba(247, 246, 240, 0.96)' : 'rgba(18, 59, 53, 0.72)',
-        delay: 0.12,
+        backgroundColor: opening ? '#e05a47' : '#0f172a',
+        borderColor: opening ? '#e05a47' : '#0f172a',
+        delay: 0.08,
         duration: 0.25,
         ease: 'power2.out'
       });
@@ -283,10 +284,10 @@ export const StaggeredMenu = ({
             <img src={logoUrl} alt={logoLabel} className="sm-logo-img" draggable={false} width={110} height={24} />
           ) : (
             <>
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#4c8a7b] to-[#1d5147] text-white shadow-sm">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#e05a47] to-[#c44533] text-white shadow-sm">
                 <Activity className="h-5 w-5" />
               </span>
-              <span className="text-base font-bold tracking-tight text-white">{logoLabel}</span>
+              <span className="text-base font-bold tracking-tight text-[#0f172a]">{logoLabel}</span>
             </>
           )}
         </a>
@@ -301,11 +302,7 @@ export const StaggeredMenu = ({
         >
           <span className="sm-toggle-textWrap" aria-hidden="true">
             <span ref={textInnerRef} className="sm-toggle-textInner">
-              {textLines.map((l, i) => (
-                <span className="sm-toggle-line" key={i}>
-                  {l}
-                </span>
-              ))}
+              <span className="sm-toggle-line">{open ? 'Close' : 'Menu'}</span>
             </span>
           </span>
           <span ref={iconRef} className="sm-icon" aria-hidden="true">

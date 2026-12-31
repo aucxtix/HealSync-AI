@@ -160,15 +160,15 @@ export function PortalShell({
   }
 
   const sidebarContent = (
-    <div className="flex h-full flex-col bg-[#0b1120] text-slate-100 border-r border-slate-800">
-      <div className="flex items-center justify-between px-5 py-5 border-b border-slate-800">
+    <div className="flex h-full flex-col bg-[#0f172a] text-[#f7f4ef] border-r border-[#1e293b]">
+      <div className="flex items-center justify-between px-5 py-5 border-b border-[#1e293b]">
         <Link href="/" className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-teal-500 to-sky-600 text-white shadow-sm">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#e05a47] to-[#c44533] text-white shadow-sm">
             <Activity className="h-5 w-5" />
           </div>
           <div>
             <div className="text-sm font-bold tracking-tight text-white leading-none">HealSync AI</div>
-            <div className="text-[11px] font-medium text-teal-300 mt-1">{roleLabel}</div>
+            <div className="text-[11px] font-medium text-[#f28574] mt-1">{roleLabel}</div>
           </div>
         </Link>
         <button
@@ -192,7 +192,7 @@ export function PortalShell({
               }}
               className={`flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors cursor-pointer ${
                 active
-                  ? "bg-teal-600 text-white shadow-sm"
+                  ? "bg-[#e05a47] text-white shadow-sm"
                   : "text-slate-300 hover:bg-slate-800/80 hover:text-white"
               }`}
             >
@@ -201,7 +201,7 @@ export function PortalShell({
                 <span>{item.label}</span>
               </span>
               {item.badge !== undefined && item.badge > 0 && (
-                <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${active ? "bg-white/20 text-white" : "bg-teal-500/20 text-teal-300"}`}>
+                <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${active ? "bg-white/25 text-white" : "bg-[#e05a47]/20 text-[#f28574]"}`}>
                   {item.badge}
                 </span>
               )}

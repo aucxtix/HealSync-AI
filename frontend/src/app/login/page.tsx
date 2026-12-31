@@ -41,13 +41,13 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#0c1815] via-[#12221e] to-[#151c1a] flex flex-col justify-center items-center p-6">
+    <div className="min-h-screen bg-[#faf8f5] flex flex-col justify-center items-center p-6">
       <div className="w-full max-w-md">
         <Link href="/" className="flex items-center justify-center gap-2.5 mb-7">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#4c8a7b] to-[#1d5147] text-white shadow-lg">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#e05a47] to-[#c44533] text-white shadow-lg">
             <Activity className="h-5 w-5" />
           </span>
-          <span className="text-xl font-bold tracking-tight text-[#f0f3ee]">HealSync AI</span>
+          <span className="text-xl font-bold tracking-tight text-[#0f172a]">HealSync AI</span>
         </Link>
 
         <div className="uiv-login-box">

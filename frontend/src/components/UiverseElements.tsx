@@ -199,8 +199,8 @@ export function NeonSwitch({
       <svg className="uiv-switch__base-neon" viewBox="0 0 40 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
         <defs>
           <linearGradient id="hs-neon-g1" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stopColor="#6fd1ad" />
-            <stop offset="100%" stopColor="#4c8a7b" />
+            <stop offset="0%" stopColor="#f28574" />
+            <stop offset="100%" stopColor="#e05a47" />
           </linearGradient>
         </defs>
         <path

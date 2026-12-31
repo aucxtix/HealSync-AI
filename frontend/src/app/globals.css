@@ -2,32 +2,32 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  /* Clinical Evergreen — Light */
-  --evergreen: #123b35;
-  --forest: #1d5147;
-  --muted-teal: #4c8a7b;
-  --bg: #f7f6f0;
+  /* Warm Ivory & Terracotta Coral — Light */
+  --evergreen: #0f172a;
+  --forest: #1e293b;
+  --muted-teal: #e05a47;
+  --bg: #faf8f5;
   --surface: #ffffff;
-  --surface-muted: #edefe8;
-  --ink: #202a27;
-  --muted: #69736d;
-  --border: #d8ddd3;
+  --surface-muted: #f1ede6;
+  --ink: #0f172a;
+  --muted: #5c6470;
+  --border: #e5dfd5;
 
   /* Semantic */
-  --critical: #c74747;
-  --warning: #d69b42;
-  --success: #38866b;
-  --info: #477da8;
+  --critical: #c73e3a;
+  --warning: #d9822b;
+  --success: #1f7a5c;
+  --info: #2e6f9e;
 }
 
 html.dark {
-  /* Clinical Evergreen — Dark */
-  --bg: #151c1a;
-  --surface: #202a26;
-  --surface-muted: #28342f;
-  --ink: #f0f3ee;
-  --muted: #a6b2aa;
-  --border: #33423c;
+  /* Warm Ivory & Terracotta Coral — Dark */
+  --bg: #0f141e;
+  --surface: #171e2c;
+  --surface-muted: #20293a;
+  --ink: #f7f4ef;
+  --muted: #a9b0be;
+  --border: #2b3548;
 }
 
 @theme inline {
@@ -85,7 +85,7 @@ body {
 }
 
 .hs-shiny-text {
-  background: linear-gradient(110deg, #a6b2aa 35%, #f0f3ee 48%, #7ec2b1 52%, #a6b2aa 65%);
+  background: linear-gradient(110deg, #5c6470 35%, #0f172a 48%, #e05a47 52%, #5c6470 65%);
   background-size: 250% 100%;
   -webkit-background-clip: text;
   background-clip: text;
