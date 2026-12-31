@@ -35,6 +35,7 @@ import {
   Toast,
 } from "@/components/PortalShell";
 import { DoodleFileUpload } from "@/components/UiverseElements";
+import { PatientConsentAndReminders } from "@/components/ContinuityWidgets";
 
 interface TaskRow {
   task_id: string;
@@ -185,7 +186,6 @@ export default function PatientPortal() {
     { id: "adherence", label: "Adherence & Voice", icon: <Volume2 className="w-4 h-4" /> },
     { id: "recovery", label: "Recovery Check-ins", icon: <Activity className="w-4 h-4" /> },
     { id: "reports", label: "Medical Reports", icon: <FileText className="w-4 h-4" /> },
-    { id: "emergency", label: "Emergency Support", icon: <AlertTriangle className="w-4 h-4" /> },
     { id: "sponsor", label: "Sponsor a Delivery", icon: <HeartHandshake className="w-4 h-4" /> },
     { id: "history", label: "Activity & Profile", icon: <History className="w-4 h-4" /> },
   ];
@@ -454,27 +454,9 @@ export default function PatientPortal() {
               )}
             </div>
 
-            <div className="hs-card p-6 border-[#fecaca] bg-[#fef2f2]/40 flex flex-col justify-between gap-4">
-              <div>
-                <div className="flex items-center gap-2 text-[#991b1b] font-semibold">
-                  <AlertTriangle className="w-5 h-5" />
-                  Emergency Assistance
-                </div>
-                <p className="mt-2 text-sm text-[#475569]">
-                  Experiencing chest pain, difficulty breathing, severe bleeding, or stroke symptoms?
-                  Emergency triage bypasses AI immediately.
-                </p>
-              </div>
-              <div className="flex flex-wrap gap-3">
-                <a href="tel:112" className="hs-btn-danger">
-                  <PhoneCall className="w-4 h-4" /> Call 112
-                </a>
-                <button onClick={() => setTab("emergency")} className="hs-btn-ghost bg-white">
-                  Request Ambulance Workflow
-                </button>
-              </div>
-            </div>
           </div>
+
+          <PatientConsentAndReminders onNotify={notify} />
         </div>
       )}
 
@@ -701,41 +683,6 @@ export default function PatientPortal() {
                 <StatusBadge status={r.lab_verified ? "verified" : "pending"} />
               </div>
             ))}
-          </div>
-        </div>
-      )}
-
-      {tab === "emergency" && (
-        <div className="grid gap-6 lg:grid-cols-2">
-          <form onSubmit={handleEmergencySubmit} className="hs-card p-6 space-y-4 border-[#fecaca]">
-            <h2 className="text-base font-semibold text-[#991b1b] flex items-center gap-2">
-              <AlertTriangle className="w-5 h-5" /> Request Emergency Assistance
-            </h2>
-            <p className="text-xs text-[#475569]">
-              No live ambulance dispatch API is configured. For life-threatening emergencies, call 112 immediately.
-            </p>
-            <textarea className="hs-input" placeholder="Describe urgent symptoms..." required value={emSymptoms} onChange={(e) => setEmSymptoms(e.target.value)} />
-            <input className="hs-input" placeholder="Current location / address" required value={emLocation} onChange={(e) => setEmLocation(e.target.value)} />
-            <div className="flex gap-3">
-              <button type="submit" className="hs-btn-danger">Submit Emergency Request</button>
-              <a href="tel:112" className="hs-btn-ghost"><PhoneCall className="w-4 h-4" /> Call 112</a>
-            </div>
-          </form>
-          <div className="hs-card p-6 space-y-3">
-            <h3 className="text-sm font-semibold text-[#0f172a]">Emergency Requests</h3>
-            {emRequests.length === 0 ? (
-              <p className="text-xs text-[#475569]">No emergency requests recorded.</p>
-            ) : (
-              emRequests.map((er) => (
-                <div key={er.request_id} className="rounded-lg border border-[#e2e8f0] p-4 flex items-center justify-between">
-                  <div>
-                    <div className="text-sm font-semibold">{er.location}</div>
-                    <div className="text-xs text-[#475569] font-mono">{er.request_id}</div>
-                  </div>
-                  <StatusBadge status={er.status} />
-                </div>
-              ))
-            )}
           </div>
         </div>
       )}

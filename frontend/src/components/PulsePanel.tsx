@@ -219,7 +219,7 @@ export function PulseControls({ user }: { user: AuthUser }) {
               </button>
             </div>
             <div className="flex flex-wrap gap-1.5 border-b border-[var(--border)] px-5 py-3 shrink-0">
-              {["", "booking", "prescription", "pharmacy_order", "lab_report", "adherence", "recovery", "emergency"].map((t) => (
+              {["", "booking", "prescription", "pharmacy_order", "lab_report", "adherence", "recovery"].map((t) => (
                 <button
                   key={t || "all"}
                   onClick={() => setFilter(t)}

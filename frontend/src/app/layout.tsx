@@ -25,7 +25,7 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   title: "HealSync AI — End-to-End Continuity of Care",
   description:
-    "Connected healthcare continuity platform linking patients, doctors, pharmacies, lab technicians, adherence monitoring, and emergency escalation.",
+    "Connected healthcare continuity platform linking patients, Admin-verified doctors, verified pharmacies, lab technicians, consent-first fulfilment, and smart medication reminders.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

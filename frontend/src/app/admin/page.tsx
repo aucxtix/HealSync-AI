@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { API_BASE, AuthUser, apiFetch, getStoredUser, getToken } from "@/lib/api";
 import { MetricTile, NavItem, PortalShell, StatusBadge, Toast } from "@/components/PortalShell";
+import { AdminVerificationsPanel } from "@/components/ContinuityWidgets";
 
 export default function AdminPortal() {
   const router = useRouter();
@@ -84,6 +85,7 @@ export default function AdminPortal() {
   const navItems: NavItem[] = [
     { id: "overview", label: "Command Centre", icon: <LayoutDashboard className="w-4 h-4" /> },
     { id: "users", label: "Accounts & RBAC", icon: <Users className="w-4 h-4" /> },
+    { id: "verifications", label: "Onboarding & Verify", icon: <ShieldAlert className="w-4 h-4" /> },
     { id: "tasks", label: "AI Tasks & Healing", icon: <Bot className="w-4 h-4" />, badge: counts.failed_workflows },
     { id: "audit", label: "Global Audit Log", icon: <ShieldAlert className="w-4 h-4" /> },
     { id: "emails", label: "Email Outbox", icon: <Mail className="w-4 h-4" /> },
@@ -200,7 +202,6 @@ export default function AdminPortal() {
             <MetricTile label="Failed Workflows" value={counts.failed_workflows} tone="danger" />
             <MetricTile label="Appointments" value={counts.appointments} />
             <MetricTile label="Pharmacies" value={counts.pharmacies} />
-            <MetricTile label="Emergency Requests" value={counts.emergency_requests} tone="danger" />
             <MetricTile label="Emails Logged/Sent" value={counts.emails_sent} icon={<Activity className="w-4 h-4" />} />
           </div>
 
@@ -451,6 +452,8 @@ export default function AdminPortal() {
           </div>
         </div>
       )}
+
+      {tab === "verifications" && <AdminVerificationsPanel onNotify={notify} />}
 
       <Toast message={toast.msg} type={toast.type} onClose={() => setToast({ msg: "", type: "ok" })} />
     </PortalShell>

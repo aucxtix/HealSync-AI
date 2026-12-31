@@ -7,15 +7,15 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from .config import CORS_ORIGINS, DB_PATH, get_integration_status
-from .routers import admin, ai_ops, auth, doctors, email_governance, labs, patients, pharmacy, pulse
+from .routers import admin, ai_ops, auth, continuity, doctors, email_governance, labs, patients, pharmacy, pulse
 from .schema import init_platform_db
 
 app = FastAPI(
     title="HealSync AI API",
     description=(
         "End-to-End Continuity of Care Platform wrapping the local `mediconnect/` multi-agent engine "
-        "with server-side RBAC, versioned prescriptions, secure reports, email reminders, Sarvam AI voice, "
-        "emergency/ambulance workflows, and global audit logging."
+        "with server-side RBAC, Admin-verified onboarding, patient pharmacy consent, smart reminders, "
+        "versioned prescriptions, secure reports, email governance, Sarvam AI voice, and global audit logging."
     ),
     version="1.0.0",
 )
@@ -70,3 +70,4 @@ app.include_router(ai_ops.router)
 app.include_router(admin.router)
 app.include_router(email_governance.router)
 app.include_router(pulse.router)
+app.include_router(continuity.router)

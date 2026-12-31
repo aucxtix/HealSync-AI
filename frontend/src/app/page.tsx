@@ -4,6 +4,7 @@ import Link from "next/link";
 import {
   ArrowRight,
   Bell,
+  CalendarCheck,
   CheckCircle2,
   FileCheck2,
   HeartPulse,
@@ -20,6 +21,7 @@ import ReflectiveCard from "@/components/ReflectiveCard";
 import { BrutalButton, DialLoader, MorphButton, NeonSwitch } from "@/components/UiverseElements";
 import WorkflowShowcase from "@/components/WorkflowShowcase";
 import DepthText from "@/components/DepthText";
+import { ThemeToggle } from "@/components/ThemeProvider";
 
 const MENU_ITEMS = [
   { label: "Home", ariaLabel: "Go to home", link: "#top" },
@@ -39,29 +41,29 @@ const SOCIAL_ITEMS = [
 const JOURNEY = [
   {
     step: "01",
-    title: "Emergency Triage Gate",
-    desc: "Deterministic red-flag screening runs before any AI call, immediately surfacing 112 escalation and alerting emergency contacts.",
+    title: "Admin-Verified Onboarding",
+    desc: "Doctors and pharmacies undergo physical credential verification and an in-person interview before Admin activates their account.",
     icon: <ShieldCheck className="w-5 h-5 text-[#e05a47]" />,
     badgeCls: "text-[#c44533] bg-[#e05a47]/12 border-[#e05a47]/25",
   },
   {
     step: "02",
     title: "Smart Doctor Matching",
-    desc: "Ranks available doctors using specialization, location, language preference, urgency, and current workload.",
+    desc: "Ranks verified doctors using specialization, location, language preference, urgency, and current slot workload.",
     icon: <Stethoscope className="w-5 h-5 text-[#2e8b67]" />,
     badgeCls: "text-[#1f6a4d] bg-[#2e8b67]/12 border-[#2e8b67]/25",
   },
   {
     step: "03",
-    title: "Consultation & Versioned Rx",
-    desc: "Supports OPD and teleconsultation with immutable, versioned digital prescriptions issued solely by the treating doctor.",
+    title: "Prescription & Patient Consent",
+    desc: "After a doctor confirms a prescription, the patient receives a secure email to APPROVE or DENY HealSync pharmacy fulfilment.",
     icon: <FileCheck2 className="w-5 h-5 text-[#c69214]" />,
     badgeCls: "text-[#8f6809] bg-[#e6b43c]/18 border-[#e6b43c]/35",
   },
   {
     step: "04",
-    title: "Pharmacy & Delivery Tracking",
-    desc: "Validated stock decrements, role-scoped email dispatches, and full fulfilment timelines from confirmed to delivered.",
+    title: "Verified Pharmacy Fulfilment",
+    desc: "Only after patient approval are prescriptions shared with Admin-verified pharmacies with tracked order status through delivery.",
     icon: <Pill className="w-5 h-5 text-[#1b3b6f]" />,
     badgeCls: "text-[#1b3b6f] bg-[#1b3b6f]/10 border-[#1b3b6f]/25",
   },
@@ -74,26 +76,26 @@ const JOURNEY = [
   },
   {
     step: "06",
-    title: "Adherence, Voice & Recovery",
-    desc: "Automated appointment, OPD, and dose reminders with YES/NO tracking, Hindi/English neural voice follow-up, and check-ins.",
+    title: "Smart Reminders & Recovery",
+    desc: "Morning, afternoon, and evening medicine reminders with Taken / Not Taken / Remind Later / Need Help tracking and voice follow-up.",
     icon: <Bell className="w-5 h-5 text-[#1b3b6f]" />,
     badgeCls: "text-[#1b3b6f] bg-[#1b3b6f]/10 border-[#1b3b6f]/25",
   },
 ];
 
 const PORTALS = [
-  { role: "Patient", desc: "Appointments, prescriptions, adherence, voice reminders, reports & emergency support.", href: "/login", icon: <UserRound className="w-5 h-5" /> },
-  { role: "Doctor", desc: "Assigned patients, clinical notes, versioned prescriptions, test orders & alerts.", href: "/login", icon: <Stethoscope className="w-5 h-5" /> },
-  { role: "Pharmacist", desc: "Medicine inventory CRUD, low-stock alerts, order queue & delivery updates.", href: "/login", icon: <Pill className="w-5 h-5" /> },
+  { role: "Patient", desc: "Appointments, prescriptions, pharmacy consent, smart reminders, voice nudges & lab reports.", href: "/login", icon: <UserRound className="w-5 h-5" /> },
+  { role: "Doctor", desc: "Assigned patients, clinical notes, versioned prescriptions, test orders & follow-up alerts.", href: "/login", icon: <Stethoscope className="w-5 h-5" /> },
+  { role: "Pharmacist", desc: "Verified inventory CRUD, low-stock alerts, approved order queue & delivery updates.", href: "/login", icon: <Pill className="w-5 h-5" /> },
   { role: "Lab Technician", desc: "Service-area availability, home collections & verified report uploads.", href: "/login", icon: <Microscope className="w-5 h-5" /> },
-  { role: "Admin", desc: "Account CRUD, Run Agent check, self-healing, global audit log & impact.", href: "/login", icon: <HeartPulse className="w-5 h-5" /> },
+  { role: "Admin", desc: "Doctor/pharmacy verification, interview records, Run Agent check, audit log & impact.", href: "/login", icon: <HeartPulse className="w-5 h-5" /> },
 ];
 
 export default function LandingPage() {
   const [pulseActive, setPulseActive] = useState(true);
 
   return (
-    <div id="top" className="min-h-screen bg-[#faf8f5] text-[#0f172a]">
+    <div id="top" className="min-h-screen bg-[var(--bg)] text-[var(--ink)]">
       {/* React Bits StaggeredMenu anchored on the LEFT */}
       <StaggeredMenu
         position="left"
@@ -112,9 +114,15 @@ export default function LandingPage() {
         onMenuClose={() => {}}
       />
 
+      {/* Visible Theme Toggle on Landing Page */}
+      <div className="fixed top-5 right-36 z-[65] hidden sm:flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)]/90 px-2.5 py-1 shadow-sm backdrop-blur">
+        <span className="text-[11px] font-semibold text-[var(--muted)]">Theme</span>
+        <ThemeToggle />
+      </div>
+
       {/* Warm Ivory & Terracotta Coral Editorial Hero */}
-      <div className="relative bg-[#faf8f5] text-[#0f172a] overflow-hidden border-b border-[#e5dfd5]">
-        {/* Soft warm editorial radial glows (coral, navy blue, minimal sage green, soft yellow) */}
+      <div className="relative bg-[var(--bg)] text-[var(--ink)] overflow-hidden border-b border-[var(--border)]">
+        {/* Soft warm editorial radial glows (coral, navy blue, sage green, soft yellow) */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -top-24 -right-24 h-[460px] w-[460px] rounded-full bg-[#e05a47]/10 blur-3xl"
@@ -135,7 +143,7 @@ export default function LandingPage() {
         {/* Subtle NeonSwitch grid backdrop */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-12 bottom-10 opacity-[0.12] flex flex-col gap-6 rotate-[-12deg] z-0"
+          className="pointer-events-none absolute -right-12 bottom-10 opacity-[0.10] flex flex-col gap-6 rotate-[-12deg] z-0"
         >
           <NeonSwitch checked={pulseActive} onChange={setPulseActive} label="Background ambient switch 1" large />
           <div className="ml-12">
@@ -149,7 +157,7 @@ export default function LandingPage() {
             <div className="lg:col-span-7">
               <div className="inline-flex items-center gap-2 rounded-full border border-[#e05a47]/35 bg-[#e05a47]/10 px-3.5 py-1 text-xs font-semibold">
                 <ShieldCheck className="h-3.5 w-3.5 text-[#e05a47]" />
-                <ShinyText>Multi-Agent Continuity of Care Platform</ShinyText>
+                <ShinyText>Admin-Verified Continuity of Care Platform</ShinyText>
               </div>
 
               <div className="mt-5 mb-2">
@@ -157,7 +165,7 @@ export default function LandingPage() {
                   text="HealSync AI"
                   layers={20}
                   depth={1.6}
-                  faceColor="#0f172a"
+                  faceColor="var(--ink)"
                   depthColor="#e05a47"
                   hoverPush={0.5}
                   fontSize="clamp(2.4rem, 5.2vw, 4rem)"
@@ -167,14 +175,14 @@ export default function LandingPage() {
 
               <SplitText
                 text="Healthcare that stays connected after the consultation."
-                className="mt-4 text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight leading-[1.08] text-[#0f172a]"
+                className="mt-4 text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight leading-[1.08] text-[var(--ink)]"
                 delay={36}
               />
 
-              <p className="mt-6 max-w-2xl text-base sm:text-lg leading-relaxed text-[#4f5866]">
-                HealSync AI unifies patients, doctors, pharmacies, lab technicians, and emergency response in
-                one audited workspace—powered by proposal-only AI agents, deterministic clinical rules,
-                email reminders, and neural voice follow-ups.
+              <p className="mt-6 max-w-2xl text-base sm:text-lg leading-relaxed text-[var(--muted)]">
+                HealSync AI unifies patients, Admin-verified doctors, verified pharmacies, and lab technicians in
+                one audited workspace—with consent-first pharmacy fulfilment, smart medication reminders,
+                role-scoped emails, and neural voice follow-ups.
               </p>
 
               <div className="mt-9 flex flex-wrap items-center gap-6">
@@ -182,14 +190,14 @@ export default function LandingPage() {
                 <MorphButton href="/register" label="Launch" />
               </div>
 
-              <div className="mt-12 grid gap-6 sm:grid-cols-3 border-t border-[#e5dfd5] pt-8 max-w-2xl">
+              <div className="mt-12 grid gap-6 sm:grid-cols-3 border-t border-[var(--border)] pt-8 max-w-2xl">
                 <div>
-                  <div className="text-2xl font-bold text-[#0f172a]">6 Sub-Agents</div>
-                  <div className="text-xs text-[#5c6470] mt-1">Proposal-only coordination</div>
+                  <div className="text-2xl font-bold text-[var(--ink)]">6 Sub-Agents</div>
+                  <div className="text-xs text-[var(--muted)] mt-1">Proposal-only coordination</div>
                 </div>
                 <div>
-                  <div className="text-2xl font-bold text-[#0f172a]">5 Role Portals</div>
-                  <div className="text-xs text-[#5c6470] mt-1">Server-side RBAC enforced</div>
+                  <div className="text-2xl font-bold text-[var(--ink)]">5 Role Portals</div>
+                  <div className="text-xs text-[var(--muted)] mt-1">Server-side RBAC enforced</div>
                 </div>
                 <div className="flex items-center gap-3">
                   <NeonSwitch
@@ -197,44 +205,122 @@ export default function LandingPage() {
                     onChange={setPulseActive}
                     label="Toggle Continuity Pulse Preview"
                   />
-                  <div className="text-xs font-semibold text-[#5c6470]">
+                  <div className="text-xs font-semibold text-[var(--muted)]">
                     Pulse {pulseActive ? "ON" : "OFF"}
                   </div>
                 </div>
               </div>
             </div>
 
-            {/* React Bits ReflectiveCard in Deep Navy & Terracotta Coral */}
+            {/* Rich Continuity Passport ReflectiveCard */}
             <div className="lg:col-span-5 flex flex-col items-center lg:items-end gap-4">
               <ReflectiveCard
-                name="Aarav Sharma"
-                role="HealSync Continuity Passport"
-                badge="Verified Patient"
-                status={pulseActive ? "Pulse Active" : "Standby"}
-                statusColor={pulseActive ? "#2e8b67" : "#e6b43c"}
-                idLabel="Passport ID"
-                idValue="HS-P001-2026"
                 theme="dark"
-                tint="#e05a47"
-                metalness={0.85}
-                roughness={0.3}
-                shine={1.15}
-                glare={0.55}
-                width={310}
-                height={390}
+                tint="#1b3b6f"
+                metalness={0.82}
+                roughness={0.28}
+                shine={1.1}
+                glare={0.5}
+                width={340}
+                height={430}
                 radius={24}
-              />
+              >
+                <div className="flex h-full flex-col justify-between text-[#faf8f5]">
+                  {/* Top Header */}
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 border border-white/15 px-2.5 py-1 font-semibold">
+                      <ShieldCheck className="h-3.5 w-3.5 text-[#6fd1ad]" />
+                      Verified Patient
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#d7e0ef]">
+                      <span
+                        className="h-2 w-2 rounded-full"
+                        style={{ background: pulseActive ? "#2e8b67" : "#e6b43c" }}
+                      />
+                      {pulseActive ? "Pulse Active" : "Standby"}
+                    </span>
+                  </div>
+
+                  {/* Identity */}
+                  <div className="mt-4">
+                    <h3 className="text-2xl font-bold tracking-tight">Aarav Sharma</h3>
+                    <p className="text-xs text-[#c7d2e5] mt-0.5">
+                      Continuity Passport • Mumbai • Treating: Dr. Meera Nair
+                    </p>
+                  </div>
+
+                  {/* Rich Clinical Snapshot Rows */}
+                  <div className="space-y-2.5 my-auto py-3">
+                    <div className="rounded-xl bg-white/8 border border-white/12 p-3 flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-2.5">
+                        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#e05a47]/25 text-[#f28574]">
+                          <FileCheck2 className="h-4 w-4" />
+                        </span>
+                        <div>
+                          <div className="text-xs font-semibold">Prescription RX-104</div>
+                          <div className="text-[11px] text-[#c7d2e5]">Metformin 500mg • Twice daily</div>
+                        </div>
+                      </div>
+                      <span className="rounded-full bg-[#2e8b67]/30 text-[#86e3be] px-2 py-0.5 text-[10px] font-bold">
+                        Approved
+                      </span>
+                    </div>
+
+                    <div className="rounded-xl bg-white/8 border border-white/12 p-3 flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-2.5">
+                        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#e6b43c]/25 text-[#f6cf6b]">
+                          <Bell className="h-4 w-4" />
+                        </span>
+                        <div>
+                          <div className="text-xs font-semibold">Next Reminder</div>
+                          <div className="text-[11px] text-[#c7d2e5]">Evening dose • 8:00 PM</div>
+                        </div>
+                      </div>
+                      <span className="rounded-full bg-[#e6b43c]/25 text-[#f6cf6b] px-2 py-0.5 text-[10px] font-bold">
+                        Due Soon
+                      </span>
+                    </div>
+
+                    <div className="rounded-xl bg-white/8 border border-white/12 p-3 flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-2.5">
+                        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#2e8b67]/25 text-[#86e3be]">
+                          <Pill className="h-4 w-4" />
+                        </span>
+                        <div>
+                          <div className="text-xs font-semibold">CityCare Pharmacy</div>
+                          <div className="text-[11px] text-[#c7d2e5]">Admin-verified partner</div>
+                        </div>
+                      </div>
+                      <span className="rounded-full bg-white/15 text-white px-2 py-0.5 text-[10px] font-bold">
+                        Dispatched
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Footer */}
+                  <div className="flex items-end justify-between border-t border-white/12 pt-3">
+                    <div>
+                      <div className="text-[10px] uppercase tracking-wider text-[#a9b8d4]">Passport ID</div>
+                      <div className="font-mono text-sm font-semibold tracking-wider mt-0.5">HS-P001-2026</div>
+                    </div>
+                    <div className="inline-flex items-center gap-1.5 rounded-lg bg-[#2e8b67]/25 border border-[#2e8b67]/40 px-2.5 py-1 text-xs font-bold text-[#86e3be]">
+                      <CalendarCheck className="h-3.5 w-3.5" />
+                      94% Adherence
+                    </div>
+                  </div>
+                </div>
+              </ReflectiveCard>
             </div>
           </div>
         </section>
       </div>
 
       {/* Interactive End-to-End Workflow Showcase (Open-Up Hover Accordion) */}
-      <section id="workflow" className="mx-auto max-w-7xl px-6 py-24 bg-[#faf8f5]">
+      <section id="workflow" className="mx-auto max-w-7xl px-6 py-24 bg-[var(--bg)]">
         <FadeContent>
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
             <div className="max-w-2xl">
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#1b3b6f]/25 bg-[#1b3b6f]/8 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#1b3b6f] mb-4">
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#1b3b6f]/25 bg-[#1b3b6f]/8 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#1b3b6f] dark:text-[#93c5fd] mb-4">
                 Interactive 8-Stage Architecture
               </div>
               <div className="mb-3">
@@ -242,18 +328,18 @@ export default function LandingPage() {
                   text="Workflow"
                   layers={18}
                   depth={1.5}
-                  faceColor="#0f172a"
+                  faceColor="var(--ink)"
                   depthColor="#2e8b67"
                   hoverPush={0.45}
                   fontSize="clamp(2.2rem, 4.6vw, 3.6rem)"
                   tilt={5.5}
                 />
               </div>
-              <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#0f172a]">
+              <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--ink)]">
                 Hover to explore the entire workflow
               </h2>
-              <p className="mt-3 text-base text-[#5c6470]">
-                Every stage connects real backend agents, deterministic safety rules, persisted records, and full audit logging—from emergency triage to recovery.
+              <p className="mt-3 text-base text-[var(--muted)]">
+                Every stage connects Admin-verified onboarding, patient pharmacy consent, smart reminders, and full audit logging.
               </p>
             </div>
           </div>
@@ -264,15 +350,15 @@ export default function LandingPage() {
         <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {JOURNEY.map((item, idx) => (
             <FadeContent key={item.step} delay={idx * 0.04}>
-              <SpotlightCard className="p-6 h-full bg-white border border-[#e5dfd5] shadow-sm">
+              <SpotlightCard className="p-6 h-full bg-[var(--surface)] border border-[var(--border)] shadow-sm">
                 <div className="flex items-center justify-between">
                   <span className={`font-mono text-xs font-bold border rounded-md px-2 py-0.5 ${item.badgeCls}`}>
                     {item.step}
                   </span>
                   {item.icon}
                 </div>
-                <h3 className="mt-4 text-lg font-bold text-[#0f172a]">{item.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-[#5c6470]">{item.desc}</p>
+                <h3 className="mt-4 text-lg font-bold text-[var(--ink)]">{item.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">{item.desc}</p>
               </SpotlightCard>
             </FadeContent>
           ))}
@@ -280,7 +366,7 @@ export default function LandingPage() {
       </section>
 
       {/* Role Portals */}
-      <section id="portals" className="border-t border-[#e5dfd5] bg-[#f1ede6]">
+      <section id="portals" className="border-t border-[var(--border)] bg-[var(--surface-muted)]">
         <div className="mx-auto max-w-7xl px-6 py-24">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div className="max-w-2xl">
@@ -296,11 +382,11 @@ export default function LandingPage() {
                   tilt={5.5}
                 />
               </div>
-              <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#0f172a]">
+              <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--ink)]">
                 Dedicated workspaces for every care role
               </h2>
-              <p className="mt-3 text-base text-[#5c6470]">
-                Each account includes a one-click <span className="font-semibold text-[#0f172a]">Run Demo</span> check, and Admin includes <span className="font-semibold text-[#0f172a]">Run Agent Workflow</span>.
+              <p className="mt-3 text-base text-[var(--muted)]">
+                Each account includes a one-click <span className="font-semibold text-[var(--ink)]">Run Demo</span> check, and Admin includes <span className="font-semibold text-[var(--ink)]">Run Agent Workflow</span>.
               </p>
             </div>
             <div className="scale-90 origin-right hidden lg:block">
@@ -313,14 +399,14 @@ export default function LandingPage() {
               <Link
                 key={p.role}
                 href={p.href}
-                className="rounded-2xl bg-white border border-[#e5dfd5] p-5 flex flex-col justify-between gap-5 hover:border-[#e05a47] hover:shadow-md transition-all"
+                className="rounded-2xl bg-[var(--surface)] border border-[var(--border)] p-5 flex flex-col justify-between gap-5 hover:border-[#e05a47] hover:shadow-md transition-all"
               >
                 <div>
                   <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1b3b6f] text-[#faf8f5]">
                     {p.icon}
                   </div>
-                  <h3 className="mt-4 text-base font-bold text-[#0f172a]">{p.role}</h3>
-                  <p className="mt-1.5 text-xs leading-relaxed text-[#5c6470]">{p.desc}</p>
+                  <h3 className="mt-4 text-base font-bold text-[var(--ink)]">{p.role}</h3>
+                  <p className="mt-1.5 text-xs leading-relaxed text-[var(--muted)]">{p.desc}</p>
                 </div>
                 <span className="inline-flex items-center gap-1 text-xs font-bold text-[#e05a47]">
                   Open portal <ArrowRight className="h-3.5 w-3.5" />
@@ -347,7 +433,7 @@ export default function LandingPage() {
               tilt={6}
             />
             <p className="mt-4 text-sm text-[#c7d2e5] max-w-xl">
-              From deterministic emergency triage to versioned prescriptions, voice reminders, and full audit trails—explore every portal live.
+              From Admin-verified onboarding and consent-first pharmacy fulfilment to smart reminders and full audit trails—explore every portal live.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-5">
@@ -363,7 +449,7 @@ export default function LandingPage() {
             <CheckCircle2 className="h-4 w-4 text-[#2e8b67]" />
             HealSync AI — End-to-End Continuity of Care Platform
           </div>
-          <div>Demo mode uses fictional clinical records. For emergencies, call 112.</div>
+          <div>Demo mode uses fictional clinical records for continuity-of-care demonstration.</div>
         </div>
       </footer>
     </div>
