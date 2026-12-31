@@ -112,18 +112,38 @@ export function PortalShell({
 }) {
   const router = useRouter();
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [demoBusy, setDemoBusy] = useState(false);
-  const [demoResults, setDemoResults] = useState<Array<{ step: string; status: string; detail: string }> | null>(null);
+  const [demoOpen, setDemoOpen] = useState(false);
+  const [demoBusy, setDemoBusy] = useState<string>("");
+  const [scenarios, setScenarios] = useState<Array<{ id: string; title: string; desc: string }>>([]);
+  const [demoResults, setDemoResults] = useState<{ title: string; steps: Array<{ step: string; status: string; detail: string }> } | null>(null);
 
-  async function handleRunDemo() {
-    setDemoBusy(true);
+  async function openDemoPicker() {
+    setDemoOpen(true);
     try {
-      const res = await apiFetch<{ steps: Array<{ step: string; status: string; detail: string }> }>("/api/demo/run", { method: "POST" });
-      setDemoResults(res.steps);
+      const res = await apiFetch<{ scenarios: Array<{ id: string; title: string; desc: string }> }>("/api/demo/scenarios");
+      setScenarios(res.scenarios);
+    } catch {
+      setScenarios([{ id: "full_summary", title: "Run Full Role Demo", desc: "Execute default workflow verification and email." }]);
+    }
+  }
+
+  async function handleRunScenario(scenarioId: string, title: string) {
+    setDemoBusy(scenarioId);
+    try {
+      const res = await apiFetch<{ steps: Array<{ step: string; status: string; detail: string }> }>("/api/demo/run", {
+        method: "POST",
+        body: JSON.stringify({ scenario: scenarioId }),
+      });
+      setDemoResults({ title, steps: res.steps });
+      setDemoOpen(false);
     } catch (err) {
-      setDemoResults([{ step: "Demo Check", status: "failed", detail: err instanceof Error ? err.message : "Failed to run demo." }]);
+      setDemoResults({
+        title,
+        steps: [{ step: "Demo Check", status: "failed", detail: err instanceof Error ? err.message : "Failed to run demo." }],
+      });
+      setDemoOpen(false);
     } finally {
-      setDemoBusy(false);
+      setDemoBusy("");
     }
   }
 
@@ -233,8 +253,8 @@ export function PortalShell({
           </div>
           <div className="flex items-center gap-2.5 shrink-0">
             <button
-              onClick={handleRunDemo}
-              disabled={demoBusy}
+              onClick={openDemoPicker}
+              disabled={Boolean(demoBusy)}
               className="hs-btn-teal text-xs py-1.5 px-3"
             >
               <Play className="h-3.5 w-3.5" />
@@ -250,13 +270,13 @@ export function PortalShell({
           {demoResults && (
             <div className="hs-card mb-6 p-5 border-teal-200 bg-teal-50/70">
               <div className="flex items-center justify-between mb-3">
-                <h2 className="text-sm font-bold text-slate-900">Workflow Demo Verification Results</h2>
+                <h2 className="text-sm font-bold text-slate-900">Demo Result — {demoResults.title}</h2>
                 <button onClick={() => setDemoResults(null)} aria-label="Close demo results" className="text-slate-500 hover:text-slate-900 cursor-pointer">
                   <X className="h-4 w-4" />
                 </button>
               </div>
               <div className="grid gap-2.5 sm:grid-cols-2">
-                {demoResults.map((s, idx) => (
+                {demoResults.steps.map((s, idx) => (
                   <div key={idx} className="flex items-start justify-between gap-3 rounded-xl bg-white border border-slate-200 p-3.5 text-xs">
                     <div>
                       <div className="font-semibold text-slate-900">{s.step}</div>
@@ -271,6 +291,41 @@ export function PortalShell({
           {children}
         </main>
       </div>
+
+      {demoOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div className="fixed inset-0 bg-slate-950/50 backdrop-blur-xs" onClick={() => !demoBusy && setDemoOpen(false)} />
+          <div role="dialog" aria-modal="true" aria-label="Choose a Demo Scenario" className="relative z-10 w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl">
+            <div className="flex items-center justify-between mb-4">
+              <div>
+                <h2 className="text-base font-bold text-slate-900">Choose a Demo Workflow</h2>
+                <p className="text-xs text-slate-600 mt-0.5">Select an operation to execute live for your {roleLabel}.</p>
+              </div>
+              <button onClick={() => setDemoOpen(false)} aria-label="Close modal" className="text-slate-500 hover:text-slate-900 cursor-pointer">
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <div className="space-y-2.5 max-h-[60vh] overflow-y-auto">
+              {scenarios.map((sc) => (
+                <button
+                  key={sc.id}
+                  disabled={Boolean(demoBusy)}
+                  onClick={() => handleRunScenario(sc.id, sc.title)}
+                  className="flex w-full items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4 text-left hover:border-teal-500 hover:bg-teal-50/40 transition-colors cursor-pointer disabled:opacity-60"
+                >
+                  <div>
+                    <div className="text-sm font-semibold text-slate-900">{sc.title}</div>
+                    <div className="text-xs text-slate-600 mt-0.5">{sc.desc}</div>
+                  </div>
+                  <span className="shrink-0 rounded-lg bg-teal-600 px-3 py-1.5 text-xs font-semibold text-white">
+                    {demoBusy === sc.id ? "Running..." : "Run"}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
