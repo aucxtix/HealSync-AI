@@ -1,0 +1,25 @@
+FROM python:3.12-slim
+
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg && rm -rf /var/lib/apt/lists/*
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY mediconnect ./mediconnect
+COPY backend ./backend
+COPY main.py ./
+
+RUN mkdir -p /app/data /app/private_uploads /app/voice_demos
+
+ENV HEALSYNC_DB_PATH=/app/data/healsync.db
+ENV HEALSYNC_UPLOAD_DIR=/app/private_uploads
+ENV HEALSYNC_VOICE_DIR=/app/voice_demos
+
+EXPOSE 8000
+
+HEALTHCHECK --interval=30s --timeout=5s --retries=3 \
+  CMD python3 -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health')"
+
+CMD ["uvicorn", "backend.app:app", "--host", "0.0.0.0", "--port", "8000"]

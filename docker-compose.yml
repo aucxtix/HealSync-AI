@@ -1,0 +1,66 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: healsync
+      POSTGRES_USER: healsync
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-healsync_dev_password}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U healsync"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    env_file:
+      - .env
+    environment:
+      CORS_ORIGINS: http://localhost:3000
+      DATABASE_URL: postgresql://healsync:${POSTGRES_PASSWORD:-healsync_dev_password}@postgres:5432/healsync
+    volumes:
+      - healsync_data:/app/data
+      - healsync_uploads:/app/private_uploads
+      - healsync_voice:/app/voice_demos
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    env_file:
+      - .env
+    environment:
+      HEALSYNC_DB_PATH: /app/data/healsync.db
+    volumes:
+      - healsync_data:/app/data
+      - healsync_uploads:/app/private_uploads
+      - healsync_voice:/app/voice_demos
+    command: ["python3", "-m", "backend.worker", "--interval", "60"]
+    depends_on:
+      - backend
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:8000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:
+  healsync_data:
+  healsync_uploads:
+  healsync_voice:

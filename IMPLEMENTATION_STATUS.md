@@ -1,0 +1,12 @@
+# HealSync AI — Implementation Status
+
+- [x] **Phase 1:** Repository audit & architecture documentation (`PROJECT_ARCHITECTURE.md`, `API_DESIGN.md`, `ROLE_PERMISSION_MATRIX.md`, `IMPLEMENTATION_STATUS.md`).
+- [x] **Phase 2:** FastAPI backend (`backend/app.py`, 7 modular routers, OpenAPI `/docs`, `/api/health`) wrapping existing `mediconnect/` without deleting or rewriting core logic.
+- [x] **Phase 3:** bcrypt password hashing, HS256 JWT sessions with logout revocation, rate limiting, password reset flow, account deletion requests, internal `bot` identity, and server-side RBAC + object-level ownership checks.
+- [x] **Phase 4:** Installed `react-bits` skill (`DavidHDev/react-bits`), built HealSync design system (warm ivory `#F7F5F0`, forest green `#0F2B24`, teal `#0F766E`, coral emergency `#B91C1C`, `Instrument Serif` + `Plus Jakarta Sans` + `JetBrains Mono`) and React Bits components (`SpotlightCard`, `FadeContent`, `DotGrid`).
+- [x] **Phase 5:** Patient Portal (`/patient`) — overview, AI Care Assistant chat, smart doctor matching & booking, Rx & orders, adherence `YES/NO/IGNORE` + voice preview player, recovery check-ins, PDF/JPG/PNG report uploads, emergency/ambulance workflow, sponsor a delivery, medical profile & chronological history.
+- [x] **Phase 6:** Doctor Portal (`/doctor`) — clinical dashboard, assigned patients & chart, availability slot manager, versioned digital prescriptions (`amend`), lab test orders & report review, clinical notes, adherence alerts.
+- [x] **Phase 7:** Pharmacy Portal (`/pharmacy`) with medicine inventory CRUD, low-stock alerts, order queue & delivery updates; Lab Technician Portal (`/lab`) with availability, assigned collections & status workflow.
+- [x] **Phase 8:** Live integration with existing `Master Agent` + 6 sub-agents, `mediconnect/voice.py` (Sarvam AI TTS with `edge-tts`/`gTTS` neural speech), `mediconnect/adherence.py`, and `mediconnect/notifications.py`.
+- [x] **Phase 9:** Emergency triage gate + honest manual ambulance request workflow, Admin Command Centre (`/admin`) with truthful integration statuses, account CRUD, AI task monitor + retry, self-healing trigger, due reminder dispatch, global append-only audit log + CSV export, email outbox, and sandbox sponsorship pool.
+- [x] **Phase 10:** `11/11` automated tests passing (`tests/test_mediconnect.py` + `tests/test_api.py`), production Next.js build verified (`9/9` routes), `Dockerfile.backend`, `Dockerfile.frontend`, `docker-compose.yml`, `.dockerignore`, `.gitignore`, and `DEPLOYMENT.md`.

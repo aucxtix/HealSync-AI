@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HealSync AI — Visual Workflow Diagram</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --blue: #38bdf8;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --red: #f87171;
+      --purple: #a78bfa;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 28px;
+      line-height: 1.45;
+    }
+    h1 { margin: 0 0 6px; font-size: 26px; }
+    .subtitle { color: var(--muted); margin-bottom: 24px; font-size: 14px; }
+    .tabs { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+    .tab {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .tab.active { border-color: var(--blue); color: var(--blue); background: #0c4a6e44; }
+    .section { display: none; }
+    .section.active { display: block; }
+    .flow-col { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    .flow-row { display: flex; justify-content: center; align-items: stretch; gap: 14px; flex-wrap: wrap; width: 100%; }
+    .node {
+      background: var(--panel);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      min-width: 190px;
+      max-width: 260px;
+      text-align: center;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+    }
+    .node h3 { margin: 0 0 6px; font-size: 14px; }
+    .node p { margin: 0; font-size: 12px; color: var(--muted); }
+    .node.blue { border-color: var(--blue); }
+    .node.green { border-color: var(--green); }
+    .node.amber { border-color: var(--amber); }
+    .node.red { border-color: var(--red); }
+    .node.purple { border-color: var(--purple); }
+    .arrow { color: var(--muted); font-size: 20px; font-weight: bold; user-select: none; }
+    .split { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; width: 100%; max-width: 1100px; }
+    .card-group {
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      background: rgba(30, 41, 59, 0.45);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .group-title { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #334155;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+    @media (max-width: 780px) { .split { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <h1>HealSync AI — Visual Workflow Architecture</h1>
+  <div class="subtitle">Local Python Multi-Agent Continuity of Care Platform (SQLite + Local LLM + Email Reminders)</div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('main', this)">1. Main Patient &amp; Agent Flow</button>
+    <button class="tab" onclick="showTab('reminders', this)">2. Email Reminders &amp; Adherence</button>
+    <button class="tab" onclick="showTab('healing', this)">3. Doctor Orders &amp; Self-Healing</button>
+  </div>
+
+  <!-- TAB 1 -->
+  <div id="main" class="section active">
+    <div class="flow-col">
+      <div class="node blue">
+        <span class="badge">Entry</span>
+        <h3>Patient Chat (main.py chat)</h3>
+        <p>Receives patient message + session_id</p>
+      </div>
+      <div class="arrow">↓</div>
+      <div class="node amber">
+        <span class="badge">Safety Gate</span>
+        <h3>Emergency Symptoms?</h3>
+        <p>Regex check before any AI runs</p>
+      </div>
+
+      <div class="split">
+        <div class="card-group">
+          <div class="group-title">YES — Red Flag Detected</div>
+          <div class="node red">
+            <h3>Log Emergency &amp; Escalate</h3>
+            <p>Logs to audit_log, notifies emergency contact email, routes ambulance support</p>
+          </div>
+          <div class="arrow">↓</div>
+          <div class="node red">
+            <h3>Reply: Call 112</h3>
+            <p>Stops immediately (AI skipped)</p>
+          </div>
+        </div>
+
+        <div class="card-group">
+          <div class="group-title">NO — Normal Care Flow</div>
+          <div class="node purple">
+            <h3>Master Agent (HealSync AI)</h3>
+            <p>10-turn Chat Memory; delegates to 6 specialized sub-agents; never diagnoses</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="arrow">↓ Delegates to Sub-Agents</div>
+
+      <div class="flow-row">
+        <div class="node blue">
+          <h3>doctor_agent</h3>
+          <p>Smart match (specialty, location, language, workload), teleconsult &amp; OPD slots, propose_booking</p>
+        </div>
+        <div class="node blue">
+          <h3>pharmacy_agent</h3>
+          <p>check_stock, list_doctor_prescriptions, propose_pharmacy_order</p>
+        </div>
+        <div class="node blue">
+          <h3>diagnostic_agent</h3>
+          <p>find_nearest_technician, list_doctor_test_orders, propose_sample_collection</p>
+        </div>
+        <div class="node blue">
+          <h3>report_agent</h3>
+          <p>list_reports, propose_report_share (lab-verified only)</p>
+        </div>
+        <div class="node blue">
+          <h3>followup_agent</h3>
+          <p>schedule_reminder (appointment, medicine, opd, followup)</p>
+        </div>
+        <div class="node blue">
+          <h3>adherence_agent</h3>
+          <p>YES/NO/IGNORE dose logs &amp; structured recovery check-ins</p>
+        </div>
+      </div>
+
+      <div class="arrow">↓ Proposals saved in SQLite (status = proposed)</div>
+
+      <div class="node amber">
+        <span class="badge">Deterministic</span>
+        <h3>Rules Engine (validate_proposals)</h3>
+        <p>Checks free slot, stock, active doctor order, lab verification, treating doctor &amp; duplicates</p>
+      </div>
+
+      <div class="split">
+        <div class="card-group">
+          <div class="group-title">Failed Rules</div>
+          <div class="node red">
+            <h3>Rejected</h3>
+            <p>Marked rejected + logged in audit_log</p>
+          </div>
+        </div>
+        <div class="card-group">
+          <div class="group-title">Passed Rules</div>
+          <div class="node green">
+            <h3>Awaiting Approval &rarr; Confirmed</h3>
+            <p>Booking: Meet link or OPD room + auto email reminder.<br/>Pharmacy: stock decremented + delivery tracking.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2 -->
+  <div id="reminders" class="section">
+    <div class="flow-col">
+      <div class="flow-row">
+        <div class="node green">
+          <h3>Appointment Reminder</h3>
+          <p>Auto-scheduled on teleconsult approval (with Meet link)</p>
+        </div>
+        <div class="node green">
+          <h3>OPD Visit Reminder</h3>
+          <p>Auto-scheduled on OPD slot approval (with OPD room)</p>
+        </div>
+        <div class="node green">
+          <h3>Medicine Reminder</h3>
+          <p>Auto-scheduled when pharmacy delivery = Delivered</p>
+        </div>
+      </div>
+      <div class="arrow">↓</div>
+      <div class="node blue">
+        <h3>send_due_reminders()</h3>
+        <p>Dispatches via SMTP (if configured) and logs to email_outbox</p>
+      </div>
+      <div class="arrow">↓</div>
+      <div class="flow-row">
+        <div class="node green">
+          <h3>YES</h3>
+          <p>Logs dose taken &amp; updates adherence %</p>
+        </div>
+        <div class="node amber">
+          <h3>NO / IGNORE (1st)</h3>
+          <p>Logs reason in adherence_logs</p>
+        </div>
+        <div class="node red">
+          <h3>Repeated NO / IGNORE</h3>
+          <p>Triggers Sarvam AI multilingual voice escalation + emails doctor</p>
+        </div>
+      </div>
+      <div class="arrow">↓</div>
+      <div class="node purple">
+        <h3>Recovery Check-in (checkin)</h3>
+        <p>Converts free text into trend (Improving / Same / Worse); severe updates trigger ambulance + emergency contact email</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3 -->
+  <div id="healing" class="section">
+    <div class="flow-col">
+      <div class="node blue">
+        <h3>Doctor Order Intake (doctor-order)</h3>
+        <p>Verifies doctor_id == patient.treating_doctor_id before creating active prescription/test_order</p>
+      </div>
+      <div class="arrow">↓</div>
+      <div class="node amber">
+        <h3>Self-Healing Cycle (heal)</h3>
+        <p>Detects out_of_stock, lab_cancelled, delayed_report, unopened_report, missed_followup</p>
+      </div>
+      <div class="arrow">↓</div>
+      <div class="node purple">
+        <h3>Choose Fix Agent + guard_decision()</h3>
+        <p>Picks allowed recovery action (or falls back to alert_admin)</p>
+      </div>
+      <div class="arrow">↓</div>
+      <div class="split">
+        <div class="card-group">
+          <div class="group-title">Approved</div>
+          <div class="node green">
+            <h3>Resolved (done)</h3>
+            <p>2-step approval for substitutes, re-checks stock, marks done</p>
+          </div>
+        </div>
+        <div class="card-group">
+          <div class="group-title">Declined / Timeout</div>
+          <div class="node red">
+            <h3>Retry or Escalate</h3>
+            <p>Retries once; after 2 attempts or alert_admin, escalates to admin</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function showTab(id, btn) {
+      document.querySelectorAll('.section').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      btn.classList.add('active');
+    }
+  </script>
+</body>
+</html>
