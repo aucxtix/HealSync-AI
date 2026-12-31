@@ -143,9 +143,14 @@
   box-shadow: -12px 0 40px rgba(0, 0, 0, 0.25);
 }
 
+[data-position='left'] .staggered-menu-header {
+  flex-direction: row-reverse;
+}
+
 [data-position='left'] .staggered-menu-panel {
   right: auto;
   left: 0;
+  box-shadow: 12px 0 40px rgba(0, 0, 0, 0.25);
 }
 
 .sm-prelayers {

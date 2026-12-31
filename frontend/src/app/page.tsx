@@ -89,7 +89,7 @@ export default function LandingPage() {
     <div id="top" className="min-h-screen bg-[var(--bg)] text-[var(--ink)]">
       {/* React Bits StaggeredMenu fixed overlay navigation */}
       <StaggeredMenu
-        position="right"
+        position="left"
         items={MENU_ITEMS}
         socialItems={SOCIAL_ITEMS}
         displaySocials={true}
