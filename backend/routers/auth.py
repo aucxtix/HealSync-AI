@@ -135,6 +135,27 @@ def register(body: RegisterRequest, request: Request, response: Response, conn: 
     log_audit(conn, user_id, "auth_register", patient_id, f"Registered patient {email}")
     conn.commit()
 
+    # Send welcome email immediately to any newly registered patient email
+    try:
+        from mediconnect.notifications import send_email
+
+        send_email(
+            conn,
+            recipient=email,
+            subject="Welcome to HealSync AI — Account Created",
+            body=(
+                f"Hello {body.name.strip()},\n\n"
+                f"Your HealSync AI patient account ({patient_id}) has been created successfully.\n"
+                "You can now book consultations with Admin-verified doctors, manage prescriptions and pharmacy consent, "
+                "upload lab reports, and receive smart medication reminders.\n\n"
+                "— System Support | HealSync AI"
+            ),
+            category="welcome",
+            sender_role="system",
+        )
+    except Exception:
+        pass
+
     user_row = dict(conn.execute("SELECT * FROM users WHERE user_id = ?", (user_id,)).fetchone())
     token, _ = create_access_token(user_row)
     response.set_cookie("healsync_token", token, httponly=True, samesite="lax", max_age=86400)

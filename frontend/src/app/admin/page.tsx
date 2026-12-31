@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { API_BASE, AuthUser, apiFetch, getStoredUser, getToken } from "@/lib/api";
 import { MetricTile, NavItem, PortalShell, StatusBadge, Toast } from "@/components/PortalShell";
-import { AdminVerificationsPanel } from "@/components/ContinuityWidgets";
+import { AdminLLMModeCard, AdminVerificationsPanel } from "@/components/ContinuityWidgets";
 
 export default function AdminPortal() {
   const router = useRouter();
@@ -213,6 +213,8 @@ export default function AdminPortal() {
             <button onClick={handleSendDue} className="hs-btn-teal"><Mail className="w-4 h-4" /> Dispatch due reminders</button>
             <button onClick={handleHeal} className="hs-btn-ghost"><RefreshCw className="w-4 h-4" /> Run self-healing cycle</button>
           </div>
+
+          <AdminLLMModeCard onNotify={notify} />
 
           {agentSteps && (
             <div className="hs-card p-5 border-[#99f6e4] bg-[#f0fdfa]/45">

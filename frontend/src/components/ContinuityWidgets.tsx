@@ -323,3 +323,106 @@ export function AdminVerificationsPanel({ onNotify }: { onNotify: (msg: string, 
     </div>
   );
 }
+
+interface LLMModeState {
+  mode: "online" | "local";
+  base_url: string;
+  model: string;
+  has_online_key: boolean;
+  ollama_installed: boolean;
+  ollama_running: boolean;
+  ollama_models: string[];
+  install_command: string;
+}
+
+export function AdminLLMModeCard({ onNotify }: { onNotify: (msg: string, type?: "ok" | "error") => void }) {
+  const [state, setState] = useState<LLMModeState | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const load = useCallback(async () => {
+    try {
+      const res = await apiFetch<LLMModeState>("/api/admin/llm-mode");
+      setState(res);
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  async function switchMode(mode: "online" | "local") {
+    setBusy(true);
+    try {
+      const res = await apiFetch<{ mode: string; model: string; warning?: string }>("/api/admin/llm-mode", {
+        method: "POST",
+        body: JSON.stringify({ mode }),
+      });
+      if (res.warning) {
+        onNotify(`Switched to ${res.mode} (${res.model}) — ${res.warning}`, "error");
+      } else {
+        onNotify(`AI engine switched to ${res.mode.toUpperCase()} (${res.model}).`);
+      }
+      load();
+    } catch (err) {
+      onNotify(err instanceof Error ? err.message : "Failed to switch LLM mode.", "error");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (!state) return null;
+
+  return (
+    <div className="hs-card p-5 space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="text-sm font-bold text-[var(--ink)]">AI Model Runtime Mode</h2>
+          <p className="text-xs text-[var(--muted)] mt-0.5">
+            Active: <strong className="uppercase text-[var(--ink)]">{state.mode}</strong> • Model:{" "}
+            <span className="font-mono text-[var(--ink)]">{state.model}</span>
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            disabled={busy || state.mode === "online"}
+            onClick={() => switchMode("online")}
+            className={`rounded-lg px-3 py-1.5 text-xs font-semibold border transition-colors cursor-pointer disabled:opacity-60 ${
+              state.mode === "online"
+                ? "bg-[#1b3b6f] text-white border-[#1b3b6f]"
+                : "bg-[var(--surface)] text-[var(--ink)] border-[var(--border)] hover:border-[#1b3b6f]"
+            }`}
+          >
+            Online (API Key)
+          </button>
+          <button
+            type="button"
+            disabled={busy || state.mode === "local"}
+            onClick={() => switchMode("local")}
+            className={`rounded-lg px-3 py-1.5 text-xs font-semibold border transition-colors cursor-pointer disabled:opacity-60 ${
+              state.mode === "local"
+                ? "bg-[#2e8b67] text-white border-[#2e8b67]"
+                : "bg-[var(--surface)] text-[var(--ink)] border-[var(--border)] hover:border-[#2e8b67]"
+            }`}
+          >
+            Local (Ollama)
+          </button>
+        </div>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-4 text-[11px] text-[var(--muted)] border-t border-[var(--border)] pt-2.5">
+        <span>API Key: <strong className="text-[var(--ink)]">{state.has_online_key ? "Configured" : "Missing"}</strong></span>
+        <span>Ollama Installed: <strong className="text-[var(--ink)]">{state.ollama_installed ? "Yes" : "No"}</strong></span>
+        <span>Ollama Running: <strong className="text-[var(--ink)]">{state.ollama_running ? "Yes" : "No"}</strong></span>
+      </div>
+
+      {!state.ollama_running && (
+        <div className="rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-2 text-[11px] font-mono text-[var(--ink)] overflow-x-auto">
+          {state.install_command}
+        </div>
+      )}
+    </div>
+  );
+}

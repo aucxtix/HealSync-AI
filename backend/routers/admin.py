@@ -330,3 +330,106 @@ def run_agent_workflow_check(
     audit_actor(conn, user, "admin_agent_run", "master_agent", f"steps={len(steps)}")
     overall = "ok" if all(s["status"] in {"ok", "fallback"} for s in steps) else "failed"
     return {"overall": overall, "steps": steps}
+
+
+class LLMModeRequest(BaseModel):
+    mode: str = Field(pattern="^(online|local)$")
+    model: str = ""
+
+
+def _save_online_defaults(conn: sqlite3.Connection) -> None:
+    import os
+    conn.execute(
+        "CREATE TABLE IF NOT EXISTS platform_settings (key TEXT PRIMARY KEY, value TEXT NOT NULL)"
+    )
+    if not conn.execute("SELECT 1 FROM platform_settings WHERE key='online_base_url'").fetchone():
+        cur_url = os.environ.get("LOCAL_LLM_BASE_URL", "")
+        if "11434" not in cur_url and cur_url:
+            conn.execute("INSERT OR REPLACE INTO platform_settings (key, value) VALUES ('online_base_url', ?)", (cur_url,))
+            conn.execute("INSERT OR REPLACE INTO platform_settings (key, value) VALUES ('online_model', ?)", (os.environ.get("LOCAL_LLM_MODEL", "gemini-2.5-flash"),))
+            conn.execute("INSERT OR REPLACE INTO platform_settings (key, value) VALUES ('online_api_key', ?)", (os.environ.get("LOCAL_LLM_API_KEY", ""),))
+    conn.commit()
+
+
+def _probe_ollama() -> tuple[bool, bool, list[str]]:
+    import json, shutil, urllib.request
+    installed = shutil.which("ollama") is not None
+    try:
+        with urllib.request.urlopen("http://127.0.0.1:11434/api/tags", timeout=1.5) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+            models = [m.get("name", "") for m in data.get("models", []) if m.get("name")]
+            return installed, True, models
+    except Exception:
+        return installed, False, []
+
+
+@router.get("/llm-mode")
+def get_llm_mode(
+    user: dict[str, Any] = Depends(require_roles("admin")),
+    conn: sqlite3.Connection = Depends(get_db),
+):
+    import os
+    _save_online_defaults(conn)
+    base_url = os.environ.get("LOCAL_LLM_BASE_URL", "http://127.0.0.1:11434/v1")
+    model = os.environ.get("LOCAL_LLM_MODEL", "llama3.2:3b")
+    mode = "local" if ("11434" in base_url or "localhost" in base_url) else "online"
+    ollama_installed, ollama_running, ollama_models = _probe_ollama()
+    has_online_key = bool(
+        (conn.execute("SELECT value FROM platform_settings WHERE key='online_api_key'").fetchone() or [""])[0]
+        or (mode == "online" and os.environ.get("LOCAL_LLM_API_KEY", "") not in ("", "ollama"))
+    )
+    return {
+        "mode": mode,
+        "base_url": base_url,
+        "model": model,
+        "has_online_key": has_online_key,
+        "ollama_installed": ollama_installed,
+        "ollama_running": ollama_running,
+        "ollama_models": ollama_models,
+        "install_command": "curl -fsSL https://ollama.com/install.sh | sh && ollama pull llama3.2:3b",
+    }
+
+
+@router.post("/llm-mode")
+def set_llm_mode(
+    body: LLMModeRequest,
+    user: dict[str, Any] = Depends(require_roles("admin")),
+    conn: sqlite3.Connection = Depends(get_db),
+):
+    import os
+    _save_online_defaults(conn)
+    if body.mode == "local":
+        ollama_installed, ollama_running, ollama_models = _probe_ollama()
+        chosen_model = body.model.strip() or (ollama_models[0] if ollama_models else "llama3.2:3b")
+        os.environ["LOCAL_LLM_BASE_URL"] = "http://127.0.0.1:11434/v1"
+        os.environ["LOCAL_LLM_MODEL"] = chosen_model
+        os.environ["LOCAL_LLM_API_KEY"] = "ollama"
+        conn.execute("INSERT OR REPLACE INTO platform_settings (key, value) VALUES ('active_llm_mode', 'local')")
+        audit_actor(conn, user, "llm_mode_changed", "llm_engine", f"mode=local model={chosen_model}")
+        conn.commit()
+        return {
+            "mode": "local",
+            "model": chosen_model,
+            "base_url": os.environ["LOCAL_LLM_BASE_URL"],
+            "ollama_installed": ollama_installed,
+            "ollama_running": ollama_running,
+            "warning": "" if ollama_running else "Ollama is not running yet. Run: curl -fsSL https://ollama.com/install.sh | sh && ollama pull llama3.2:3b",
+        }
+
+    row_url = conn.execute("SELECT value FROM platform_settings WHERE key='online_base_url'").fetchone()
+    row_mod = conn.execute("SELECT value FROM platform_settings WHERE key='online_model'").fetchone()
+    row_key = conn.execute("SELECT value FROM platform_settings WHERE key='online_api_key'").fetchone()
+    if not row_key or not row_key[0]:
+        raise HTTPException(status_code=400, detail="No online API key saved in .env. Set LOCAL_LLM_API_KEY in .env first.")
+    os.environ["LOCAL_LLM_BASE_URL"] = row_url[0] if row_url else "https://generativelanguage.googleapis.com/v1beta/openai"
+    os.environ["LOCAL_LLM_MODEL"] = body.model.strip() or (row_mod[0] if row_mod else "gemini-2.5-flash")
+    os.environ["LOCAL_LLM_API_KEY"] = row_key[0]
+    conn.execute("INSERT OR REPLACE INTO platform_settings (key, value) VALUES ('active_llm_mode', 'online')")
+    audit_actor(conn, user, "llm_mode_changed", "llm_engine", f"mode=online model={os.environ['LOCAL_LLM_MODEL']}")
+    conn.commit()
+    return {
+        "mode": "online",
+        "model": os.environ["LOCAL_LLM_MODEL"],
+        "base_url": os.environ["LOCAL_LLM_BASE_URL"],
+        "warning": "",
+    }

@@ -9,7 +9,9 @@ import os
 import smtplib
 import sqlite3
 import time
+import uuid
 from email.message import EmailMessage
+from email.utils import make_msgid
 from pathlib import Path
 from typing import Any
 
@@ -124,12 +126,19 @@ def send_email(
         msg = EmailMessage()
         msg["From"] = _format_sender_header(sender_role, smtp_from)
         msg["To"] = clean_recipient
-        msg["Subject"] = clean_subject
-        if reply_to and reply_to != smtp_from:
-            msg["Reply-To"] = sanitize_header(reply_to)
+        msg["Message-ID"] = make_msgid(domain="healsync.ai")
         if clean_reply_to_hdr:
+            # Legitimate reply: keep original subject & thread headers
+            msg["Subject"] = clean_subject
             msg["In-Reply-To"] = clean_reply_to_hdr
             msg["References"] = clean_reply_to_hdr
+        else:
+            # Independent notification: unique ref tag prevents Gmail threading
+            uniq_tag = f"[HS-{uuid.uuid4().hex[:5].upper()}]"
+            msg["Subject"] = clean_subject if "[HS-" in clean_subject else f"{clean_subject} {uniq_tag}"
+            msg["X-Entity-Ref-ID"] = uuid.uuid4().hex
+        if reply_to and reply_to != smtp_from:
+            msg["Reply-To"] = sanitize_header(reply_to)
         msg.set_content(body)
         _attach_files(msg, attachments)
 
@@ -157,12 +166,15 @@ def send_email(
                         fb = EmailMessage()
                         fb["From"] = _format_sender_header(sender_role, sys_from)
                         fb["To"] = clean_recipient
-                        fb["Subject"] = clean_subject
+                        fb["Message-ID"] = make_msgid(domain="healsync.ai")
+                        fb["Subject"] = msg["Subject"]
                         if reply_to:
                             fb["Reply-To"] = sanitize_header(reply_to)
                         if clean_reply_to_hdr:
                             fb["In-Reply-To"] = clean_reply_to_hdr
                             fb["References"] = clean_reply_to_hdr
+                        else:
+                            fb["X-Entity-Ref-ID"] = uuid.uuid4().hex
                         fb.set_content(body)
                         _attach_files(fb, attachments)
                         with smtplib.SMTP(smtp_host, smtp_port, timeout=15) as server:

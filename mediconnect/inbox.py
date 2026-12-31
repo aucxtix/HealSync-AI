@@ -201,42 +201,51 @@ def poll_and_reply_inbox(conn: sqlite3.Connection, llm: LocalLLMClient) -> list[
         raise RuntimeError("IMAP_USER/SMTP_USER and IMAP_PASS/SMTP_PASS must be set to poll inbox.")
 
     results: list[dict[str, Any]] = []
-    with imaplib.IMAP4_SSL(imap_host, imap_port, timeout=15) as mail:
-        mail.login(imap_user, imap_pass)
-        mail.select("INBOX")
-        typ, data = mail.search(None, "UNSEEN")
-        if typ != "OK" or not data or not data[0]:
+    last_err: Exception | None = None
+    for attempt in range(2):
+        try:
+            with imaplib.IMAP4_SSL(imap_host, imap_port, timeout=30) as mail:
+                mail.login(imap_user, imap_pass)
+                mail.select("INBOX")
+                typ, data = mail.search(None, "UNSEEN")
+                if typ != "OK" or not data or not data[0]:
+                    return results
+
+                own_addrs = {
+                    imap_user.lower(),
+                    os.environ.get("SMTP_USER", "").strip().lower(),
+                    os.environ.get("DOCTOR_SMTP_USER", "").strip().lower(),
+                    os.environ.get("PHARMACY_SMTP_USER", "").strip().lower(),
+                    os.environ.get("LAB_SMTP_USER", "").strip().lower(),
+                }
+
+                for num in data[0].split():
+                    typ, msg_data = mail.fetch(num, "(RFC822)")
+                    if typ != "OK" or not msg_data or not isinstance(msg_data[0], tuple):
+                        continue
+                    msg = email.message_from_bytes(msg_data[0][1])
+                    _, sender_addr = parseaddr(msg.get("From", ""))
+                    lower_sender = sender_addr.lower()
+                    if (
+                        not sender_addr
+                        or lower_sender in own_addrs
+                        or any(tok in lower_sender for tok in ("noreply", "no-reply", "mailer-daemon", "donotreply"))
+                    ):
+                        mail.store(num, "+FLAGS", "\\Seen")
+                        continue
+
+                    subject = _decode_mime(msg.get("Subject"))
+                    body = _extract_body(msg)
+                    message_id = msg.get("Message-ID", "")
+                    res = process_inbound_email(conn, llm, sender_addr, subject, body, message_id=message_id, send_ack=True)
+                    if not res.get("skipped"):
+                        results.append(res)
+                    mail.store(num, "+FLAGS", "\\Seen")
             return results
-
-        own_addrs = {
-            imap_user.lower(),
-            os.environ.get("SMTP_USER", "").strip().lower(),
-            os.environ.get("DOCTOR_SMTP_USER", "").strip().lower(),
-            os.environ.get("PHARMACY_SMTP_USER", "").strip().lower(),
-            os.environ.get("LAB_SMTP_USER", "").strip().lower(),
-        }
-
-        for num in data[0].split():
-            typ, msg_data = mail.fetch(num, "(RFC822)")
-            if typ != "OK" or not msg_data or not isinstance(msg_data[0], tuple):
+        except (imaplib.IMAP4.abort, OSError, TimeoutError) as exc:
+            last_err = exc
+            if attempt == 0:
                 continue
-            msg = email.message_from_bytes(msg_data[0][1])
-            _, sender_addr = parseaddr(msg.get("From", ""))
-            lower_sender = sender_addr.lower()
-            if (
-                not sender_addr
-                or lower_sender in own_addrs
-                or any(tok in lower_sender for tok in ("noreply", "no-reply", "mailer-daemon", "donotreply"))
-            ):
-                mail.store(num, "+FLAGS", "\\Seen")
-                continue
-
-            subject = _decode_mime(msg.get("Subject"))
-            body = _extract_body(msg)
-            message_id = msg.get("Message-ID", "")
-            res = process_inbound_email(conn, llm, sender_addr, subject, body, message_id=message_id, send_ack=True)
-            if not res.get("skipped"):
-                results.append(res)
-            mail.store(num, "+FLAGS", "\\Seen")
-
+    if last_err is not None:
+        raise last_err
     return results
