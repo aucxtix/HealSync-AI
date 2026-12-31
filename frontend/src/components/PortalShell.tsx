@@ -23,13 +23,13 @@ export interface NavItem {
 
 export function StatusBadge({ status }: { status: string }) {
   const s = (status || "").toLowerCase();
-  let cls = "bg-slate-100 text-slate-700 border-slate-200";
+  let cls = "bg-[var(--surface-muted)] text-[var(--ink)] border-[var(--border)]";
   if (["confirmed", "active", "delivered", "done", "verified", "completed", "improving", "ok", "configured", "live"].includes(s)) {
-    cls = "bg-teal-50 text-teal-800 border-teal-200";
+    cls = "bg-[#38866b]/15 text-[#1d5147] dark:text-[#6fd1ad] border-[#38866b]/35";
   } else if (["awaiting_approval", "proposed", "processing", "out for delivery", "scheduled", "assigned", "pending", "fallback", "sandbox", "neural_fallback", "demo", "low stock"].includes(s)) {
-    cls = "bg-amber-50 text-amber-800 border-amber-200";
+    cls = "bg-[#d69b42]/15 text-[#92560c] dark:text-[#fcd34d] border-[#d69b42]/35";
   } else if (["rejected", "declined", "failed", "escalated", "suspended", "severe", "worse", "high", "emergency", "cancelled", "out of stock"].includes(s)) {
-    cls = "bg-red-50 text-red-800 border-red-200";
+    cls = "bg-[#c74747]/15 text-[#a62c2c] dark:text-[#fca5a5] border-[#c74747]/35";
   }
   return (
     <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold capitalize whitespace-nowrap ${cls}`}>
@@ -53,25 +53,25 @@ export function MetricTile({
 }) {
   const valueColor =
     tone === "danger"
-      ? "text-red-700"
+      ? "text-[#c74747] dark:text-[#fca5a5]"
       : tone === "teal"
-      ? "text-teal-700"
-      : "text-slate-900";
+      ? "text-[#1d5147] dark:text-[#6fd1ad]"
+      : "text-[var(--ink)]";
   const ringBg =
     tone === "danger"
-      ? "bg-red-50 text-red-600"
+      ? "bg-[#c74747]/15 text-[#c74747] dark:text-[#fca5a5]"
       : tone === "teal"
-      ? "bg-teal-50 text-teal-700"
-      : "bg-slate-100 text-slate-700";
+      ? "bg-[#4c8a7b]/15 text-[#1d5147] dark:text-[#7ec2b1]"
+      : "bg-[var(--surface-muted)] text-[var(--ink)]";
 
   return (
     <div className="hs-card p-5 flex flex-col justify-between gap-3 transition-shadow hover:shadow-md">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-xs font-semibold uppercase tracking-wider text-slate-600">{label}</span>
-        {icon && <span className={`flex h-8 w-8 items-center justify-center rounded-lg ${ringBg}`}>{icon}</span>}
+        <span className="text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">{label}</span>
+        {icon && <span className={`flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border)] ${ringBg}`}>{icon}</span>}
       </div>
       <div className={`text-2xl font-bold tracking-tight ${valueColor}`}>{value}</div>
-      {hint && <p className="text-xs text-slate-600">{hint}</p>}
+      {hint && <p className="text-xs text-[var(--muted)]">{hint}</p>}
     </div>
   );
 }
@@ -269,19 +269,19 @@ export function PortalShell({
 
         <main className="flex-1 p-4 sm:p-8 max-w-7xl w-full mx-auto">
           {demoResults && (
-            <div className="hs-card mb-6 p-5 border-teal-200 bg-teal-50/70">
+            <div className="hs-card mb-6 p-5 border-[#4c8a7b]/40 bg-[#4c8a7b]/10">
               <div className="flex items-center justify-between mb-3">
-                <h2 className="text-sm font-bold text-slate-900">Demo Result — {demoResults.title}</h2>
-                <button onClick={() => setDemoResults(null)} aria-label="Close demo results" className="text-slate-500 hover:text-slate-900 cursor-pointer">
+                <h2 className="text-sm font-bold text-[var(--ink)]">Demo Result — {demoResults.title}</h2>
+                <button onClick={() => setDemoResults(null)} aria-label="Close demo results" className="text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer">
                   <X className="h-4 w-4" />
                 </button>
               </div>
               <div className="grid gap-2.5 sm:grid-cols-2">
                 {demoResults.steps.map((s, idx) => (
-                  <div key={idx} className="flex items-start justify-between gap-3 rounded-xl bg-white border border-slate-200 p-3.5 text-xs">
+                  <div key={idx} className="flex items-start justify-between gap-3 rounded-xl bg-[var(--surface)] border border-[var(--border)] p-3.5 text-xs">
                     <div>
-                      <div className="font-semibold text-slate-900">{s.step}</div>
-                      <div className="text-slate-600 mt-0.5">{s.detail}</div>
+                      <div className="font-semibold text-[var(--ink)]">{s.step}</div>
+                      <div className="text-[var(--muted)] mt-0.5">{s.detail}</div>
                     </div>
                     <StatusBadge status={s.status} />
                   </div>
@@ -294,15 +294,15 @@ export function PortalShell({
       </div>
 
       {demoOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div className="fixed inset-0 bg-slate-950/50 backdrop-blur-xs" onClick={() => !demoBusy && setDemoOpen(false)} />
-          <div role="dialog" aria-modal="true" aria-label="Choose a Demo Scenario" className="relative z-10 w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl">
+        <div className="fixed inset-0 z-[999] flex items-center justify-center p-4">
+          <div className="fixed inset-0 bg-black/50 backdrop-blur-[2px]" onClick={() => !demoBusy && setDemoOpen(false)} />
+          <div role="dialog" aria-modal="true" aria-label="Choose a Demo Scenario" className="relative z-10 w-full max-w-lg rounded-2xl border border-[var(--border)] bg-[var(--surface)] text-[var(--ink)] p-6 shadow-2xl">
             <div className="flex items-center justify-between mb-4">
               <div>
-                <h2 className="text-base font-bold text-slate-900">Choose a Demo Workflow</h2>
-                <p className="text-xs text-slate-600 mt-0.5">Select an operation to execute live for your {roleLabel}.</p>
+                <h2 className="text-base font-bold text-[var(--ink)]">Choose a Demo Workflow</h2>
+                <p className="text-xs text-[var(--muted)] mt-0.5">Select an operation to execute live for your {roleLabel}.</p>
               </div>
-              <button onClick={() => setDemoOpen(false)} aria-label="Close modal" className="text-slate-500 hover:text-slate-900 cursor-pointer">
+              <button onClick={() => setDemoOpen(false)} aria-label="Close modal" className="text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer">
                 <X className="h-5 w-5" />
               </button>
             </div>
@@ -312,13 +312,13 @@ export function PortalShell({
                   key={sc.id}
                   disabled={Boolean(demoBusy)}
                   onClick={() => handleRunScenario(sc.id, sc.title)}
-                  className="flex w-full items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4 text-left hover:border-teal-500 hover:bg-teal-50/40 transition-colors cursor-pointer disabled:opacity-60"
+                  className="flex w-full items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface-muted)]/60 p-4 text-left hover:border-[#4c8a7b] hover:bg-[#4c8a7b]/10 transition-colors cursor-pointer disabled:opacity-60"
                 >
                   <div>
-                    <div className="text-sm font-semibold text-slate-900">{sc.title}</div>
-                    <div className="text-xs text-slate-600 mt-0.5">{sc.desc}</div>
+                    <div className="text-sm font-semibold text-[var(--ink)]">{sc.title}</div>
+                    <div className="text-xs text-[var(--muted)] mt-0.5">{sc.desc}</div>
                   </div>
-                  <span className="shrink-0 rounded-lg bg-teal-600 px-3 py-1.5 text-xs font-semibold text-white">
+                  <span className="shrink-0 rounded-lg bg-[#1d5147] px-3 py-1.5 text-xs font-semibold text-white">
                     {demoBusy === sc.id ? "Running..." : "Run"}
                   </span>
                 </button>
