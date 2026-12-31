@@ -44,7 +44,7 @@ CREATE TABLE IF NOT EXISTS stock (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     pharmacy_id TEXT NOT NULL,
     pharmacy_name TEXT NOT NULL,
-    pharmacy_email TEXT NOT NULL DEFAULT 'mediconnect.pharmacy.2012@gmail.com',
+    pharmacy_email TEXT NOT NULL DEFAULT 'mediconnect.pharma07@gmail.com',
     medicine TEXT NOT NULL,
     quantity INTEGER NOT NULL DEFAULT 0
 );

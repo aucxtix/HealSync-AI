@@ -344,7 +344,7 @@ class TestMediConnect(unittest.TestCase):
         self.assertEqual(doc_mail["sender_email"], "mediconnect.doctor7@gmail.com")
         self.assertEqual(doc_mail["recipient"], "furatixxx@gmail.com")
 
-        # 2. Pharmacy approval & delivery sends pharmacy role email + pharmacy dispatch to mediconnect.pharmacy.2012@gmail.com
+        # 2. Pharmacy approval & delivery sends pharmacy role email + pharmacy dispatch to mediconnect.pharma07@gmail.com
         self.conn.execute(
             "INSERT INTO tasks (task_id, session_id, patient_id, type, status, summary, payload) "
             "VALUES ('T_PH2', 's_ph2', 'P001', 'pharmacy_order', 'awaiting_approval', 'Order Paracetamol', "
@@ -358,13 +358,13 @@ class TestMediConnect(unittest.TestCase):
             "SELECT * FROM email_outbox WHERE sender_role = 'pharmacy' ORDER BY id DESC LIMIT 1"
         ).fetchone()
         self.assertIsNotNone(pharm_mail)
-        self.assertIn(pharm_mail["sender_email"], {"mediconnect.pharmacy.2012@gmail.com", "mediconnect.pharma07@gmail.com"})
+        self.assertEqual(pharm_mail["sender_email"], "mediconnect.pharma07@gmail.com")
 
         dispatch_mail = self.conn.execute(
             "SELECT * FROM email_outbox WHERE category = 'pharmacy_dispatch' ORDER BY id DESC LIMIT 1"
         ).fetchone()
         self.assertIsNotNone(dispatch_mail)
-        self.assertIn(dispatch_mail["recipient"], {"mediconnect.pharmacy.2012@gmail.com", "mediconnect.pharma07@gmail.com"})
+        self.assertEqual(dispatch_mail["recipient"], "mediconnect.pharma07@gmail.com")
 
         # 3. Inbound patient email auto-reply (normal query + emergency query)
         def responder(body: dict, call_num: int) -> dict:
