@@ -1,0 +1,317 @@
+"use client";
+
+import React, { useCallback, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import {
+  AlertTriangle,
+  Calendar,
+  FileText,
+  LayoutDashboard,
+  Microscope,
+  Pill,
+  Plus,
+  Trash2,
+  Users,
+} from "lucide-react";
+import { AuthUser, apiFetch, getStoredUser } from "@/lib/api";
+import { MetricTile, NavItem, PortalShell, StatusBadge, Toast } from "@/components/PortalShell";
+
+export default function DoctorPortal() {
+  const router = useRouter();
+  const [user, setUser] = useState<AuthUser | null>(null);
+  const [tab, setTab] = useState("overview");
+  const [dash, setDash] = useState<Record<string, unknown> | null>(null);
+  const [patients, setPatients] = useState<Array<Record<string, string>>>([]);
+  const [selectedPatient, setSelectedPatient] = useState<Record<string, unknown> | null>(null);
+  const [toast, setToast] = useState<{ msg: string; type: "ok" | "error" }>({ msg: "", type: "ok" });
+
+  // Forms
+  const [slotTime, setSlotTime] = useState("2027-01-05 10:30");
+  const [visitType, setVisitType] = useState("teleconsultation");
+  const [rxForm, setRxForm] = useState({ patient_id: "P001", item: "", strength: "500mg", dosage: "1 tab", frequency: "Twice daily", duration: "5 days", quantity: 10, notes: "" });
+  const [testForm, setTestForm] = useState({ patient_id: "P001", test_name: "", notes: "", request_home_collection: true });
+  const [noteText, setNoteText] = useState("");
+
+  const notify = (msg: string, type: "ok" | "error" = "ok") => setToast({ msg, type });
+
+  const loadAll = useCallback(async () => {
+    try {
+      const [d, p] = await Promise.all([
+        apiFetch<Record<string, unknown>>("/api/doctor/dashboard"),
+        apiFetch<{ items: Array<Record<string, string>> }>("/api/doctor/patients"),
+      ]);
+      setDash(d);
+      setPatients(p.items);
+    } catch (err) {
+      notify(err instanceof Error ? err.message : "Failed to load doctor dashboard.", "error");
+    }
+  }, []);
+
+  useEffect(() => {
+    const stored = getStoredUser();
+    if (!stored || stored.role !== "doctor") {
+      router.push("/login");
+      return;
+    }
+    setUser(stored);
+    loadAll();
+  }, [router, loadAll]);
+
+  if (!user || !dash) {
+    return <div className="min-h-screen flex items-center justify-center bg-[#f8fafc] text-sm text-[#475569]">Loading doctor portal...</div>;
+  }
+
+  const stats = dash.stats as Record<string, number>;
+  const slots = (dash.slots as Array<Record<string, string | number>>) || [];
+  const prescriptions = (dash.prescriptions as Array<Record<string, string>>) || [];
+  const reports = (dash.reports as Array<Record<string, unknown>>) || [];
+  const alerts = (dash.adherence_alerts as Array<Record<string, string>>) || [];
+
+  const navItems: NavItem[] = [
+    { id: "overview", label: "Clinical Overview", icon: <LayoutDashboard className="w-4 h-4" /> },
+    { id: "patients", label: "Assigned Patients", icon: <Users className="w-4 h-4" /> },
+    { id: "slots", label: "Availability Slots", icon: <Calendar className="w-4 h-4" /> },
+    { id: "prescriptions", label: "Prescriptions (Rx)", icon: <Pill className="w-4 h-4" /> },
+    { id: "labs", label: "Lab Orders & Reports", icon: <Microscope className="w-4 h-4" /> },
+  ];
+
+  async function viewPatient(pid: string) {
+    try {
+      const detail = await apiFetch<Record<string, unknown>>(`/api/doctor/patients/${pid}`);
+      setSelectedPatient(detail);
+    } catch (err) {
+      notify(err instanceof Error ? err.message : "Cannot access patient.", "error");
+    }
+  }
+
+  async function handleCreateSlot(e: React.FormEvent) {
+    e.preventDefault();
+    try {
+      await apiFetch("/api/doctor/slots", { method: "POST", body: JSON.stringify({ slot_time: slotTime, visit_type: visitType }) });
+      notify("Slot added.");
+      loadAll();
+    } catch (err) {
+      notify(err instanceof Error ? err.message : "Failed to add slot.", "error");
+    }
+  }
+
+  async function handleDeleteSlot(slotId: string) {
+    try {
+      await apiFetch(`/api/doctor/slots/${slotId}`, { method: "DELETE" });
+      notify("Slot removed.");
+      loadAll();
+    } catch (err) {
+      notify(err instanceof Error ? err.message : "Failed to remove slot.", "error");
+    }
+  }
+
+  async function handleIssueRx(e: React.FormEvent) {
+    e.preventDefault();
+    try {
+      const res = await apiFetch<{ message: string }>("/api/doctor/prescriptions", {
+        method: "POST",
+        body: JSON.stringify({ ...rxForm, quantity: Number(rxForm.quantity) }),
+      });
+      notify(res.message);
+      setRxForm({ ...rxForm, item: "", notes: "" });
+      loadAll();
+    } catch (err) {
+      notify(err instanceof Error ? err.message : "Failed to issue prescription.", "error");
+    }
+  }
+
+  async function handleIssueTest(e: React.FormEvent) {
+    e.preventDefault();
+    try {
+      const res = await apiFetch<{ message: string }>("/api/doctor/test-orders", {
+        method: "POST",
+        body: JSON.stringify(testForm),
+      });
+      notify(res.message);
+      setTestForm({ ...testForm, test_name: "", notes: "" });
+      loadAll();
+    } catch (err) {
+      notify(err instanceof Error ? err.message : "Failed to create test order.", "error");
+    }
+  }
+
+  async function handleAddNote(pid: string) {
+    if (!noteText.trim()) return;
+    try {
+      await apiFetch("/api/doctor/notes", { method: "POST", body: JSON.stringify({ patient_id: pid, note_text: noteText }) });
+      notify("Clinical note saved.");
+      setNoteText("");
+      viewPatient(pid);
+    } catch (err) {
+      notify(err instanceof Error ? err.message : "Failed to save note.", "error");
+    }
+  }
+
+  async function handleReviewReport(labId: string) {
+    try {
+      await apiFetch(`/api/doctor/reports/${labId}/review`, { method: "POST" });
+      notify("Report marked reviewed.");
+      loadAll();
+    } catch (err) {
+      notify(err instanceof Error ? err.message : "Review failed.", "error");
+    }
+  }
+
+  return (
+    <PortalShell user={user} portalName={`Doctor Workspace — ${user.name}`} roleLabel="Doctor Portal" navItems={navItems} activeTab={tab} onTabChange={setTab}>
+      {tab === "overview" && (
+        <div className="space-y-6">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <MetricTile label="Assigned Patients" value={stats.total_patients} icon={<Users className="w-4 h-4" />} />
+            <MetricTile label="Open Slots" value={stats.open_slots} tone="teal" icon={<Calendar className="w-4 h-4" />} />
+            <MetricTile label="Active Prescriptions" value={stats.active_prescriptions} icon={<Pill className="w-4 h-4" />} />
+            <MetricTile label="Adherence Alerts" value={stats.adherence_alerts} tone="danger" icon={<AlertTriangle className="w-4 h-4" />} />
+          </div>
+          <div className="hs-card p-6">
+            <h2 className="text-base font-semibold text-[#0f172a] mb-3">Recent Non-Adherence Escalations</h2>
+            {alerts.length === 0 ? (
+              <p className="text-sm text-[#475569]">No escalated non-adherence alerts.</p>
+            ) : (
+              <div className="space-y-2">
+                {alerts.map((a, i) => (
+                  <div key={i} className="flex items-center justify-between rounded-lg border border-[#fecaca] bg-[#fef2f2]/40 p-3 text-sm">
+                    <span>{a.patient_id} — {a.medicine} ({a.reason || a.response})</span>
+                    <StatusBadge status="escalated" />
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {tab === "patients" && (
+        <div className="grid gap-6 lg:grid-cols-2">
+          <div className="hs-card p-6 space-y-3">
+            <h2 className="text-base font-semibold text-[#0f172a]">Assigned Patients</h2>
+            {patients.map((p) => (
+              <div key={p.patient_id} className="flex items-center justify-between rounded-lg border border-[#e2e8f0] p-4">
+                <div>
+                  <div className="text-sm font-semibold">{p.name} ({p.patient_id})</div>
+                  <div className="text-xs text-[#475569]">{p.location} • {p.language}</div>
+                </div>
+                <button onClick={() => viewPatient(p.patient_id)} className="hs-btn-ghost text-xs">Open chart</button>
+              </div>
+            ))}
+          </div>
+          <div className="hs-card p-6">
+            {!selectedPatient ? (
+              <p className="text-sm text-[#475569]">Select a patient to view medical history, notes, prescriptions, and check-ins.</p>
+            ) : (
+              <div className="space-y-4">
+                <h3 className="text-lg font-semibold text-[#0f172a]">
+                  {(selectedPatient.patient as Record<string, string>).name}
+                </h3>
+                <div className="text-xs text-[#475569]">
+                  History: {(selectedPatient.medical_profile as Record<string, string> | null)?.medical_history || "None"}<br />
+                  Allergies: {(selectedPatient.medical_profile as Record<string, string> | null)?.allergies || "None"}
+                </div>
+                <div className="space-y-2 border-t border-[#f1f5f9] pt-3">
+                  <textarea className="hs-input" placeholder="Add clinical note..." value={noteText} onChange={(e) => setNoteText(e.target.value)} />
+                  <button onClick={() => handleAddNote((selectedPatient.patient as Record<string, string>).patient_id)} className="hs-btn-primary text-xs">Save clinical note</button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {tab === "slots" && (
+        <div className="space-y-6">
+          <form onSubmit={handleCreateSlot} className="hs-card p-6 grid gap-3 sm:grid-cols-3">
+            <input className="hs-input" value={slotTime} onChange={(e) => setSlotTime(e.target.value)} placeholder="YYYY-MM-DD HH:MM" required />
+            <select className="hs-input" value={visitType} onChange={(e) => setVisitType(e.target.value)}>
+              <option value="teleconsultation">Teleconsultation</option>
+              <option value="opd">OPD Visit</option>
+            </select>
+            <button type="submit" className="hs-btn-primary"><Plus className="w-4 h-4" /> Add slot</button>
+          </form>
+          <div className="hs-card p-6 space-y-2">
+            {slots.map((s) => (
+              <div key={String(s.slot_id)} className="flex items-center justify-between border-b border-[#f1f5f9] pb-2 text-sm">
+                <span><span className="font-mono text-xs mr-2">{s.slot_id}</span>{s.slot_time} • {s.visit_type}</span>
+                <div className="flex items-center gap-2">
+                  <StatusBadge status={s.is_booked ? "booked" : "available"} />
+                  {!s.is_booked && (
+                    <button onClick={() => handleDeleteSlot(String(s.slot_id))} className="text-[#b91c1c] hover:opacity-75" aria-label="Delete slot">
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {tab === "prescriptions" && (
+        <div className="grid gap-6 lg:grid-cols-2">
+          <form onSubmit={handleIssueRx} className="hs-card p-6 space-y-3">
+            <h2 className="text-base font-semibold text-[#0f172a]">Issue Digital Prescription</h2>
+            <select className="hs-input" value={rxForm.patient_id} onChange={(e) => setRxForm({ ...rxForm, patient_id: e.target.value })}>
+              {patients.map((p) => <option key={p.patient_id} value={p.patient_id}>{p.name} ({p.patient_id})</option>)}
+            </select>
+            <input className="hs-input" placeholder="Medicine name" required value={rxForm.item} onChange={(e) => setRxForm({ ...rxForm, item: e.target.value })} />
+            <div className="grid grid-cols-2 gap-2">
+              <input className="hs-input" placeholder="Strength" value={rxForm.strength} onChange={(e) => setRxForm({ ...rxForm, strength: e.target.value })} />
+              <input type="number" min={1} className="hs-input" placeholder="Quantity" value={rxForm.quantity} onChange={(e) => setRxForm({ ...rxForm, quantity: Number(e.target.value) })} />
+            </div>
+            <input className="hs-input" placeholder="Instructions / notes" value={rxForm.notes} onChange={(e) => setRxForm({ ...rxForm, notes: e.target.value })} />
+            <button type="submit" className="hs-btn-primary w-full">Issue prescription</button>
+          </form>
+          <div className="hs-card p-6 space-y-2">
+            <h3 className="text-sm font-semibold text-[#0f172a] mb-2">Issued Prescriptions</h3>
+            {prescriptions.map((p) => (
+              <div key={p.task_id} className="flex items-center justify-between border-b border-[#f1f5f9] pb-2 text-sm">
+                <div>
+                  <div className="font-medium">{p.summary}</div>
+                  <div className="text-xs font-mono text-[#475569]">{p.task_id} • {p.patient_id}</div>
+                </div>
+                <StatusBadge status={p.status} />
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {tab === "labs" && (
+        <div className="grid gap-6 lg:grid-cols-2">
+          <form onSubmit={handleIssueTest} className="hs-card p-6 space-y-3">
+            <h2 className="text-base font-semibold text-[#0f172a]">Create Lab Test Order</h2>
+            <select className="hs-input" value={testForm.patient_id} onChange={(e) => setTestForm({ ...testForm, patient_id: e.target.value })}>
+              {patients.map((p) => <option key={p.patient_id} value={p.patient_id}>{p.name} ({p.patient_id})</option>)}
+            </select>
+            <input className="hs-input" placeholder="Test name (e.g. HbA1c)" required value={testForm.test_name} onChange={(e) => setTestForm({ ...testForm, test_name: e.target.value })} />
+            <label className="flex items-center gap-2 text-xs text-[#334155]">
+              <input type="checkbox" checked={testForm.request_home_collection} onChange={(e) => setTestForm({ ...testForm, request_home_collection: e.target.checked })} />
+              Assign nearest available home lab technician
+            </label>
+            <button type="submit" className="hs-btn-primary w-full">Create test order</button>
+          </form>
+          <div className="hs-card p-6 space-y-3">
+            <h3 className="text-sm font-semibold text-[#0f172a]">Patient Lab Reports</h3>
+            {reports.map((r) => (
+              <div key={String(r.lab_id)} className="flex items-center justify-between border-b border-[#f1f5f9] pb-2 text-sm">
+                <div>
+                  <div className="font-medium flex items-center gap-1.5"><FileText className="w-3.5 h-3.5 text-[#0f766e]" /> {String(r.test_name)}</div>
+                  <div className="text-xs text-[#475569]">{String(r.patient_id)} • {String(r.summary)}</div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <StatusBadge status={r.lab_verified ? "verified" : "pending"} />
+                  <button onClick={() => handleReviewReport(String(r.lab_id))} className="hs-btn-ghost text-xs">Mark reviewed</button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <Toast message={toast.msg} type={toast.type} onClose={() => setToast({ msg: "", type: "ok" })} />
+    </PortalShell>
+  );
+}
