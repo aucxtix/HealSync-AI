@@ -1,0 +1,12 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+private_uploads/
+voice_demos/*.wav
+voice_demos/*.mp3
+healsync.db
+frontend/node_modules/
+frontend/.next/
+frontend/out/
