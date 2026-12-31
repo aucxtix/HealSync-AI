@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import http.client
 import json
 import os
 import time
@@ -73,9 +74,19 @@ class LocalLLMClient:
                     continue
                 raise RuntimeError(f"LLM HTTP {exc.code} from {url}: {body}") from exc
             except urllib.error.URLError as exc:
+                if attempt < 2:
+                    time.sleep(1.5 * (attempt + 1))
+                    continue
                 raise RuntimeError(
                     f"Could not connect to local LLM at {url}. "
                     f"Is Ollama / your local server running? ({exc.reason})"
+                ) from exc
+            except (http.client.HTTPException, ConnectionResetError, TimeoutError, OSError) as exc:
+                if attempt < 2:
+                    time.sleep(1.5 * (attempt + 1))
+                    continue
+                raise RuntimeError(
+                    f"Connection dropped by LLM at {url}: {exc}"
                 ) from exc
         raise RuntimeError(f"LLM request failed after retries: {url}")
 
