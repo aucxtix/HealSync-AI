@@ -348,26 +348,26 @@ html.dark select option {
 }
 
 /* Dark-mode contrast safeguards for legacy hardcoded slate classes in portal pages */
-html.dark [class*="text-[#0f172a]"],
-html.dark [class*="text-[#1e293b]"] {
+html.dark [class~="text-[#0f172a]"],
+html.dark [class~="text-[#1e293b]"] {
   color: var(--ink);
 }
-html.dark [class*="text-[#334155]"] {
+html.dark [class~="text-[#334155]"] {
   color: #dce4de;
 }
-html.dark [class*="text-[#475569]"],
-html.dark [class*="text-[#64748b]"] {
+html.dark [class~="text-[#475569]"],
+html.dark [class~="text-[#64748b]"] {
   color: var(--muted);
 }
-html.dark [class*="bg-[#f8fafc]"],
-html.dark [class*="bg-[#f1f5f9]"] {
+html.dark [class~="bg-[#f8fafc]"],
+html.dark [class~="bg-[#f1f5f9]"] {
   background-color: var(--surface-muted);
 }
-html.dark [class*="border-[#e2e8f0]"],
-html.dark [class*="border-[#f1f5f9]"] {
+html.dark [class~="border-[#e2e8f0]"],
+html.dark [class~="border-[#f1f5f9]"] {
   border-color: var(--border);
 }
-html.dark [class*="bg-white"]:not([class*="bg-white/"]) {
+html.dark [class~="bg-white"] {
   background-color: var(--surface);
 }
 html.dark table thead {
