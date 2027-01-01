@@ -4,12 +4,12 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  Activity,
   LogOut,
   Menu,
   Play,
   X,
 } from "lucide-react";
+import { HealSyncLogo } from "@/components/HealSyncLogo";
 import { AuthUser, apiFetch, clearSession } from "@/lib/api";
 import { PulseControls } from "@/components/PulsePanel";
 import { ThemeToggle } from "@/components/ThemeProvider";
@@ -163,11 +163,9 @@ export function PortalShell({
     <div className="flex h-full flex-col bg-[#0f172a] text-[#f7f4ef] border-r border-[#1e293b]">
       <div className="flex items-center justify-between px-5 py-5 border-b border-[#1e293b]">
         <Link href="/" className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#e05a47] to-[#c44533] text-white shadow-sm">
-            <Activity className="h-5 w-5" />
-          </div>
+          <HealSyncLogo size={38} className="shadow-md rounded-[11px]" />
           <div>
-            <div className="text-sm font-bold tracking-tight text-white leading-none">HealSync AI</div>
+            <div className="hs-font-heading text-base font-bold tracking-tight text-white leading-none">HealSync AI</div>
             <div className="text-[11px] font-medium text-[#f28574] mt-1">{roleLabel}</div>
           </div>
         </Link>

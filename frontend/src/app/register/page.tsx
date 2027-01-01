@@ -3,8 +3,9 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Activity } from "lucide-react";
+import { Eye, EyeOff } from "lucide-react";
 import { AuthUser, apiFetch, setSession } from "@/lib/api";
+import { HealSyncLogo } from "@/components/HealSyncLogo";
 import "@/components/UiverseElements.css";
 
 export default function RegisterPage() {
@@ -21,6 +22,7 @@ export default function RegisterPage() {
   });
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -41,17 +43,15 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#faf8f5] flex flex-col justify-center items-center p-6">
+    <div className="min-h-screen bg-[var(--bg)] text-[var(--ink)] flex flex-col justify-center items-center p-6">
       <div className="w-full max-w-lg">
-        <Link href="/" className="flex items-center justify-center gap-2.5 mb-7">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#e05a47] to-[#c44533] text-white shadow-lg">
-            <Activity className="h-5 w-5" />
-          </span>
-          <span className="text-xl font-bold tracking-tight text-[#0f172a]">HealSync AI</span>
+        <Link href="/" className="flex items-center justify-center gap-3 mb-7">
+          <HealSyncLogo size={42} className="shadow-lg rounded-[13px]" />
+          <span className="hs-font-heading text-2xl font-bold tracking-tight text-[var(--ink)]">HealSync AI</span>
         </Link>
 
         <div className="uiv-login-box">
-          <p className="uiv-login-title">Patient Sign Up</p>
+          <p className="uiv-login-title hs-font-heading">Patient Sign Up</p>
 
           <form onSubmit={handleSubmit}>
             <div className="grid gap-x-5 sm:grid-cols-2">
@@ -63,9 +63,25 @@ export default function RegisterPage() {
                 <input type="email" required placeholder=" " value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
                 <label>Email Address</label>
               </div>
-              <div className="uiv-user-box sm:col-span-2">
-                <input type="password" minLength={8} required placeholder=" " value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
+              <div className="uiv-user-box sm:col-span-2 relative">
+                <input
+                  type={showPassword ? "text" : "password"}
+                  minLength={8}
+                  required
+                  placeholder=" "
+                  value={form.password}
+                  onChange={(e) => setForm({ ...form, password: e.target.value })}
+                  style={{ paddingRight: "2.5rem" }}
+                />
                 <label>Password (min 8 chars)</label>
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  className="absolute right-0 top-1.5 flex h-8 w-8 items-center justify-center rounded-lg text-[#a9b0be] hover:text-[#f28574] transition-colors cursor-pointer"
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
               </div>
               <div className="uiv-user-box">
                 <input placeholder=" " value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} />

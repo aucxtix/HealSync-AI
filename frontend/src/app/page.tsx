@@ -395,7 +395,7 @@ export default function LandingPage() {
                   className="hs-font-heading"
                   layers={18}
                   depth={1.5}
-                  faceColor="#1b3b6f"
+                  faceColor="var(--ink)"
                   depthColor="#e6b43c"
                   hoverPush={0.45}
                   fontSize="clamp(2.4rem, 5vw, 4rem)"

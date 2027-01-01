@@ -2,7 +2,7 @@
 
 import React, { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
-import { Activity } from 'lucide-react';
+import { HealSyncLogo } from './HealSyncLogo';
 import './StaggeredMenu.css';
 
 export const StaggeredMenu = ({
@@ -273,10 +273,8 @@ export const StaggeredMenu = ({
               <img src={logoUrl} alt={logoLabel} className="sm-logo-img" draggable={false} width={110} height={24} />
             ) : (
               <>
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#e05a47] to-[#c44533] text-white shadow-sm">
-                  <Activity className="h-5 w-5" />
-                </span>
-                <span className="text-base font-bold tracking-tight text-[var(--ink)]">{logoLabel}</span>
+                <HealSyncLogo size={38} className="shadow-md rounded-[11px]" />
+                <span className="hs-font-heading text-xl font-bold tracking-tight text-[var(--ink)]">{logoLabel}</span>
               </>
             )}
           </a>
