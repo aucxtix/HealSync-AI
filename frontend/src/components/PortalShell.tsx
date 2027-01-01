@@ -355,37 +355,70 @@ export function PortalShell({
 
   return (
     <div className="flex min-h-screen bg-[var(--bg)] text-[var(--ink)]">
-      <aside className={`hidden ${sidebarOpen ? "lg:block" : "lg:hidden"} w-64 shrink-0 sticky top-0 h-screen transition-all duration-200`}>
-        {sidebarContent}
+      {/* Desktop Collapsible Sidebar with Smooth Slide + Width Transition */}
+      <aside
+        aria-hidden={!sidebarOpen}
+        className={`hidden lg:block shrink-0 sticky top-0 h-screen overflow-hidden transition-[width,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          sidebarOpen ? "w-64 opacity-100" : "w-0 opacity-0 pointer-events-none"
+        }`}
+      >
+        <div
+          className={`w-64 h-full transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            sidebarOpen ? "translate-x-0" : "-translate-x-full"
+          }`}
+        >
+          {sidebarContent}
+        </div>
       </aside>
 
-      {drawerOpen && (
-        <div className="fixed inset-0 z-50 flex lg:hidden">
-          <div className="fixed inset-0 bg-slate-950/50 backdrop-blur-xs" onClick={() => setDrawerOpen(false)} />
-          <div className="relative z-10 w-64 max-w-[82vw] h-full">{sidebarContent}</div>
+      {/* Mobile Slide-Over Drawer with Opening & Closing Animation */}
+      <div
+        aria-hidden={!drawerOpen}
+        className={`fixed inset-0 z-50 flex lg:hidden transition-[visibility] duration-300 ${
+          drawerOpen ? "visible pointer-events-auto" : "invisible pointer-events-none"
+        }`}
+      >
+        <div
+          className={`fixed inset-0 bg-slate-950/50 backdrop-blur-xs transition-opacity duration-300 ease-out ${
+            drawerOpen ? "opacity-100" : "opacity-0"
+          }`}
+          onClick={() => setDrawerOpen(false)}
+        />
+        <div
+          className={`relative z-10 w-64 max-w-[82vw] h-full shadow-2xl transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            drawerOpen ? "translate-x-0" : "-translate-x-full"
+          }`}
+        >
+          {sidebarContent}
         </div>
-      )}
+      </div>
 
       <div className="flex-1 min-w-0 flex flex-col">
         <header className="sticky top-0 z-30 flex items-center justify-between border-b border-[var(--border)] bg-[var(--surface)]/95 backdrop-blur px-4 sm:px-8 h-16">
           <div className="flex items-center gap-3 min-w-0">
             {/* Mobile & Desktop Menu + / Close × toggle */}
             <button
-              onClick={() => setDrawerOpen(true)}
-              className="lg:hidden inline-flex items-center gap-2 rounded-full border-2 border-[#e05a47] bg-[#0f172a] dark:bg-[#faf8f5] px-4 py-2 text-sm font-bold text-[#faf8f5] dark:text-[#0f172a] shadow-sm cursor-pointer"
-              aria-label="Open navigation menu"
+              onClick={() => setDrawerOpen((prev) => !prev)}
+              aria-expanded={drawerOpen}
+              className="lg:hidden inline-flex items-center gap-2 rounded-full border-2 border-[#e05a47] bg-[#0f172a] dark:bg-[#faf8f5] px-4 py-2 text-sm font-bold text-[#faf8f5] dark:text-[#0f172a] shadow-sm active:scale-95 transition-all duration-200 cursor-pointer"
+              aria-label={drawerOpen ? "Close navigation menu" : "Open navigation menu"}
             >
-              <span>Menu</span>
-              <Menu className="h-4 w-4" />
+              <span>{drawerOpen ? "Close" : "Menu"}</span>
+              <span className={`inline-flex transition-transform duration-300 ${drawerOpen ? "rotate-90" : "rotate-0"}`}>
+                {drawerOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+              </span>
             </button>
             <button
               onClick={() => setSidebarOpen((prev) => !prev)}
-              className="hidden lg:inline-flex items-center gap-2 rounded-full border-2 border-[#e05a47] bg-[#0f172a] dark:bg-[#faf8f5] px-4 py-1.5 text-xs font-bold text-[#faf8f5] dark:text-[#0f172a] shadow-sm hover:opacity-90 transition-opacity cursor-pointer"
+              aria-expanded={sidebarOpen}
+              className="hidden lg:inline-flex items-center gap-2 rounded-full border-2 border-[#e05a47] bg-[#0f172a] dark:bg-[#faf8f5] px-4 py-1.5 text-xs font-bold text-[#faf8f5] dark:text-[#0f172a] shadow-sm hover:opacity-90 active:scale-95 transition-all duration-200 cursor-pointer"
               aria-label={sidebarOpen ? "Close sidebar menu" : "Open sidebar menu"}
               title={sidebarOpen ? "Close sidebar menu" : "Open sidebar menu"}
             >
               <span>{sidebarOpen ? "Close" : "Menu"}</span>
-              {sidebarOpen ? <X className="h-3.5 w-3.5" /> : <Menu className="h-3.5 w-3.5" />}
+              <span className={`inline-flex transition-transform duration-300 ${sidebarOpen ? "rotate-90" : "rotate-0"}`}>
+                {sidebarOpen ? <X className="h-3.5 w-3.5" /> : <Menu className="h-3.5 w-3.5" />}
+              </span>
             </button>
             <h1 className="truncate text-base sm:text-lg font-bold tracking-tight text-[var(--ink)]">
               {portalName}
