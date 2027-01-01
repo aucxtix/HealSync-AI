@@ -113,8 +113,7 @@ export default function LandingPage() {
         logoLabel="HealSync AI"
         isFixed={true}
         headerExtra={
-          <div className="hidden sm:flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)]/92 px-3 py-1 shadow-sm backdrop-blur">
-            <span className="text-[11px] font-semibold text-[var(--muted)]">Theme</span>
+          <div className="hidden sm:flex items-center">
             <ThemeToggle />
           </div>
         }

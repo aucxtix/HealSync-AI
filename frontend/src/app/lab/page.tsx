@@ -83,13 +83,13 @@ export default function LabPortal() {
         <div className="hs-card p-6 space-y-3">
           <h2 className="text-base font-semibold text-[#0f172a]">Home Sample Collections</h2>
           {collections.length === 0 ? (
-            <p className="text-sm text-[#475569]">No sample collections assigned yet.</p>
+            <p className="text-sm text-[var(--muted)]">No sample collections assigned yet.</p>
           ) : (
             collections.map((c) => (
-              <div key={c.task_id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-lg border border-[#e2e8f0] p-4">
+              <div key={c.task_id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-lg border border-[var(--border)] bg-[var(--surface-muted)]/35 p-4">
                 <div>
-                  <div className="text-sm font-semibold">{c.summary}</div>
-                  <div className="text-xs text-[#475569]">{c.patient_name} ({c.patient_id}) • {c.location} • {c.scheduled_time}</div>
+                  <div className="text-sm font-semibold text-[var(--ink)]">{c.summary}</div>
+                  <div className="text-xs text-[var(--muted)]">{c.patient_name} ({c.patient_id}) • {c.location} • {c.scheduled_time}</div>
                 </div>
                 <div className="flex items-center gap-2">
                   <StatusBadge status={c.status} />
@@ -105,7 +105,7 @@ export default function LabPortal() {
 
       {tab === "availability" && (
         <form onSubmit={handleSaveAvailability} className="hs-card p-6 max-w-md space-y-4">
-          <h2 className="text-base font-semibold text-[#0f172a]">Technician Availability</h2>
+          <h2 className="text-base font-semibold text-[var(--ink)]">Technician Availability</h2>
           <div>
             <label className="block text-xs font-semibold mb-1">Service Area</label>
             <input className="hs-input" value={area} onChange={(e) => setArea(e.target.value)} />

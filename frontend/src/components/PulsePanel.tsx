@@ -138,8 +138,8 @@ export function PulseControls({ user }: { user: AuthUser }) {
       {/* HealSync Pulse Drawer — portaled to body so header backdrop-blur never clips it */}
       {mounted && pulseOpen && createPortal(
         <div className="fixed inset-0 z-[999] flex justify-end" role="dialog" aria-modal="true" aria-label="HealSync Pulse Alerts">
-          <div className="fixed inset-0 bg-black/50 backdrop-blur-[2px]" onClick={() => setPulseOpen(false)} />
-          <div className="relative z-10 flex h-full w-full max-w-md flex-col bg-[var(--surface)] text-[var(--ink)] border-l border-[var(--border)] shadow-2xl">
+          <div className="hs-backdrop-in fixed inset-0 bg-[var(--overlay-color)] backdrop-blur-[2px]" onClick={() => setPulseOpen(false)} />
+          <div className="hs-modal-in relative z-10 flex h-full w-full max-w-md flex-col bg-[var(--surface)] text-[var(--ink)] border-l border-[var(--border)] shadow-2xl">
             <div className="flex items-center justify-between border-b border-[var(--border)] p-5 shrink-0">
               <div>
                 <h2 className="text-base font-bold text-[var(--ink)]">HealSync Pulse</h2>
@@ -203,8 +203,8 @@ export function PulseControls({ user }: { user: AuthUser }) {
       {/* Continuity Passport Modal — portaled to body */}
       {mounted && passportOpen && createPortal(
         <div className="fixed inset-0 z-[999] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="HealSync Continuity Passport">
-          <div className="fixed inset-0 bg-black/50 backdrop-blur-[2px]" onClick={() => setPassportOpen(false)} />
-          <div className="relative z-10 flex max-h-[85vh] w-full max-w-2xl flex-col rounded-2xl border border-[var(--border)] bg-[var(--surface)] text-[var(--ink)] shadow-2xl">
+          <div className="hs-backdrop-in fixed inset-0 bg-[var(--overlay-color)] backdrop-blur-[2px]" onClick={() => setPassportOpen(false)} />
+          <div className="hs-modal-in relative z-10 flex max-h-[85vh] w-full max-w-2xl flex-col rounded-2xl border border-[var(--border)] bg-[var(--surface)] text-[var(--ink)] shadow-2xl">
             <div className="flex items-center justify-between border-b border-[var(--border)] p-5 shrink-0">
               <div>
                 <h2 className="text-base font-bold text-[var(--ink)]">HealSync Continuity Passport</h2>

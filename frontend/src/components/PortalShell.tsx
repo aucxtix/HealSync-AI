@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -77,21 +78,36 @@ export function MetricTile({
 }
 
 export function Toast({ message, type = "ok", onClose }: { message: string; type?: "ok" | "error"; onClose: () => void }) {
-  if (!message) return null;
-  return (
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (!message) return;
+    const ms = type === "error" ? 7000 : 4500;
+    const id = window.setTimeout(onClose, ms);
+    return () => window.clearTimeout(id);
+  }, [message, type, onClose]);
+
+  if (!message || !mounted) return null;
+  return createPortal(
     <div
-      role="status"
-      className={`fixed bottom-5 right-5 z-50 flex items-center gap-3 rounded-xl border px-4 py-3 text-sm font-medium shadow-xl ${
+      role={type === "error" ? "alert" : "status"}
+      aria-live={type === "error" ? "assertive" : "polite"}
+      className={`hs-toast-in fixed bottom-5 right-5 z-[1100] flex max-w-md items-center gap-3 rounded-xl border px-4 py-3 text-sm font-medium shadow-xl ${
         type === "error"
-          ? "bg-red-50 border-red-200 text-red-900"
-          : "bg-[#0b1120] border-slate-700 text-white"
+          ? "bg-[#fef2f2] dark:bg-[#2c1518] border-[#c73e3a]/40 text-[#991b1b] dark:text-[#fca5a5]"
+          : "bg-[#0f172a] dark:bg-[#faf8f5] border-[#2b3548] dark:border-[#e5dfd5] text-[#faf8f5] dark:text-[#0f172a]"
       }`}
     >
-      <span>{message}</span>
-      <button onClick={onClose} aria-label="Dismiss notification" className="opacity-75 hover:opacity-100 cursor-pointer">
+      <span className="leading-snug">{message}</span>
+      <button onClick={onClose} aria-label="Dismiss notification" className="shrink-0 opacity-75 hover:opacity-100 cursor-pointer">
         <X className="w-4 h-4" />
       </button>
-    </div>
+    </div>,
+    document.body
   );
 }
 
@@ -113,9 +129,26 @@ export function PortalShell({
   children: React.ReactNode;
 }) {
   const router = useRouter();
+  const [mounted, setMounted] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [demoOpen, setDemoOpen] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (!demoOpen && !drawerOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setDemoOpen(false);
+        setDrawerOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [demoOpen, drawerOpen]);
   const [demoBusy, setDemoBusy] = useState<string>("");
   const [scenarios, setScenarios] = useState<Array<{ id: string; title: string; desc: string }>>([]);
   const [demoResults, setDemoResults] = useState<{ title: string; steps: Array<{ step: string; status: string; detail: string }> } | null>(null);
@@ -265,7 +298,7 @@ export function PortalShell({
           </div>
           <div className="flex items-center gap-2 shrink-0">
             <PulseControls user={user} />
-            <ThemeToggle />
+            <ThemeToggle compact />
             <button
               onClick={openDemoPicker}
               disabled={Boolean(demoBusy)}
@@ -303,10 +336,10 @@ export function PortalShell({
         </main>
       </div>
 
-      {demoOpen && (
+      {mounted && demoOpen && createPortal(
         <div className="fixed inset-0 z-[999] flex items-center justify-center p-4">
-          <div className="fixed inset-0 bg-black/50 backdrop-blur-[2px]" onClick={() => !demoBusy && setDemoOpen(false)} />
-          <div role="dialog" aria-modal="true" aria-label="Choose a Demo Scenario" className="relative z-10 w-full max-w-lg rounded-2xl border border-[var(--border)] bg-[var(--surface)] text-[var(--ink)] p-6 shadow-2xl">
+          <div className="hs-backdrop-in fixed inset-0 bg-[var(--overlay-color)] backdrop-blur-[2px]" onClick={() => !demoBusy && setDemoOpen(false)} />
+          <div role="dialog" aria-modal="true" aria-label="Choose a Demo Scenario" className="hs-modal-in relative z-10 w-full max-w-lg rounded-2xl border border-[var(--border)] bg-[var(--surface)] text-[var(--ink)] p-6 shadow-2xl">
             <div className="flex items-center justify-between mb-4">
               <div>
                 <h2 className="text-base font-bold text-[var(--ink)]">Choose a Demo Workflow</h2>
@@ -335,7 +368,8 @@ export function PortalShell({
               ))}
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );

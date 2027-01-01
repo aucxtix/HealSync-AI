@@ -115,7 +115,7 @@ export default function PharmacyPortal() {
           </form>
           <div className="hs-card overflow-x-auto">
             <table className="w-full text-sm text-left">
-              <thead className="border-b border-[#e2e8f0] bg-[#f1f5f9]/50 text-xs uppercase text-[#475569]">
+              <thead className="border-b border-[var(--border)] bg-[var(--surface-muted)] text-xs uppercase text-[var(--muted)]">
                 <tr>
                   <th className="p-4">Pharmacy</th>
                   <th className="p-4">Medicine</th>
@@ -126,15 +126,15 @@ export default function PharmacyPortal() {
               </thead>
               <tbody>
                 {stock.map((s) => (
-                  <tr key={s.id} className="border-b border-[#f1f5f9]">
-                    <td className="p-4 text-xs text-[#475569]">{s.pharmacy_name}</td>
-                    <td className="p-4 font-medium">{s.medicine}</td>
-                    <td className="p-4 font-mono">{s.quantity}</td>
+                  <tr key={s.id} className="border-b border-[var(--border)] hover:bg-[var(--surface-muted)]/35 transition-colors">
+                    <td className="p-4 text-xs text-[var(--muted)]">{s.pharmacy_name}</td>
+                    <td className="p-4 font-medium text-[var(--ink)]">{s.medicine}</td>
+                    <td className="p-4 font-mono text-[var(--ink)]">{s.quantity}</td>
                     <td className="p-4"><StatusBadge status={s.quantity === 0 ? "out of stock" : s.quantity <= 5 ? "low stock" : "active"} /></td>
                     <td className="p-4 text-right space-x-2">
                       <button onClick={() => handleUpdateQty(s.id, s.quantity + 10)} className="hs-btn-ghost text-xs py-1 px-2">+10</button>
                       <button onClick={() => handleUpdateQty(s.id, s.quantity - 1)} className="hs-btn-ghost text-xs py-1 px-2">-1</button>
-                      <button onClick={() => handleDeleteStock(s.id)} className="text-[#b91c1c]" aria-label="Delete"><Trash2 className="w-4 h-4 inline" /></button>
+                      <button onClick={() => handleDeleteStock(s.id)} className="text-[#c73e3a] hover:opacity-75 transition-opacity cursor-pointer" aria-label={`Delete ${s.medicine}`}><Trash2 className="w-4 h-4 inline" /></button>
                     </td>
                   </tr>
                 ))}
@@ -146,12 +146,12 @@ export default function PharmacyPortal() {
 
       {tab === "orders" && (
         <div className="hs-card p-6 space-y-4">
-          <h2 className="text-base font-semibold text-[#0f172a]">Prescription Order Queue</h2>
+          <h2 className="text-base font-semibold text-[var(--ink)]">Prescription Order Queue</h2>
           {orders.length === 0 ? (
-            <p className="text-sm text-[#475569]">No pharmacy orders yet.</p>
+            <p className="text-sm text-[var(--muted)]">No pharmacy orders yet.</p>
           ) : (
             orders.map((o) => (
-              <div key={o.task_id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-lg border border-[#e2e8f0] p-4">
+              <div key={o.task_id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-lg border border-[var(--border)] bg-[var(--surface-muted)]/35 p-4">
                 <div>
                   <div className="text-sm font-semibold">{o.summary}</div>
                   <div className="text-xs font-mono text-[#475569]">{o.task_id} • Patient: {o.patient_id}</div>
