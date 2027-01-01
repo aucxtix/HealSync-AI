@@ -5,8 +5,15 @@ import { useRouter } from "next/navigation";
 import { AlertTriangle, LayoutDashboard, Package, Pill, Plus, Trash2 } from "lucide-react";
 import { AuthUser, apiFetch, getStoredUser } from "@/lib/api";
 import { MetricTile, NavItem, PortalShell, StatusBadge, Toast } from "@/components/PortalShell";
+import GlideSelect from "@/components/GlideSelect";
 
-const DELIVERY_STATES = ["Pharmacy Notified", "Order Confirmed", "Processing", "Out for Delivery", "Delivered"];
+const DELIVERY_OPTIONS = [
+  { value: "Pharmacy Notified", label: "Notified", tag: "Step 1" },
+  { value: "Order Confirmed", label: "Confirmed", tag: "Step 2" },
+  { value: "Processing", label: "Processing", tag: "Step 3" },
+  { value: "Out for Delivery", label: "Out for Delivery", tag: "Step 4" },
+  { value: "Delivered", label: "Delivered", tag: "Done" },
+];
 
 export default function PharmacyPortal() {
   const router = useRouter();
@@ -158,13 +165,18 @@ export default function PharmacyPortal() {
                 </div>
                 <div className="flex items-center gap-2">
                   <StatusBadge status={o.payload_obj?.delivery_status || o.status} />
-                  <select
-                    className="hs-input w-44 text-xs py-1.5"
-                    value={o.payload_obj?.delivery_status || "Order Confirmed"}
-                    onChange={(e) => handleOrderStatus(o.task_id, e.target.value)}
-                  >
-                    {DELIVERY_STATES.map((st) => <option key={st} value={st}>{st}</option>)}
-                  </select>
+                  <div className="w-48">
+                    <GlideSelect
+                      options={DELIVERY_OPTIONS}
+                      value={o.payload_obj?.delivery_status || "Order Confirmed"}
+                      onChange={(val) => handleOrderStatus(o.task_id, val)}
+                      ariaLabel={`Delivery status for ${o.task_id}`}
+                      size="sm"
+                      menuWidth={224}
+                      align="right"
+                      showTags
+                    />
+                  </div>
                 </div>
               </div>
             ))

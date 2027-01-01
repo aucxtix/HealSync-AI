@@ -15,6 +15,16 @@ import {
 import { API_BASE, AuthUser, apiFetch, getStoredUser, getToken } from "@/lib/api";
 import { MetricTile, NavItem, PortalShell, StatusBadge, Toast } from "@/components/PortalShell";
 import { AdminLLMModeCard, AdminVerificationsPanel } from "@/components/ContinuityWidgets";
+import GlideSelect from "@/components/GlideSelect";
+
+const SENDER_ROLE_OPTIONS = [
+  { value: "admin", label: "Admin", tag: "Full" },
+  { value: "system", label: "System", tag: "Bot" },
+  { value: "doctor", label: "Doctor", tag: "Clinical" },
+  { value: "pharmacy", label: "Pharmacy", tag: "Orders" },
+  { value: "lab", label: "Lab Tech", tag: "Reports" },
+  { value: "patient", label: "Patient", tag: "Self" },
+];
 
 export default function AdminPortal() {
   const router = useRouter();
@@ -464,11 +474,16 @@ export default function AdminPortal() {
           <div className="grid gap-6 lg:grid-cols-2">
             <form onSubmit={handleTestPolicy} className="hs-card p-5 space-y-3">
               <div className="font-bold text-sm text-[var(--ink)]">Email Policy & Routing Test Console</div>
-              <div className="grid grid-cols-2 gap-2">
-                <select className="hs-input" value={testForm.sender_role} onChange={(e) => setTestForm({ ...testForm, sender_role: e.target.value })}>
-                  <option value="admin">admin</option><option value="system">system</option><option value="doctor">doctor</option>
-                  <option value="pharmacy">pharmacy</option><option value="lab">lab</option><option value="patient">patient</option>
-                </select>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <GlideSelect
+                  options={SENDER_ROLE_OPTIONS}
+                  value={testForm.sender_role}
+                  onChange={(val) => setTestForm({ ...testForm, sender_role: val })}
+                  ariaLabel="Sender role"
+                  menuWidth={210}
+                  size="md"
+                  showTags
+                />
                 <input className="hs-input" placeholder="Recipient email" value={testForm.recipient} onChange={(e) => setTestForm({ ...testForm, recipient: e.target.value })} />
               </div>
               <input className="hs-input" placeholder="Subject" value={testForm.subject} onChange={(e) => setTestForm({ ...testForm, subject: e.target.value })} />

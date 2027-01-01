@@ -24,6 +24,7 @@ import DepthText from "@/components/DepthText";
 import { ThemeToggle } from "@/components/ThemeProvider";
 import Antigravity from "@/components/Antigravity";
 import TextLoop from "@/components/TextLoop";
+import FlipCard from "@/components/FlipCard";
 
 const MENU_ITEMS = [
   { label: "Home", ariaLabel: "Go to home", link: "#top" },
@@ -86,11 +87,46 @@ const JOURNEY = [
 ];
 
 const PORTALS = [
-  { role: "Patient", desc: "Appointments, prescriptions, pharmacy consent, smart reminders, voice nudges & lab reports.", href: "/login", icon: <UserRound className="w-5 h-5" /> },
-  { role: "Doctor", desc: "Assigned patients, clinical notes, versioned prescriptions, test orders & follow-up alerts.", href: "/login", icon: <Stethoscope className="w-5 h-5" /> },
-  { role: "Pharmacist", desc: "Verified inventory CRUD, low-stock alerts, approved order queue & delivery updates.", href: "/login", icon: <Pill className="w-5 h-5" /> },
-  { role: "Lab Technician", desc: "Service-area availability, home collections & verified report uploads.", href: "/login", icon: <Microscope className="w-5 h-5" /> },
-  { role: "Admin", desc: "Doctor/pharmacy verification, interview records, Run Agent check, audit log & impact.", href: "/login", icon: <HeartPulse className="w-5 h-5" /> },
+  {
+    role: "Patient",
+    desc: "Appointments, prescriptions, pharmacy consent, smart reminders, voice nudges & lab reports.",
+    href: "/login",
+    icon: <UserRound className="w-5 h-5" />,
+    accent: "#e05a47",
+    highlights: ["Consent-first pharmacy choice", "Morning/evening dose reminders", "Voice check-ins & CBC uploads"],
+  },
+  {
+    role: "Doctor",
+    desc: "Assigned patients, clinical notes, versioned prescriptions, test orders & follow-up alerts.",
+    href: "/login",
+    icon: <Stethoscope className="w-5 h-5" />,
+    accent: "#2e8b67",
+    highlights: ["Verified clinician console", "Versioned digital prescriptions", "Missed-dose text alerts"],
+  },
+  {
+    role: "Pharmacist",
+    desc: "Verified inventory CRUD, low-stock alerts, approved order queue & delivery updates.",
+    href: "/login",
+    icon: <Pill className="w-5 h-5" />,
+    accent: "#1b3b6f",
+    highlights: ["Patient-approved Rx queue", "Live inventory & reorder alerts", "Step-by-step dispatch tracking"],
+  },
+  {
+    role: "Lab Technician",
+    desc: "Service-area availability, home collections & verified report uploads.",
+    href: "/login",
+    icon: <Microscope className="w-5 h-5" />,
+    accent: "#e6b43c",
+    highlights: ["Area-matched home visits", "Gliding status workflow", "Secure PDF report delivery"],
+  },
+  {
+    role: "Admin",
+    desc: "Doctor/pharmacy verification, interview records, Run Agent check, audit log & impact.",
+    href: "/login",
+    icon: <HeartPulse className="w-5 h-5" />,
+    accent: "#e05a47",
+    highlights: ["Physical verification onboarding", "Email permission matrix", "Online / Ollama LLM toggle"],
+  },
 ];
 
 export default function LandingPage() {
@@ -441,22 +477,77 @@ export default function LandingPage() {
 
           <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
             {PORTALS.map((p) => (
-              <Link
+              <FlipCard
                 key={p.role}
-                href={p.href}
-                className="rounded-2xl bg-[var(--surface)] border border-[var(--border)] p-5 flex flex-col justify-between gap-5 hover:border-[#e05a47] hover:shadow-md transition-all"
-              >
-                <div>
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1b3b6f] text-[#faf8f5]">
-                    {p.icon}
+                width="100%"
+                height={244}
+                radius={20}
+                tiltMax={9}
+                glareOpacity={0.18}
+                background="var(--surface)"
+                backBackground="#0f172a"
+                color="var(--ink)"
+                backColor="#faf8f5"
+                shadowColor="#0f172a"
+                shadowOpacity={0.14}
+                ariaLabel={`${p.role} portal card — click or drag to flip`}
+                front={
+                  <div className="flex h-full flex-col justify-between p-5">
+                    <div>
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1b3b6f] text-[#faf8f5]">
+                          {p.icon}
+                        </div>
+                        <span
+                          className="h-2.5 w-2.5 rounded-full"
+                          style={{ background: p.accent }}
+                          aria-hidden="true"
+                        />
+                      </div>
+                      <h3 className="mt-4 text-lg font-bold text-[var(--ink)]">{p.role}</h3>
+                      <p className="mt-1.5 text-xs leading-relaxed text-[var(--muted)]">{p.desc}</p>
+                    </div>
+                    <div className="flex items-center justify-between pt-2 border-t border-[var(--border)]/70">
+                      <span className="text-[11px] font-medium text-[var(--muted)]">Flip to explore</span>
+                      <Link
+                        href={p.href}
+                        className="inline-flex items-center gap-1 text-xs font-bold text-[#e05a47] hover:underline"
+                      >
+                        Open <ArrowRight className="h-3.5 w-3.5" />
+                      </Link>
+                    </div>
                   </div>
-                  <h3 className="mt-4 text-base font-bold text-[var(--ink)]">{p.role}</h3>
-                  <p className="mt-1.5 text-xs leading-relaxed text-[var(--muted)]">{p.desc}</p>
-                </div>
-                <span className="inline-flex items-center gap-1 text-xs font-bold text-[#e05a47]">
-                  Open portal <ArrowRight className="h-3.5 w-3.5" />
-                </span>
-              </Link>
+                }
+                back={
+                  <div className="flex h-full flex-col justify-between p-5 text-[#faf8f5]">
+                    <div>
+                      <div className="flex items-center justify-between gap-2 mb-3">
+                        <span className="hs-font-label text-[10px] text-[#f28574]">{p.role}</span>
+                        <span
+                          className="flex h-7 w-7 items-center justify-center rounded-lg text-white"
+                          style={{ background: p.accent }}
+                        >
+                          {p.icon}
+                        </span>
+                      </div>
+                      <ul className="space-y-2 text-xs text-[#d7e0ef]">
+                        {p.highlights.map((item) => (
+                          <li key={item} className="flex items-start gap-2">
+                            <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#6fd1ad] mt-0.5" />
+                            <span>{item}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                    <Link
+                      href={p.href}
+                      className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#e05a47] px-3 py-2 text-xs font-bold text-white shadow-sm hover:opacity-90 transition-opacity"
+                    >
+                      Open portal <ArrowRight className="h-3.5 w-3.5" />
+                    </Link>
+                  </div>
+                }
+              />
             ))}
           </div>
         </div>

@@ -2,8 +2,9 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { AlertTriangle, Bell, CheckCircle2, ClipboardList, X } from "lucide-react";
+import { AlertTriangle, CheckCircle2, ClipboardList, X } from "lucide-react";
 import { AuthUser, apiFetch } from "@/lib/api";
+import BellToggle from "@/components/BellToggle";
 
 interface PulseAlert {
   alert_id: string;
@@ -117,22 +118,27 @@ export function PulseControls({ user }: { user: AuthUser }) {
             Passport
           </button>
         )}
-        <button
-          type="button"
-          onClick={() => {
-            setPulseOpen(true);
-            loadPulse();
+        <BellToggle
+          size="sm"
+          radius={10}
+          offLabel="Pulse"
+          onLabel="Alerts"
+          label="Open HealSync Pulse alerts"
+          pressed={pulseOpen}
+          count={unread}
+          badge
+          badgeColor="#c73e3a"
+          waves
+          clapper
+          color="var(--ink)"
+          background="var(--surface)"
+          onColor="#faf8f5"
+          onBackground="#e05a47"
+          onChange={(next) => {
+            setPulseOpen(next);
+            if (next) loadPulse();
           }}
-          aria-label="Open HealSync Pulse alerts"
-          className="relative inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--surface-muted)] cursor-pointer"
-        >
-          <Bell className="h-4 w-4" />
-          {unread > 0 && (
-            <span className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#c74747] px-1 text-[10px] font-bold text-white">
-              {unread}
-            </span>
-          )}
-        </button>
+        />
       </div>
 
       {/* HealSync Pulse Drawer — portaled to body so header backdrop-blur never clips it */}

@@ -5,8 +5,16 @@ import { useRouter } from "next/navigation";
 import { CheckCircle2, LayoutDashboard, Microscope, Settings } from "lucide-react";
 import { AuthUser, apiFetch, getStoredUser } from "@/lib/api";
 import { MetricTile, NavItem, PortalShell, StatusBadge, Toast } from "@/components/PortalShell";
+import GlideSelect from "@/components/GlideSelect";
 
-const COLLECTION_STATES = ["assigned", "accepted", "sample_collected", "processing", "completed", "cancelled"];
+const COLLECTION_OPTIONS = [
+  { value: "assigned", label: "Assigned", tag: "New" },
+  { value: "accepted", label: "Accepted", tag: "Confirmed" },
+  { value: "sample_collected", label: "Collected", tag: "Transit" },
+  { value: "processing", label: "Processing", tag: "Lab" },
+  { value: "completed", label: "Completed", tag: "Done" },
+  { value: "cancelled", label: "Cancelled", tag: "Closed" },
+];
 
 export default function LabPortal() {
   const router = useRouter();
@@ -93,9 +101,18 @@ export default function LabPortal() {
                 </div>
                 <div className="flex items-center gap-2">
                   <StatusBadge status={c.status} />
-                  <select className="hs-input w-40 text-xs py-1.5" value={c.status} onChange={(e) => handleStatus(c.task_id, e.target.value)}>
-                    {COLLECTION_STATES.map((st) => <option key={st} value={st}>{st}</option>)}
-                  </select>
+                  <div className="w-44">
+                    <GlideSelect
+                      options={COLLECTION_OPTIONS}
+                      value={c.status}
+                      onChange={(val) => handleStatus(c.task_id, val)}
+                      ariaLabel={`Collection status for ${c.task_id}`}
+                      size="sm"
+                      menuWidth={210}
+                      align="right"
+                      showTags
+                    />
+                  </div>
                 </div>
               </div>
             ))

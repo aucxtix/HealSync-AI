@@ -37,6 +37,7 @@ import {
 } from "@/components/PortalShell";
 import { DoodleFileUpload } from "@/components/UiverseElements";
 import { PatientConsentAndReminders } from "@/components/ContinuityWidgets";
+import BellToggle from "@/components/BellToggle";
 
 interface TaskRow {
   task_id: string;
@@ -106,6 +107,16 @@ export default function PatientPortal() {
   const [voiceUrl, setVoiceUrl] = useState("");
   const [voiceScript, setVoiceScript] = useState("");
   const [voiceStatus, setVoiceStatus] = useState("");
+  const [alertsEnabled, setAlertsEnabled] = useState(true);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("healsync_patient_alerts");
+      if (saved === "0") setAlertsEnabled(false);
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
 
   // Recovery
   const [checkinText, setCheckinText] = useState("");
@@ -669,7 +680,32 @@ export default function PatientPortal() {
           </div>
 
           <div className="hs-card p-6 space-y-4">
-            <h2 className="text-base font-semibold text-[#0f172a]">Sarvam AI Voice Reminder Preview</h2>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="text-base font-semibold text-[#0f172a]">Sarvam AI Voice Reminder Preview</h2>
+              <BellToggle
+                size="sm"
+                offLabel="Enable alerts"
+                onLabel="Alerts on"
+                pressed={alertsEnabled}
+                count={dash.reminders.length}
+                badge
+                waves
+                clapper
+                color="var(--ink)"
+                background="var(--surface-muted)"
+                onColor="#faf8f5"
+                onBackground="#2e8b67"
+                onChange={(next) => {
+                  setAlertsEnabled(next);
+                  try {
+                    localStorage.setItem("healsync_patient_alerts", next ? "1" : "0");
+                  } catch {
+                    // ignore
+                  }
+                  notify(next ? "Reminder alerts enabled on this device." : "Reminder alerts muted on this device.");
+                }}
+              />
+            </div>
             <p className="text-xs text-[#475569]">
               Preview your multilingual voice reminder. Audio is delivered only to the patient; doctors receive a text-only notice on repeated misses.
             </p>

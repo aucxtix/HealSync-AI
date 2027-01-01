@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -111,6 +111,121 @@ export function Toast({ message, type = "ok", onClose }: { message: string; type
   );
 }
 
+function GlidingSidebarNav({
+  portalName,
+  navItems,
+  activeTab,
+  onSelect,
+}: {
+  portalName: string;
+  navItems: NavItem[];
+  activeTab: string;
+  onSelect: (id: string) => void;
+}) {
+  const itemRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const [activePill, setActivePill] = useState<{ top: number; height: number; ready: boolean }>({
+    top: 0,
+    height: 40,
+    ready: false,
+  });
+  const [hoverPill, setHoverPill] = useState<{ top: number; height: number; visible: boolean }>({
+    top: 0,
+    height: 40,
+    visible: false,
+  });
+
+  const measureActive = useCallback(() => {
+    const el = itemRefs.current[activeTab];
+    if (!el) return;
+    setActivePill({ top: el.offsetTop, height: el.offsetHeight, ready: true });
+  }, [activeTab]);
+
+  useLayoutEffect(() => {
+    measureActive();
+  }, [measureActive, navItems.length]);
+
+  useEffect(() => {
+    window.addEventListener("resize", measureActive);
+    return () => window.removeEventListener("resize", measureActive);
+  }, [measureActive]);
+
+  const handleEnter = (id: string) => {
+    const el = itemRefs.current[id];
+    if (!el) return;
+    setHoverPill({ top: el.offsetTop, height: el.offsetHeight, visible: true });
+  };
+
+  return (
+    <nav
+      className="relative flex-1 overflow-y-auto px-3 py-4"
+      aria-label={portalName}
+      onPointerLeave={() => setHoverPill((prev) => ({ ...prev, visible: false }))}
+    >
+      <div className="relative">
+        {/* Gliding hover highlight pill (GlideSelect-style travelling highlight) */}
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute left-0 right-0 top-0 rounded-xl bg-white/10 ring-1 ring-white/10 motion-reduce:transition-none"
+          style={{
+            transform: `translateY(${hoverPill.top}px)`,
+            height: `${hoverPill.height}px`,
+            opacity: hoverPill.visible ? 1 : 0,
+            transition:
+              "transform 220ms cubic-bezier(0.23, 1, 0.32, 1), height 220ms cubic-bezier(0.23, 1, 0.32, 1), opacity 160ms ease",
+          }}
+        />
+        {/* Gliding active selection pill */}
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute left-0 right-0 top-0 rounded-xl bg-[#e05a47] shadow-md shadow-[#e05a47]/25 motion-reduce:transition-none"
+          style={{
+            transform: `translateY(${activePill.top}px)`,
+            height: `${activePill.height}px`,
+            opacity: activePill.ready ? 1 : 0,
+            transition:
+              "transform 280ms cubic-bezier(0.23, 1, 0.32, 1), height 260ms cubic-bezier(0.23, 1, 0.32, 1), opacity 180ms ease",
+          }}
+        />
+        <div className="space-y-1">
+          {navItems.map((item) => {
+            const active = item.id === activeTab;
+            return (
+              <button
+                key={item.id}
+                ref={(el) => {
+                  itemRefs.current[item.id] = el;
+                }}
+                type="button"
+                onPointerEnter={() => handleEnter(item.id)}
+                onFocus={() => handleEnter(item.id)}
+                onClick={() => onSelect(item.id)}
+                aria-current={active ? "page" : undefined}
+                className={`relative z-10 flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium transition-[color,transform] duration-150 active:scale-[0.985] cursor-pointer ${
+                  active ? "text-white" : "text-slate-300 hover:text-white"
+                }`}
+              >
+                <span className="flex items-center gap-2.5">
+                  <span className="transition-transform duration-200">{item.icon}</span>
+                  <span>{item.label}</span>
+                </span>
+                {item.badge !== undefined && item.badge > 0 && (
+                  <span
+                    className={`rounded-full px-2 py-0.5 text-[11px] font-bold transition-colors ${
+                      active ? "bg-white/25 text-white" : "bg-[#e05a47]/20 text-[#f28574]"
+                    }`}
+                  >
+                    {item.badge}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </nav>
+  );
+}
+
 export function PortalShell({
   user,
   portalName,
@@ -212,35 +327,15 @@ export function PortalShell({
         </button>
       </div>
 
-      <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1" aria-label={portalName}>
-        {navItems.map((item) => {
-          const active = item.id === activeTab;
-          return (
-            <button
-              key={item.id}
-              onClick={() => {
-                onTabChange(item.id);
-                setDrawerOpen(false);
-              }}
-              className={`flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors cursor-pointer ${
-                active
-                  ? "bg-[#e05a47] text-white shadow-sm"
-                  : "text-slate-300 hover:bg-slate-800/80 hover:text-white"
-              }`}
-            >
-              <span className="flex items-center gap-2.5">
-                {item.icon}
-                <span>{item.label}</span>
-              </span>
-              {item.badge !== undefined && item.badge > 0 && (
-                <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${active ? "bg-white/25 text-white" : "bg-[#e05a47]/20 text-[#f28574]"}`}>
-                  {item.badge}
-                </span>
-              )}
-            </button>
-          );
-        })}
-      </nav>
+      <GlidingSidebarNav
+        portalName={portalName}
+        navItems={navItems}
+        activeTab={activeTab}
+        onSelect={(id) => {
+          onTabChange(id);
+          setDrawerOpen(false);
+        }}
+      />
 
       <div className="border-t border-slate-800 p-4 bg-slate-900/50">
         <div className="mb-3 px-1">

@@ -4,6 +4,12 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Bell, CheckCircle2, Loader2, ShieldCheck, XCircle } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import { StatusBadge } from "@/components/PortalShell";
+import GlideSelect from "@/components/GlideSelect";
+
+const ENTITY_TYPE_OPTIONS = [
+  { value: "doctor", label: "Doctor", tag: "Clinical" },
+  { value: "pharmacy", label: "Pharmacy", tag: "Fulfilment" },
+];
 
 interface ConsentRow {
   rx_id: string;
@@ -284,10 +290,15 @@ export function AdminVerificationsPanel({ onNotify }: { onNotify: (msg: string, 
           Mandatory physical credential check and in-person interview notes are required before activating any doctor or pharmacy.
         </p>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <select className="hs-input" value={form.entity_type} onChange={(e) => setForm({ ...form, entity_type: e.target.value })}>
-            <option value="doctor">Doctor</option>
-            <option value="pharmacy">Pharmacy</option>
-          </select>
+          <GlideSelect
+            options={ENTITY_TYPE_OPTIONS}
+            value={form.entity_type}
+            onChange={(val) => setForm({ ...form, entity_type: val })}
+            ariaLabel="Entity type"
+            menuWidth={210}
+            size="md"
+            showTags
+          />
           <input className="hs-input" required placeholder="ID (e.g. D005 or PH002)" value={form.entity_id} onChange={(e) => setForm({ ...form, entity_id: e.target.value })} />
           <input className="hs-input" required placeholder="Display Name" value={form.display_name} onChange={(e) => setForm({ ...form, display_name: e.target.value })} />
           <input className="hs-input" required placeholder="Registration / License Ref" value={form.credentials_ref} onChange={(e) => setForm({ ...form, credentials_ref: e.target.value })} />
