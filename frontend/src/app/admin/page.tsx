@@ -33,6 +33,7 @@ export default function AdminPortal() {
   const [testResult, setTestResult] = useState<Record<string, unknown> | null>(null);
   const [auditSearch, setAuditSearch] = useState("");
   const [agentBusy, setAgentBusy] = useState(false);
+  const [matrixBusy, setMatrixBusy] = useState("");
   const [agentSteps, setAgentSteps] = useState<Array<{ step: string; status: string; detail: string }> | null>(null);
   const [toast, setToast] = useState<{ msg: string; type: "ok" | "error" }>({ msg: "", type: "ok" });
 
@@ -156,15 +157,20 @@ export default function AdminPortal() {
   }
 
   async function handleToggleMatrix(sender_role: string, recipient_role: string, current: number) {
+    const key = `${sender_role}-${recipient_role}`;
+    if (matrixBusy) return;
+    setMatrixBusy(key);
     try {
       await apiFetch("/api/admin/email-governance/matrix", {
         method: "PUT",
         body: JSON.stringify({ sender_role, recipient_role, allowed: !current }),
       });
       notify(`Updated policy ${sender_role} → ${recipient_role}`);
-      loadAll();
+      await loadAll();
     } catch (err) {
       notify(err instanceof Error ? err.message : "Policy update blocked.", "error");
+    } finally {
+      setMatrixBusy("");
     }
   }
 
@@ -383,20 +389,29 @@ export default function AdminPortal() {
       {tab === "governance" && (
         <div className="space-y-6">
           <div className="hs-card overflow-x-auto">
-            <div className="p-4 border-b border-[#e2e8f0] font-bold text-sm text-[#0f172a]">Mailbox Registry (No Credentials Exposed)</div>
+            <div className="p-4 border-b border-[var(--border)] font-bold text-sm text-[var(--ink)]">
+              Mailbox Registry (No Credentials Exposed)
+            </div>
             <table className="w-full text-xs text-left">
-              <thead className="bg-[#f1f5f9] uppercase text-[#475569]">
-                <tr><th className="p-3">ID</th><th className="p-3">Display Name</th><th className="p-3">Email</th><th className="p-3">Role</th><th className="p-3">Self Policy</th><th className="p-3">Status</th></tr>
+              <thead className="bg-[var(--surface-muted)] uppercase text-[var(--muted)]">
+                <tr>
+                  <th className="p-3.5 whitespace-nowrap">ID</th>
+                  <th className="p-3.5 whitespace-nowrap">Display Name</th>
+                  <th className="p-3.5 whitespace-nowrap">Email</th>
+                  <th className="p-3.5 whitespace-nowrap">Role</th>
+                  <th className="p-3.5 whitespace-nowrap text-center">Self Policy</th>
+                  <th className="p-3.5 whitespace-nowrap text-center">Status</th>
+                </tr>
               </thead>
               <tbody>
                 {mailboxes.map((mb) => (
-                  <tr key={String(mb.mailbox_id)} className="border-t border-[#f1f5f9]">
-                    <td className="p-3 font-mono">{mb.mailbox_id}</td>
-                    <td className="p-3 font-medium">{mb.display_name}</td>
-                    <td className="p-3 font-mono">{mb.email_address}</td>
-                    <td className="p-3 capitalize">{mb.role}</td>
-                    <td className="p-3"><StatusBadge status={String(mb.self_email_policy)} /></td>
-                    <td className="p-3"><StatusBadge status={mb.active ? "active" : "suspended"} /></td>
+                  <tr key={String(mb.mailbox_id)} className="border-t border-[var(--border)] hover:bg-[var(--surface-muted)]/35 transition-colors">
+                    <td className="p-3.5 font-mono whitespace-nowrap text-[var(--ink)]">{mb.mailbox_id}</td>
+                    <td className="p-3.5 font-medium whitespace-nowrap text-[var(--ink)]">{mb.display_name}</td>
+                    <td className="p-3.5 font-mono whitespace-nowrap text-[var(--muted)]">{mb.email_address}</td>
+                    <td className="p-3.5 capitalize whitespace-nowrap text-[var(--ink)]">{mb.role}</td>
+                    <td className="p-3.5 text-center whitespace-nowrap"><StatusBadge status={String(mb.self_email_policy)} /></td>
+                    <td className="p-3.5 text-center whitespace-nowrap"><StatusBadge status={mb.active ? "active" : "suspended"} /></td>
                   </tr>
                 ))}
               </tbody>
@@ -404,31 +419,51 @@ export default function AdminPortal() {
           </div>
 
           <div className="hs-card overflow-x-auto">
-            <div className="p-4 border-b border-[#e2e8f0] font-bold text-sm text-[#0f172a]">Sender → Recipient Permission Matrix</div>
+            <div className="p-4 border-b border-[var(--border)] font-bold text-sm text-[var(--ink)]">
+              Sender → Recipient Permission Matrix
+            </div>
             <table className="w-full text-xs text-left">
-              <thead className="bg-[#f1f5f9] uppercase text-[#475569]">
-                <tr><th className="p-3">Sender</th><th className="p-3">Recipient</th><th className="p-3">Constraint</th><th className="p-3 text-right">Rule</th></tr>
+              <thead className="bg-[var(--surface-muted)] uppercase text-[var(--muted)]">
+                <tr>
+                  <th className="p-3.5 w-32">Sender</th>
+                  <th className="p-3.5 w-32">Recipient</th>
+                  <th className="p-3.5">Constraint</th>
+                  <th className="p-3.5 w-36 text-center">Rule</th>
+                </tr>
               </thead>
               <tbody>
-                {matrix.map((m) => (
-                  <tr key={`${m.sender_role}-${m.recipient_role}`} className="border-t border-[#f1f5f9]">
-                    <td className="p-3 font-semibold capitalize">{m.sender_role}</td>
-                    <td className="p-3 capitalize">{m.recipient_role}</td>
-                    <td className="p-3 text-[#475569]">{m.constraint_note}</td>
-                    <td className="p-3 text-right">
-                      <button onClick={() => handleToggleMatrix(m.sender_role, m.recipient_role, m.allowed)} className="hs-btn-ghost text-xs py-1 px-2.5">
-                        {m.allowed ? "Allowed" : "Blocked"}
-                      </button>
-                    </td>
-                  </tr>
-                ))}
+                {matrix.map((m) => {
+                  const rowKey = `${m.sender_role}-${m.recipient_role}`;
+                  const busy = matrixBusy === rowKey;
+                  return (
+                    <tr key={rowKey} className="border-t border-[var(--border)] hover:bg-[var(--surface-muted)]/35 transition-colors">
+                      <td className="p-3.5 font-semibold capitalize whitespace-nowrap text-[var(--ink)]">{m.sender_role}</td>
+                      <td className="p-3.5 capitalize whitespace-nowrap text-[var(--ink)]">{m.recipient_role}</td>
+                      <td className="p-3.5 text-[var(--muted)]">{m.constraint_note}</td>
+                      <td className="p-3.5 text-center whitespace-nowrap">
+                        <button
+                          type="button"
+                          disabled={Boolean(matrixBusy)}
+                          onClick={() => handleToggleMatrix(m.sender_role, m.recipient_role, m.allowed)}
+                          className={`inline-flex items-center justify-center min-w-[92px] rounded-full border px-3 py-1 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-55 ${
+                            m.allowed
+                              ? "border-[#2e8b67]/45 bg-[#2e8b67]/15 text-[#1f6a4d] dark:text-[#86e3be] hover:bg-[#2e8b67]/25"
+                              : "border-[#c73e3a]/45 bg-[#c73e3a]/15 text-[#a62c2c] dark:text-[#fca5a5] hover:bg-[#c73e3a]/25"
+                          }`}
+                        >
+                          {busy ? "Updating..." : m.allowed ? "Allowed" : "Blocked"}
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
 
           <div className="grid gap-6 lg:grid-cols-2">
             <form onSubmit={handleTestPolicy} className="hs-card p-5 space-y-3">
-              <div className="font-bold text-sm text-[#0f172a]">Email Policy & Routing Test Console</div>
+              <div className="font-bold text-sm text-[var(--ink)]">Email Policy & Routing Test Console</div>
               <div className="grid grid-cols-2 gap-2">
                 <select className="hs-input" value={testForm.sender_role} onChange={(e) => setTestForm({ ...testForm, sender_role: e.target.value })}>
                   <option value="admin">admin</option><option value="system">system</option><option value="doctor">doctor</option>
@@ -445,17 +480,17 @@ export default function AdminPortal() {
             </form>
 
             <div className="hs-card p-5 space-y-3 max-h-[420px] overflow-y-auto">
-              <div className="font-bold text-sm text-[#0f172a]">Approved Email Templates ({templates.length})</div>
+              <div className="font-bold text-sm text-[var(--ink)]">Approved Email Templates ({templates.length})</div>
               {templates.map((tp) => (
-                <div key={tp.template_key} className="rounded-lg border border-[#e2e8f0] p-3 text-xs">
-                  <div className="font-semibold text-[#0f172a]">{tp.title} <span className="font-mono text-[#64748b]">({tp.template_key})</span></div>
-                  <div className="text-[#475569] mt-0.5">{tp.subject_template}</div>
+                <div key={tp.template_key} className="rounded-lg border border-[var(--border)] bg-[var(--surface-muted)]/40 p-3 text-xs">
+                  <div className="font-semibold text-[var(--ink)]">{tp.title} <span className="font-mono text-[var(--muted)]">({tp.template_key})</span></div>
+                  <div className="text-[var(--muted)] mt-0.5">{tp.subject_template}</div>
                 </div>
               ))}
-              <div className="pt-2 border-t border-[#e2e8f0] font-bold text-xs text-[#0f172a]">Recent Inbound Routing ({inboundLog.length})</div>
+              <div className="pt-2 border-t border-[var(--border)] font-bold text-xs text-[var(--ink)]">Recent Inbound Routing ({inboundLog.length})</div>
               {inboundLog.map((il, idx) => (
-                <div key={idx} className="text-xs border-b border-[#f1f5f9] pb-1.5">
-                  <span className="font-mono text-[#0f766e]">{il.ref_id}</span> • {il.sender_email} → <span className="font-semibold">{il.routed_role}</span> ({il.status})
+                <div key={idx} className="text-xs border-b border-[var(--border)] pb-1.5 text-[var(--ink)]">
+                  <span className="font-mono text-[#2e8b67] dark:text-[#86e3be]">{il.ref_id}</span> • {il.sender_email} → <span className="font-semibold">{il.routed_role}</span> ({il.status})
                 </div>
               ))}
             </div>
