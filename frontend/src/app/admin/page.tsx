@@ -7,6 +7,7 @@ import {
   Bot,
   Download,
   LayoutDashboard,
+  Loader2,
   Mail,
   MessageSquareHeart,
   RefreshCw,
@@ -45,6 +46,7 @@ export default function AdminPortal() {
   const [testResult, setTestResult] = useState<Record<string, unknown> | null>(null);
   const [auditSearch, setAuditSearch] = useState("");
   const [agentBusy, setAgentBusy] = useState(false);
+  const [opsBusy, setOpsBusy] = useState("");
   const [matrixBusy, setMatrixBusy] = useState("");
   const [agentSteps, setAgentSteps] = useState<Array<{ step: string; status: string; detail: string }> | null>(null);
   const [toast, setToast] = useState<{ msg: string; type: "ok" | "error" }>({ msg: "", type: "ok" });
@@ -140,32 +142,44 @@ export default function AdminPortal() {
   }
 
   async function handleSendDue() {
+    if (opsBusy) return;
+    setOpsBusy("due");
     try {
       const res = await apiFetch<{ sent_count: number }>("/api/admin/reminders/send-due", { method: "POST" });
       notify(`Dispatched ${res.sent_count} due reminder(s).`);
       loadAll();
     } catch (err) {
       notify(err instanceof Error ? err.message : "Reminder dispatch failed.", "error");
+    } finally {
+      setOpsBusy("");
     }
   }
 
   async function handleHeal() {
+    if (opsBusy) return;
+    setOpsBusy("heal");
     try {
       const res = await apiFetch<{ result: Record<string, string> }>("/api/admin/heal", { method: "POST" });
       notify(res.result.message || `Healing cycle: ${res.result.status || "complete"}`);
       loadAll();
     } catch (err) {
       notify(err instanceof Error ? err.message : "Healing failed.", "error");
+    } finally {
+      setOpsBusy("");
     }
   }
 
   async function handleRetryTask(taskId: string) {
+    if (opsBusy) return;
+    setOpsBusy(`retry:${taskId}`);
     try {
       await apiFetch(`/api/admin/tasks/${taskId}/retry`, { method: "POST" });
       notify(`Task ${taskId} queued for retry.`);
       loadAll();
     } catch (err) {
       notify(err instanceof Error ? err.message : "Retry failed.", "error");
+    } finally {
+      setOpsBusy("");
     }
   }
 
@@ -189,6 +203,8 @@ export default function AdminPortal() {
 
   async function handleTestPolicy(e: React.FormEvent) {
     e.preventDefault();
+    if (opsBusy) return;
+    setOpsBusy("policy");
     try {
       const res = await apiFetch<Record<string, unknown>>("/api/admin/email-governance/test-authorize", {
         method: "POST",
@@ -197,6 +213,8 @@ export default function AdminPortal() {
       setTestResult(res);
     } catch (err) {
       notify(err instanceof Error ? err.message : "Test failed.", "error");
+    } finally {
+      setOpsBusy("");
     }
   }
 
@@ -233,12 +251,18 @@ export default function AdminPortal() {
           </div>
 
           <div className="flex flex-wrap gap-3">
-            <button onClick={handleRunAgent} disabled={agentBusy} className="hs-btn-primary">
-              <Bot className="w-4 h-4" />
+            <button onClick={handleRunAgent} disabled={agentBusy} className="hs-btn-primary disabled:opacity-55 cursor-pointer">
+              {agentBusy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Bot className="w-4 h-4" />}
               {agentBusy ? "Running Agent..." : "Run Agent Workflow"}
             </button>
-            <button onClick={handleSendDue} className="hs-btn-teal"><Mail className="w-4 h-4" /> Dispatch due reminders</button>
-            <button onClick={handleHeal} className="hs-btn-ghost"><RefreshCw className="w-4 h-4" /> Run self-healing cycle</button>
+            <button onClick={handleSendDue} disabled={Boolean(opsBusy)} className="hs-btn-teal disabled:opacity-55 cursor-pointer">
+              {opsBusy === "due" ? <Loader2 className="w-4 h-4 animate-spin" /> : <Mail className="w-4 h-4" />}
+              {opsBusy === "due" ? "Dispatching..." : "Dispatch due reminders"}
+            </button>
+            <button onClick={handleHeal} disabled={Boolean(opsBusy)} className="hs-btn-ghost disabled:opacity-55 cursor-pointer">
+              <RefreshCw className={`w-4 h-4 ${opsBusy === "heal" ? "animate-spin" : ""}`} />
+              {opsBusy === "heal" ? "Healing..." : "Run self-healing cycle"}
+            </button>
           </div>
 
           <AdminLLMModeCard onNotify={notify} />
@@ -329,7 +353,13 @@ export default function AdminPortal() {
                   <td className="p-4"><StatusBadge status={t.status} /></td>
                   <td className="p-4 text-right">
                     {(t.status === "failed" || t.status === "escalated") && (
-                      <button onClick={() => handleRetryTask(t.task_id)} className="hs-btn-ghost text-xs py-1 px-2">Retry</button>
+                      <button
+                        disabled={Boolean(opsBusy)}
+                        onClick={() => handleRetryTask(t.task_id)}
+                        className="hs-btn-ghost text-xs py-1 px-2 disabled:opacity-55 cursor-pointer"
+                      >
+                        {opsBusy === `retry:${t.task_id}` ? "Retrying..." : "Retry"}
+                      </button>
                     )}
                   </td>
                 </tr>
@@ -491,7 +521,9 @@ export default function AdminPortal() {
               </div>
               <input className="hs-input" placeholder="Subject" value={testForm.subject} onChange={(e) => setTestForm({ ...testForm, subject: e.target.value })} />
               <textarea className="hs-input" placeholder="Message body to test smart routing..." value={testForm.body} onChange={(e) => setTestForm({ ...testForm, body: e.target.value })} />
-              <button type="submit" className="hs-btn-primary text-xs">Test Policy & Routing</button>
+              <button type="submit" disabled={Boolean(opsBusy)} className="hs-btn-primary text-xs disabled:opacity-55 cursor-pointer">
+                {opsBusy === "policy" ? <><Loader2 className="w-3.5 h-3.5 animate-spin" /> Testing...</> : "Test Policy & Routing"}
+              </button>
               {testResult && (
                 <pre className="rounded-lg bg-[#0b1120] text-[#cbd5e1] p-3 text-[11px] overflow-x-auto">{JSON.stringify(testResult, null, 2)}</pre>
               )}

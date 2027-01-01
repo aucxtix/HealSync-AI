@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, LayoutDashboard, Package, Pill, Plus, Trash2 } from "lucide-react";
+import { AlertTriangle, LayoutDashboard, Loader2, Package, Pill, Plus, Trash2 } from "lucide-react";
 import { AuthUser, apiFetch, getStoredUser } from "@/lib/api";
 import { MetricTile, NavItem, PortalShell, StatusBadge, Toast } from "@/components/PortalShell";
 import GlideSelect from "@/components/GlideSelect";
@@ -24,6 +24,7 @@ export default function PharmacyPortal() {
   const [stats, setStats] = useState<Record<string, number>>({ total_skus: 0, low_stock_count: 0, total_orders: 0, delivered_count: 0 });
   const [newMed, setNewMed] = useState("");
   const [newQty, setNewQty] = useState("25");
+  const [busyKey, setBusyKey] = useState("");
   const [toast, setToast] = useState<{ msg: string; type: "ok" | "error" }>({ msg: "", type: "ok" });
 
   const notify = (msg: string, type: "ok" | "error" = "ok") => setToast({ msg, type });
@@ -62,6 +63,8 @@ export default function PharmacyPortal() {
 
   async function handleAddStock(e: React.FormEvent) {
     e.preventDefault();
+    if (busyKey) return;
+    setBusyKey("add");
     try {
       await apiFetch("/api/pharmacy/stock", { method: "POST", body: JSON.stringify({ medicine: newMed, quantity: Number(newQty) }) });
       notify("Medicine added to inventory.");
@@ -69,26 +72,36 @@ export default function PharmacyPortal() {
       loadAll();
     } catch (err) {
       notify(err instanceof Error ? err.message : "Failed to add medicine.", "error");
+    } finally {
+      setBusyKey("");
     }
   }
 
   async function handleUpdateQty(id: number, qty: number) {
+    if (busyKey) return;
+    setBusyKey(`qty:${id}`);
     try {
       await apiFetch(`/api/pharmacy/stock/${id}`, { method: "PATCH", body: JSON.stringify({ quantity: Math.max(0, qty) }) });
       notify("Stock updated.");
       loadAll();
     } catch (err) {
       notify(err instanceof Error ? err.message : "Failed to update stock.", "error");
+    } finally {
+      setBusyKey("");
     }
   }
 
   async function handleDeleteStock(id: number) {
+    if (busyKey) return;
+    setBusyKey(`del:${id}`);
     try {
       await apiFetch(`/api/pharmacy/stock/${id}`, { method: "DELETE" });
       notify("Medicine deleted.");
       loadAll();
     } catch (err) {
       notify(err instanceof Error ? err.message : "Failed to delete medicine.", "error");
+    } finally {
+      setBusyKey("");
     }
   }
 
@@ -118,7 +131,9 @@ export default function PharmacyPortal() {
           <form onSubmit={handleAddStock} className="hs-card p-5 flex flex-wrap gap-3">
             <input className="hs-input flex-1 min-w-[200px]" placeholder="Medicine name" required value={newMed} onChange={(e) => setNewMed(e.target.value)} />
             <input type="number" min={0} className="hs-input w-32" value={newQty} onChange={(e) => setNewQty(e.target.value)} />
-            <button type="submit" className="hs-btn-primary"><Plus className="w-4 h-4" /> Add medicine</button>
+            <button type="submit" disabled={Boolean(busyKey)} className="hs-btn-primary disabled:opacity-55 cursor-pointer">
+              {busyKey === "add" ? <><Loader2 className="w-4 h-4 animate-spin" /> Adding...</> : <><Plus className="w-4 h-4" /> Add medicine</>}
+            </button>
           </form>
           <div className="hs-card overflow-x-auto">
             <table className="w-full text-sm text-left">
@@ -139,9 +154,11 @@ export default function PharmacyPortal() {
                     <td className="p-4 font-mono text-[var(--ink)]">{s.quantity}</td>
                     <td className="p-4"><StatusBadge status={s.quantity === 0 ? "out of stock" : s.quantity <= 5 ? "low stock" : "active"} /></td>
                     <td className="p-4 text-right space-x-2">
-                      <button onClick={() => handleUpdateQty(s.id, s.quantity + 10)} className="hs-btn-ghost text-xs py-1 px-2">+10</button>
-                      <button onClick={() => handleUpdateQty(s.id, s.quantity - 1)} className="hs-btn-ghost text-xs py-1 px-2">-1</button>
-                      <button onClick={() => handleDeleteStock(s.id)} className="text-[#c73e3a] hover:opacity-75 transition-opacity cursor-pointer" aria-label={`Delete ${s.medicine}`}><Trash2 className="w-4 h-4 inline" /></button>
+                      <button type="button" disabled={Boolean(busyKey)} onClick={() => handleUpdateQty(s.id, s.quantity + 10)} className="hs-btn-ghost text-xs py-1 px-2 disabled:opacity-45 cursor-pointer">+10</button>
+                      <button type="button" disabled={Boolean(busyKey)} onClick={() => handleUpdateQty(s.id, s.quantity - 1)} className="hs-btn-ghost text-xs py-1 px-2 disabled:opacity-45 cursor-pointer">-1</button>
+                      <button type="button" disabled={Boolean(busyKey)} onClick={() => handleDeleteStock(s.id)} className="text-[#c73e3a] hover:opacity-75 disabled:opacity-40 transition-opacity cursor-pointer" aria-label={`Delete ${s.medicine}`}>
+                        {busyKey === `del:${s.id}` ? <Loader2 className="w-4 h-4 inline animate-spin" /> : <Trash2 className="w-4 h-4 inline" />}
+                      </button>
                     </td>
                   </tr>
                 ))}

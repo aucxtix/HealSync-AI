@@ -7,6 +7,7 @@ import {
   Calendar,
   FileText,
   LayoutDashboard,
+  Loader2,
   Mail,
   Microscope,
   Pill,
@@ -34,6 +35,7 @@ export default function DoctorPortal() {
   const [testForm, setTestForm] = useState({ patient_id: "P001", test_name: "", notes: "", request_home_collection: true });
   const [demandForm, setDemandForm] = useState({ patient_id: "P001", test_name: "", reason: "" });
   const [demandBusy, setDemandBusy] = useState(false);
+  const [busyKey, setBusyKey] = useState<string>("");
   const [noteText, setNoteText] = useState("");
 
   const notify = (msg: string, type: "ok" | "error" = "ok") => setToast({ msg, type });
@@ -88,37 +90,51 @@ export default function DoctorPortal() {
   ];
 
   async function viewPatient(pid: string) {
+    if (busyKey) return;
+    setBusyKey(`chart:${pid}`);
     try {
       const detail = await apiFetch<Record<string, unknown>>(`/api/doctor/patients/${pid}`);
       setSelectedPatient(detail);
     } catch (err) {
       notify(err instanceof Error ? err.message : "Cannot access patient.", "error");
+    } finally {
+      setBusyKey("");
     }
   }
 
   async function handleCreateSlot(e: React.FormEvent) {
     e.preventDefault();
+    if (busyKey) return;
+    setBusyKey("slot");
     try {
       await apiFetch("/api/doctor/slots", { method: "POST", body: JSON.stringify({ slot_time: slotTime, visit_type: visitType }) });
       notify("Slot added.");
       loadAll();
     } catch (err) {
       notify(err instanceof Error ? err.message : "Failed to add slot.", "error");
+    } finally {
+      setBusyKey("");
     }
   }
 
   async function handleDeleteSlot(slotId: string) {
+    if (busyKey) return;
+    setBusyKey(`del:${slotId}`);
     try {
       await apiFetch(`/api/doctor/slots/${slotId}`, { method: "DELETE" });
       notify("Slot removed.");
       loadAll();
     } catch (err) {
       notify(err instanceof Error ? err.message : "Failed to remove slot.", "error");
+    } finally {
+      setBusyKey("");
     }
   }
 
   async function handleIssueRx(e: React.FormEvent) {
     e.preventDefault();
+    if (busyKey) return;
+    setBusyKey("rx");
     try {
       const res = await apiFetch<{ message: string }>("/api/doctor/prescriptions", {
         method: "POST",
@@ -129,11 +145,15 @@ export default function DoctorPortal() {
       loadAll();
     } catch (err) {
       notify(err instanceof Error ? err.message : "Failed to issue prescription.", "error");
+    } finally {
+      setBusyKey("");
     }
   }
 
   async function handleIssueTest(e: React.FormEvent) {
     e.preventDefault();
+    if (busyKey) return;
+    setBusyKey("test");
     try {
       const res = await apiFetch<{ message: string }>("/api/doctor/test-orders", {
         method: "POST",
@@ -144,18 +164,24 @@ export default function DoctorPortal() {
       loadAll();
     } catch (err) {
       notify(err instanceof Error ? err.message : "Failed to create test order.", "error");
+    } finally {
+      setBusyKey("");
     }
   }
 
   async function handleAddNote(pid: string) {
-    if (!noteText.trim()) return;
+    if (!noteText.trim() || busyKey) return;
+    setBusyKey("note");
     try {
       await apiFetch("/api/doctor/notes", { method: "POST", body: JSON.stringify({ patient_id: pid, note_text: noteText }) });
       notify("Clinical note saved.");
       setNoteText("");
-      viewPatient(pid);
+      const detail = await apiFetch<Record<string, unknown>>(`/api/doctor/patients/${pid}`);
+      setSelectedPatient(detail);
     } catch (err) {
       notify(err instanceof Error ? err.message : "Failed to save note.", "error");
+    } finally {
+      setBusyKey("");
     }
   }
 
@@ -179,12 +205,16 @@ export default function DoctorPortal() {
   }
 
   async function handleReviewReport(labId: string) {
+    if (busyKey) return;
+    setBusyKey(`review:${labId}`);
     try {
       await apiFetch(`/api/doctor/reports/${labId}/review`, { method: "POST" });
       notify("Report marked reviewed.");
       loadAll();
     } catch (err) {
       notify(err instanceof Error ? err.message : "Review failed.", "error");
+    } finally {
+      setBusyKey("");
     }
   }
 
@@ -226,7 +256,14 @@ export default function DoctorPortal() {
                   <div className="text-sm font-semibold">{p.name} ({p.patient_id})</div>
                   <div className="text-xs text-[#475569]">{p.location} • {p.language}</div>
                 </div>
-                <button onClick={() => viewPatient(p.patient_id)} className="hs-btn-ghost text-xs">Open chart</button>
+                <button
+                  type="button"
+                  disabled={Boolean(busyKey)}
+                  onClick={() => viewPatient(p.patient_id)}
+                  className="hs-btn-ghost text-xs disabled:opacity-55 cursor-pointer"
+                >
+                  {busyKey === `chart:${p.patient_id}` ? <><Loader2 className="w-3.5 h-3.5 animate-spin" /> Loading...</> : "Open chart"}
+                </button>
               </div>
             ))}
           </div>
@@ -244,7 +281,14 @@ export default function DoctorPortal() {
                 </div>
                 <div className="space-y-2 border-t border-[#f1f5f9] pt-3">
                   <textarea className="hs-input" placeholder="Add clinical note..." value={noteText} onChange={(e) => setNoteText(e.target.value)} />
-                  <button onClick={() => handleAddNote((selectedPatient.patient as Record<string, string>).patient_id)} className="hs-btn-primary text-xs">Save clinical note</button>
+                  <button
+                    type="button"
+                    disabled={Boolean(busyKey)}
+                    onClick={() => handleAddNote((selectedPatient.patient as Record<string, string>).patient_id)}
+                    className="hs-btn-primary text-xs disabled:opacity-55 cursor-pointer"
+                  >
+                    {busyKey === "note" ? <><Loader2 className="w-3.5 h-3.5 animate-spin" /> Saving...</> : "Save clinical note"}
+                  </button>
                 </div>
               </div>
             )}
@@ -260,7 +304,9 @@ export default function DoctorPortal() {
               <option value="teleconsultation">Teleconsultation</option>
               <option value="opd">OPD Visit</option>
             </select>
-            <button type="submit" className="hs-btn-primary"><Plus className="w-4 h-4" /> Add slot</button>
+            <button type="submit" disabled={Boolean(busyKey)} className="hs-btn-primary disabled:opacity-55 cursor-pointer">
+              {busyKey === "slot" ? <><Loader2 className="w-4 h-4 animate-spin" /> Adding...</> : <><Plus className="w-4 h-4" /> Add slot</>}
+            </button>
           </form>
           <div className="hs-card p-6 space-y-2">
             {slots.map((s) => (
@@ -269,8 +315,14 @@ export default function DoctorPortal() {
                 <div className="flex items-center gap-2">
                   <StatusBadge status={s.is_booked ? "booked" : "available"} />
                   {!s.is_booked && (
-                    <button onClick={() => handleDeleteSlot(String(s.slot_id))} className="text-[#b91c1c] hover:opacity-75" aria-label="Delete slot">
-                      <Trash2 className="w-4 h-4" />
+                    <button
+                      type="button"
+                      disabled={Boolean(busyKey)}
+                      onClick={() => handleDeleteSlot(String(s.slot_id))}
+                      className="text-[#b91c1c] hover:opacity-75 disabled:opacity-40 cursor-pointer"
+                      aria-label="Delete slot"
+                    >
+                      {busyKey === `del:${s.slot_id}` ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
                     </button>
                   )}
                 </div>
@@ -293,7 +345,9 @@ export default function DoctorPortal() {
               <input type="number" min={1} className="hs-input" placeholder="Quantity" value={rxForm.quantity} onChange={(e) => setRxForm({ ...rxForm, quantity: Number(e.target.value) })} />
             </div>
             <input className="hs-input" placeholder="Instructions / notes" value={rxForm.notes} onChange={(e) => setRxForm({ ...rxForm, notes: e.target.value })} />
-            <button type="submit" className="hs-btn-primary w-full">Issue prescription</button>
+            <button type="submit" disabled={Boolean(busyKey)} className="hs-btn-primary w-full disabled:opacity-55 cursor-pointer">
+              {busyKey === "rx" ? <><Loader2 className="w-4 h-4 animate-spin" /> Issuing prescription...</> : "Issue prescription"}
+            </button>
           </form>
           <div className="hs-card p-6 space-y-2">
             <h3 className="text-sm font-semibold text-[#0f172a] mb-2">Issued Prescriptions</h3>
@@ -323,7 +377,9 @@ export default function DoctorPortal() {
                 <input type="checkbox" checked={testForm.request_home_collection} onChange={(e) => setTestForm({ ...testForm, request_home_collection: e.target.checked })} />
                 Assign nearest available home lab technician
               </label>
-              <button type="submit" className="hs-btn-primary w-full">Create test order</button>
+              <button type="submit" disabled={Boolean(busyKey)} className="hs-btn-primary w-full disabled:opacity-55 cursor-pointer">
+                {busyKey === "test" ? <><Loader2 className="w-4 h-4 animate-spin" /> Creating order...</> : "Create test order"}
+              </button>
             </form>
 
             <form onSubmit={handleDemandReportEmail} className="hs-card p-6 space-y-3">
@@ -352,7 +408,7 @@ export default function DoctorPortal() {
                 onChange={(e) => setDemandForm({ ...demandForm, reason: e.target.value })}
               />
               <button type="submit" disabled={demandBusy} className="hs-btn-primary w-full disabled:opacity-60 cursor-pointer">
-                {demandBusy ? "Sending Email Request..." : "Request Report via Email"}
+                {demandBusy ? <><Loader2 className="w-4 h-4 animate-spin" /> Sending Email Request...</> : "Request Report via Email"}
               </button>
             </form>
           </div>
@@ -369,8 +425,13 @@ export default function DoctorPortal() {
                   onSummaryGenerated={loadAll}
                   onNotify={notify}
                   extraActions={
-                    <button onClick={() => handleReviewReport(String(r.lab_id))} className="hs-btn-ghost text-xs cursor-pointer">
-                      Mark reviewed
+                    <button
+                      type="button"
+                      disabled={Boolean(busyKey)}
+                      onClick={() => handleReviewReport(String(r.lab_id))}
+                      className="hs-btn-ghost text-xs cursor-pointer disabled:opacity-55"
+                    >
+                      {busyKey === `review:${r.lab_id}` ? <><Loader2 className="w-3.5 h-3.5 animate-spin" /> Reviewing...</> : "Mark reviewed"}
                     </button>
                   }
                 />

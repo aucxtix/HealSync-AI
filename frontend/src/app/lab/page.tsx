@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { CheckCircle2, FileText, LayoutDashboard, Microscope, Settings, ShieldCheck, Upload } from "lucide-react";
+import { CheckCircle2, FileText, LayoutDashboard, Loader2, Microscope, Settings, ShieldCheck, Upload } from "lucide-react";
 import { AuthUser, apiFetch, getStoredUser } from "@/lib/api";
 import { MetricTile, NavItem, PortalShell, StatusBadge, Toast } from "@/components/PortalShell";
 import GlideSelect from "@/components/GlideSelect";
@@ -29,6 +29,8 @@ export default function LabPortal() {
   const [uploadForm, setUploadForm] = useState({ patient_id: "P001", test_name: "", summary: "" });
   const [uploadFile, setUploadFile] = useState<File | null>(null);
   const [uploadBusy, setUploadBusy] = useState(false);
+  const [verifyBusy, setVerifyBusy] = useState("");
+  const [availBusy, setAvailBusy] = useState(false);
   const [toast, setToast] = useState<{ msg: string; type: "ok" | "error" }>({ msg: "", type: "ok" });
 
   const notify = (msg: string, type: "ok" | "error" = "ok") => setToast({ msg, type });
@@ -92,12 +94,16 @@ export default function LabPortal() {
   }
 
   async function handleVerifyReport(labId: string) {
+    if (verifyBusy) return;
+    setVerifyBusy(labId);
     try {
       await apiFetch(`/api/lab/reports/${encodeURIComponent(labId)}/verify`, { method: "POST" });
       notify(`Report ${labId} marked verified.`);
       loadAll();
     } catch (err) {
       notify(err instanceof Error ? err.message : "Verification failed.", "error");
+    } finally {
+      setVerifyBusy("");
     }
   }
 
@@ -113,11 +119,15 @@ export default function LabPortal() {
 
   async function handleSaveAvailability(e: React.FormEvent) {
     e.preventDefault();
+    if (availBusy) return;
+    setAvailBusy(true);
     try {
       await apiFetch("/api/lab/availability", { method: "PATCH", body: JSON.stringify({ area, available }) });
       notify("Availability updated.");
     } catch (err) {
       notify(err instanceof Error ? err.message : "Failed to save availability.", "error");
+    } finally {
+      setAvailBusy(false);
     }
   }
 
@@ -227,10 +237,12 @@ export default function LabPortal() {
                     !r.lab_verified ? (
                       <button
                         type="button"
+                        disabled={Boolean(verifyBusy)}
                         onClick={() => handleVerifyReport(r.lab_id)}
-                        className="hs-btn-primary py-1.5 px-3 text-xs cursor-pointer"
+                        className="hs-btn-primary py-1.5 px-3 text-xs cursor-pointer disabled:opacity-55"
                       >
-                        <ShieldCheck className="w-3.5 h-3.5" /> Verify Report
+                        {verifyBusy === r.lab_id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ShieldCheck className="w-3.5 h-3.5" />}
+                        {verifyBusy === r.lab_id ? "Verifying..." : "Verify Report"}
                       </button>
                     ) : null
                   }
@@ -252,7 +264,9 @@ export default function LabPortal() {
             <input type="checkbox" checked={available} onChange={(e) => setAvailable(e.target.checked)} />
             Available for home sample collections
           </label>
-          <button type="submit" className="hs-btn-primary">Save availability</button>
+          <button type="submit" disabled={availBusy} className="hs-btn-primary disabled:opacity-55 cursor-pointer">
+            {availBusy ? <><Loader2 className="w-4 h-4 animate-spin" /> Saving...</> : "Save availability"}
+          </button>
         </form>
       )}
 
