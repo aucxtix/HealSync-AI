@@ -31,9 +31,13 @@ class RegisterRequest(BaseModel):
     name: str = Field(min_length=2, max_length=120)
     email: str = Field(min_length=5, max_length=160)
     password: str = Field(min_length=8, max_length=128)
-    location: str = Field(default="Mumbai", max_length=120)
-    language: str = Field(default="English", max_length=60)
+    location: str = Field(default="Mumbai", min_length=2, max_length=120)
+    language: str = Field(default="English", min_length=2, max_length=60)
     phone: str = Field(default="", max_length=32)
+    blood_group: str = Field(default="", max_length=16)
+    allergies: str = Field(default="", max_length=300)
+    medical_history: str = Field(default="", max_length=500)
+    current_symptoms: str = Field(default="", max_length=500)
     emergency_contact_name: str = Field(default="", max_length=120)
     emergency_contact_email: str = Field(default="", max_length=160)
 
@@ -100,6 +104,12 @@ def register(body: RegisterRequest, request: Request, response: Response, conn: 
     if "@" not in email:
         raise HTTPException(status_code=400, detail="Valid email address is required.")
 
+    clean_phone = body.phone.strip()
+    if clean_phone:
+        digits = "".join(ch for ch in clean_phone if ch.isdigit())
+        if len(digits) < 10 or len(digits) > 15:
+            raise HTTPException(status_code=400, detail="Please enter a valid 10 to 15 digit phone number.")
+
     existing = conn.execute("SELECT 1 FROM users WHERE lower(email) = ?", (email,)).fetchone()
     if existing:
         raise HTTPException(status_code=409, detail="An account with this email already exists.")
@@ -124,13 +134,20 @@ def register(body: RegisterRequest, request: Request, response: Response, conn: 
         ),
     )
     conn.execute(
-        "INSERT INTO medical_profiles (patient_id) VALUES (?)",
-        (patient_id,),
+        "INSERT INTO medical_profiles (patient_id, medical_history, allergies, current_symptoms, blood_group) "
+        "VALUES (?, ?, ?, ?, ?)",
+        (
+            patient_id,
+            body.medical_history.strip(),
+            body.allergies.strip(),
+            body.current_symptoms.strip(),
+            body.blood_group.strip(),
+        ),
     )
     conn.execute(
         "INSERT INTO users (user_id, email, name, role, password_hash, linked_entity_id, status, phone) "
         "VALUES (?, ?, ?, 'patient', ?, ?, 'active', ?)",
-        (user_id, email, body.name.strip(), hash_password(body.password), patient_id, body.phone.strip()),
+        (user_id, email, body.name.strip(), hash_password(body.password), patient_id, clean_phone),
     )
     log_audit(conn, user_id, "auth_register", patient_id, f"Registered patient {email}")
     conn.commit()
