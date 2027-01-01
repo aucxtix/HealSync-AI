@@ -23,6 +23,7 @@ import WorkflowShowcase from "@/components/WorkflowShowcase";
 import DepthText from "@/components/DepthText";
 import { ThemeToggle } from "@/components/ThemeProvider";
 import Antigravity from "@/components/Antigravity";
+import TextLoop from "@/components/TextLoop";
 
 const MENU_ITEMS = [
   { label: "Home", ariaLabel: "Go to home", link: "#top" },
@@ -260,8 +261,8 @@ export default function LandingPage() {
 
                   {/* Identity */}
                   <div className="mt-4">
-                    <h3 className="text-2xl font-bold tracking-tight">Aarav Sharma</h3>
-                    <p className="text-xs text-[#c7d2e5] mt-0.5">
+                    <h3 className="hs-font-heading text-3xl font-bold tracking-tight text-white">Aarav Sharma</h3>
+                    <p className="hs-font-desc text-base text-[#d7e0ef] mt-0.5">
                       Continuity Passport • Mumbai • Treating: Dr. Meera Nair
                     </p>
                   </div>
@@ -274,11 +275,11 @@ export default function LandingPage() {
                           <FileCheck2 className="h-4 w-4" />
                         </span>
                         <div>
-                          <div className="text-xs font-semibold">Prescription RX-104</div>
-                          <div className="text-[11px] text-[#c7d2e5]">Metformin 500mg • Twice daily</div>
+                          <div className="hs-font-heading text-base font-bold leading-tight">Prescription RX-104</div>
+                          <div className="hs-font-desc text-sm text-[#d7e0ef]">Metformin 500mg • Twice daily</div>
                         </div>
                       </div>
-                      <span className="rounded-full bg-[#2e8b67]/30 text-[#86e3be] px-2 py-0.5 text-[10px] font-bold">
+                      <span className="hs-font-label rounded-full bg-[#2e8b67]/30 text-[#86e3be] px-2.5 py-0.5 text-[9px]">
                         Approved
                       </span>
                     </div>
@@ -289,11 +290,11 @@ export default function LandingPage() {
                           <Bell className="h-4 w-4" />
                         </span>
                         <div>
-                          <div className="text-xs font-semibold">Next Reminder</div>
-                          <div className="text-[11px] text-[#c7d2e5]">Evening dose • 8:00 PM</div>
+                          <div className="hs-font-heading text-base font-bold leading-tight">Next Reminder</div>
+                          <div className="hs-font-desc text-sm text-[#d7e0ef]">Evening dose • 8:00 PM</div>
                         </div>
                       </div>
-                      <span className="rounded-full bg-[#e6b43c]/25 text-[#f6cf6b] px-2 py-0.5 text-[10px] font-bold">
+                      <span className="hs-font-label rounded-full bg-[#e6b43c]/25 text-[#f6cf6b] px-2.5 py-0.5 text-[9px]">
                         Due Soon
                       </span>
                     </div>
@@ -304,11 +305,11 @@ export default function LandingPage() {
                           <Pill className="h-4 w-4" />
                         </span>
                         <div>
-                          <div className="text-xs font-semibold">CityCare Pharmacy</div>
-                          <div className="text-[11px] text-[#c7d2e5]">Admin-verified partner</div>
+                          <div className="hs-font-heading text-base font-bold leading-tight">CityCare Pharmacy</div>
+                          <div className="hs-font-desc text-sm text-[#d7e0ef]">Admin-verified partner</div>
                         </div>
                       </div>
-                      <span className="rounded-full bg-white/15 text-white px-2 py-0.5 text-[10px] font-bold">
+                      <span className="hs-font-label rounded-full bg-white/15 text-white px-2.5 py-0.5 text-[9px]">
                         Dispatched
                       </span>
                     </div>
@@ -317,10 +318,10 @@ export default function LandingPage() {
                   {/* Footer */}
                   <div className="flex items-end justify-between border-t border-white/12 pt-3">
                     <div>
-                      <div className="text-[10px] uppercase tracking-wider text-[#a9b8d4]">Passport ID</div>
+                      <div className="hs-font-label text-[9px] text-[#a9b8d4]">Passport ID</div>
                       <div className="font-mono text-sm font-semibold tracking-wider mt-0.5">HS-P001-2026</div>
                     </div>
-                    <div className="inline-flex items-center gap-1.5 rounded-lg bg-[#2e8b67]/25 border border-[#2e8b67]/40 px-2.5 py-1 text-xs font-bold text-[#86e3be]">
+                    <div className="hs-font-label inline-flex items-center gap-1.5 rounded-lg bg-[#2e8b67]/25 border border-[#2e8b67]/40 px-2.5 py-1 text-[10px] text-[#86e3be]">
                       <CalendarCheck className="h-3.5 w-3.5" />
                       94% Adherence
                     </div>
@@ -330,6 +331,30 @@ export default function LandingPage() {
             </div>
           </div>
         </section>
+      </div>
+
+      {/* React Bits TextLoop Crossed Ribbon Band */}
+      <div className="relative bg-[var(--bg)] border-b border-[var(--border)] py-2 overflow-hidden">
+        <TextLoop
+          text="Admin Verified ✦ Consent First ✦ Smart Reminders ✦ Continuity of Care ✦ Multilingual Voice"
+          shape="wave"
+          speed={68}
+          separator="✦"
+          curviness={24}
+          fontSize={24}
+          fontWeight={700}
+          letterSpacing={2.5}
+          ribbon
+          ribbonColor="#1b3b6f"
+          ribbonWidth={52}
+          cross
+          crossColor="#e05a47"
+          crossAngle={6}
+          edgeFade={0.25}
+          draggable
+          pauseOnHover
+          scrollBoost={0.35}
+        />
       </div>
 
       {/* Interactive End-to-End Workflow Showcase (Open-Up Hover Accordion) */}

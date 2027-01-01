@@ -101,6 +101,8 @@ export default function PatientPortal() {
   const adherenceLockRef = useRef(false);
   const [voiceBusy, setVoiceBusy] = useState(false);
   const [bookBusy, setBookBusy] = useState("");
+  const [formBusy, setFormBusy] = useState("");
+  const formLockRef = useRef(false);
   const [voiceUrl, setVoiceUrl] = useState("");
   const [voiceScript, setVoiceScript] = useState("");
   const [voiceStatus, setVoiceStatus] = useState("");
@@ -331,7 +333,9 @@ export default function PatientPortal() {
 
   async function handleUploadReport(e: React.FormEvent) {
     e.preventDefault();
-    if (!reportFile || !reportTestName.trim()) return;
+    if (!reportFile || !reportTestName.trim() || formLockRef.current) return;
+    formLockRef.current = true;
+    setFormBusy("report");
     const fd = new FormData();
     fd.append("test_name", reportTestName);
     fd.append("summary", `Uploaded by patient: ${reportTestName}`);
@@ -341,9 +345,12 @@ export default function PatientPortal() {
       notify("Report uploaded securely.");
       setReportTestName("");
       setReportFile(null);
-      loadDashboard();
+      await loadDashboard();
     } catch (err) {
       notify(err instanceof Error ? err.message : "Upload failed.", "error");
+    } finally {
+      formLockRef.current = false;
+      setFormBusy("");
     }
   }
 
@@ -365,6 +372,9 @@ export default function PatientPortal() {
 
   async function handleSponsor(e: React.FormEvent) {
     e.preventDefault();
+    if (formLockRef.current) return;
+    formLockRef.current = true;
+    setFormBusy("sponsor");
     try {
       const res = await apiFetch<{ message: string; metrics: Record<string, number> }>(
         "/api/sponsorship/contribute",
@@ -374,6 +384,9 @@ export default function PatientPortal() {
       notify(`${res.message} (Sandbox simulation)`);
     } catch (err) {
       notify(err instanceof Error ? err.message : "Contribution failed.", "error");
+    } finally {
+      formLockRef.current = false;
+      setFormBusy("");
     }
   }
 
@@ -718,7 +731,10 @@ export default function PatientPortal() {
                 onChange={(file) => setReportFile(file)}
               />
             </div>
-            <button type="submit" className="hs-btn-primary"><Upload className="w-4 h-4" /> Upload securely</button>
+            <button type="submit" disabled={Boolean(formBusy)} className="hs-btn-primary disabled:opacity-60">
+              {formBusy === "report" ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
+              {formBusy === "report" ? "Uploading..." : "Upload securely"}
+            </button>
           </form>
           <div className="hs-card p-6 space-y-3">
             <h2 className="text-base font-semibold text-[#0f172a]">Your Lab Reports</h2>
@@ -741,7 +757,10 @@ export default function PatientPortal() {
             <h2 className="text-base font-semibold text-[#0f172a]">Sponsor Someone&apos;s Medicine Delivery</h2>
             <p className="text-xs text-[#475569]">Optional contribution to the subsidized delivery pool. Test mode — payments are simulated.</p>
             <input type="number" min="1" className="hs-input" value={sponsorAmt} onChange={(e) => setSponsorAmt(e.target.value)} />
-            <button type="submit" className="hs-btn-teal"><HeartHandshake className="w-4 h-4" /> Contribute (Sandbox)</button>
+            <button type="submit" disabled={Boolean(formBusy)} className="hs-btn-teal disabled:opacity-60">
+              {formBusy === "sponsor" ? <Loader2 className="w-4 h-4 animate-spin" /> : <HeartHandshake className="w-4 h-4" />}
+              {formBusy === "sponsor" ? "Processing..." : "Contribute (Sandbox)"}
+            </button>
           </form>
           {impact && (
             <div className="grid grid-cols-2 gap-4">

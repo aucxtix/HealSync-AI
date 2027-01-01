@@ -124,6 +124,14 @@ h3,
   animation: hs-shiny 5s linear infinite;
 }
 
+html.dark .hs-shiny-text {
+  background: linear-gradient(110deg, #cbd5e1 30%, #ffffff 48%, #f28574 54%, #cbd5e1 70%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
 .hs-card {
   background: var(--surface);
   border: 1px solid var(--border);
