@@ -255,14 +255,14 @@ def create_consent_request(
     email_status = "skipped"
     if pat_row and pat_row[0]:
         try:
-            send_email(
+            email_status = send_email(
                 conn,
                 recipient=pat_row[0],
                 subject="Your Prescription — HealSync AI Pharmacy Service",
                 body=(
                     f"Hello {pat_row[1]},\n\n"
                     f"Your prescription ({body.rx_id}) has been digitally confirmed.\n"
-                    f"Please open your HealSync AI Patient Portal to choose:\n"
+                    f"Reply YES or NO, or open your HealSync AI Patient Portal to choose:\n"
                     f"  • APPROVE — Use HealSync's verified pharmacy network for fulfilment.\n"
                     f"  • DENY — Purchase medicines independently (your Rx stays private).\n\n"
                     f"Reference ID: {body.rx_id}\n"
@@ -270,8 +270,10 @@ def create_consent_request(
                 ),
                 category="prescription_consent",
                 sender_role="doctor",
+                workflow_id=body.rx_id,
+                request_version=token,
+                policy_context={"doctor_id": body.doctor_id},
             )
-            email_status = "queued_or_sent"
         except Exception:
             email_status = "failed"
 
@@ -393,15 +395,31 @@ def respond_reminder(
     ensure_continuity_tables(conn)
     if body.response not in ALLOWED_REMINDER_RESPONSES:
         raise HTTPException(status_code=400, detail=f"Allowed responses: {sorted(ALLOWED_REMINDER_RESPONSES)}")
-    now = dt.datetime.now().astimezone().isoformat(timespec="seconds")
-    rem_id = body.reminder_id.strip() or f"REM-{uuid.uuid4().hex[:8].upper()}"
-    conn.execute(
-        "INSERT INTO reminder_responses (reminder_id, patient_id, medicine, response, note, responded_at) VALUES (?, ?, ?, ?, ?, ?)",
-        (rem_id, user["linked_entity_id"], body.medicine.strip(), body.response, body.note.strip(), now),
+    from mediconnect.voice_reminders import record_adherence_event_response
+    from ..config import VOICE_DIR
+
+    res = record_adherence_event_response(
+        conn,
+        user["linked_entity_id"],
+        body.medicine.strip(),
+        body.response,
+        note=body.note.strip(),
+        output_dir=VOICE_DIR,
+        send_emails=True,
     )
+    now = dt.datetime.now().astimezone().isoformat(timespec="seconds")
+    rem_id = res["event_id"]
     audit_actor(conn, user, "smart_reminder_response", rem_id, f"{body.medicine}:{body.response}")
     conn.commit()
-    return {"reminder_id": rem_id, "medicine": body.medicine, "response": body.response, "responded_at": now}
+    return {
+        "reminder_id": rem_id,
+        "medicine": body.medicine,
+        "response": body.response,
+        "responded_at": now,
+        "consecutive_missed": res["consecutive_missed"],
+        "voice_triggered": res["voice_triggered"],
+        "voice_triggered_now": res["voice_triggered_now"],
+    }
 
 
 @router.get("/reminders/history")

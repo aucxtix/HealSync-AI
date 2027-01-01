@@ -18,6 +18,8 @@ import { API_BASE, AuthUser, apiFetch, getStoredUser, getToken } from "@/lib/api
 import { MetricTile, NavItem, PortalShell, StatusBadge, Toast } from "@/components/PortalShell";
 import { AdminLLMModeCard, AdminVerificationsPanel } from "@/components/ContinuityWidgets";
 import AdminFeedbackPanel from "@/components/AdminFeedbackPanel";
+import AdminEmailAndVoicePanel from "@/components/AdminEmailAndVoicePanel";
+import AdminEmailPanel from "@/components/AdminEmailPanel";
 import GlideSelect from "@/components/GlideSelect";
 
 const SENDER_ROLE_OPTIONS = [
@@ -113,6 +115,7 @@ export default function AdminPortal() {
     { id: "audit", label: "Global Audit Log", icon: <ShieldAlert className="w-4 h-4" /> },
     { id: "emails", label: "Email Outbox", icon: <Mail className="w-4 h-4" /> },
     { id: "governance", label: "Email Governance", icon: <ShieldAlert className="w-4 h-4" /> },
+    { id: "inbox_voice", label: "Inbox & Voice Monitor", icon: <Mail className="w-4 h-4" /> },
     { id: "feedback", label: "Feedback Moderation", icon: <MessageSquareHeart className="w-4 h-4" /> },
   ];
 
@@ -403,6 +406,7 @@ export default function AdminPortal() {
       )}
 
       {tab === "emails" && (
+        <div className="space-y-6"><AdminEmailPanel />
         <div className="hs-card overflow-x-auto">
           <table className="w-full text-xs text-left">
             <thead className="border-b border-[#e2e8f0] bg-[#f1f5f9]/50 uppercase text-[#475569]">
@@ -426,7 +430,7 @@ export default function AdminPortal() {
               ))}
             </tbody>
           </table>
-        </div>
+        </div></div>
       )}
 
       {tab === "governance" && (
@@ -549,6 +553,12 @@ export default function AdminPortal() {
       )}
 
       {tab === "verifications" && <AdminVerificationsPanel onNotify={notify} />}
+
+      {tab === "inbox_voice" && (
+        <AdminEmailAndVoicePanel
+          onToast={(type, msg) => notify(msg, type === "error" ? "error" : "ok")}
+        />
+      )}
 
       {tab === "feedback" && (
         <AdminFeedbackPanel

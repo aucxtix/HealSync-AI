@@ -70,12 +70,17 @@ def build_patient_friendly_summary(
 
     try:
         llm = LocalLLMClient()
-        reply = llm.chat(
+        raw_reply = llm.chat(
             [
                 {"role": "system", "content": "You translate clinical report details into clear, reassuring, non-technical language for patients."},
                 {"role": "user", "content": prompt},
             ],
             temperature=0.2,
+        )
+        reply = (
+            raw_reply["choices"][0]["message"]["content"]
+            if isinstance(raw_reply, dict)
+            else str(raw_reply or "")
         )
         if reply and not reply.lower().startswith("error:") and len(reply.strip()) >= 30:
             return reply.strip()

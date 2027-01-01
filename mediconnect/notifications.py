@@ -8,8 +8,6 @@ import mimetypes
 import os
 import smtplib
 import sqlite3
-import time
-import uuid
 from email.message import EmailMessage
 from email.utils import make_msgid
 from pathlib import Path
@@ -79,14 +77,6 @@ def _attach_files(msg: EmailMessage, attachments: list[str] | None) -> None:
         msg.add_attachment(p.read_bytes(), maintype=maintype, subtype=subtype, filename=p.name)
 
 
-def _ensure_outbox_columns(conn: sqlite3.Connection) -> None:
-    cols = {r["name"] for r in conn.execute("PRAGMA table_info(email_outbox)").fetchall()}
-    if "sender_role" not in cols:
-        conn.execute("ALTER TABLE email_outbox ADD COLUMN sender_role TEXT NOT NULL DEFAULT 'system'")
-    if "sender_email" not in cols:
-        conn.execute("ALTER TABLE email_outbox ADD COLUMN sender_email TEXT NOT NULL DEFAULT ''")
-
-
 def send_email(
     conn: sqlite3.Connection,
     recipient: str,
@@ -98,104 +88,146 @@ def send_email(
     attachments: list[str] | None = None,
     policy_context: dict[str, Any] | None = None,
     enforce_policy: bool = True,
+    conversation_id: str = "",
+    references: str = "",
+    workflow_id: str = "",
+    request_version: str = "",
+    idempotency_key: str | None = None,
+    defer_delivery: bool = False,
+    html_body: str = "",
 ) -> str:
-    """Authorize through centralized policy, sanitize headers, send via SMTP with retry, and log."""
-    _ensure_outbox_columns(conn)
-    clean_recipient = sanitize_header(recipient)
-    clean_subject = sanitize_header(subject)
-    clean_reply_to_hdr = sanitize_header(in_reply_to)
+    """Persist the real wire identifiers before delivery; repeated keys never send twice."""
+    from .email_conversations import init_conversation_schema, create_conversation
+    init_conversation_schema(conn)
+    if idempotency_key:
+        existing = conn.execute("SELECT delivery_status FROM email_outbox WHERE idempotency_key=?", (idempotency_key,)).fetchone()
+        if existing:
+            return existing[0]
+    clean_recipient = sanitize_header(recipient).lower()
     smtp_user, smtp_pass, smtp_from, reply_to = _resolve_smtp_credentials(sender_role)
-
+    status = "queued"
     if enforce_policy:
         decision = authorize_email_send(conn, sender_role, clean_recipient, policy_context)
         if not decision.allowed:
             status = f"blocked: {decision.reason}"
-            conn.execute(
-                "INSERT INTO email_outbox (sender_role, sender_email, recipient, subject, body, category, delivery_status) "
-                "VALUES (?, ?, ?, ?, ?, ?, ?)",
-                (sender_role, reply_to or smtp_from, clean_recipient, clean_subject, body, category, status),
-            )
-            conn.commit()
-            return status
-
-    smtp_host = os.environ.get("SMTP_HOST", "").strip()
-    smtp_port = int(os.environ.get("SMTP_PORT", "587"))
-    status = "logged_local"
-
-    if smtp_host and clean_recipient:
-        msg = EmailMessage()
-        msg["From"] = _format_sender_header(sender_role, smtp_from)
-        msg["To"] = clean_recipient
-        msg["Message-ID"] = make_msgid(domain="healsync.ai")
-        if clean_reply_to_hdr:
-            # Legitimate reply: keep original subject & thread headers
-            msg["Subject"] = clean_subject
-            msg["In-Reply-To"] = clean_reply_to_hdr
-            msg["References"] = clean_reply_to_hdr
-        else:
-            # Independent notification: unique ref tag prevents Gmail threading
-            uniq_tag = f"[HS-{uuid.uuid4().hex[:5].upper()}]"
-            msg["Subject"] = clean_subject if "[HS-" in clean_subject else f"{clean_subject} {uniq_tag}"
-            msg["X-Entity-Ref-ID"] = uuid.uuid4().hex
-        if reply_to and reply_to != smtp_from:
-            msg["Reply-To"] = sanitize_header(reply_to)
-        msg.set_content(body)
-        _attach_files(msg, attachments)
-
-        last_exc: Exception | None = None
-        for attempt in range(2):
-            try:
-                with smtplib.SMTP(smtp_host, smtp_port, timeout=15) as server:
-                    server.starttls()
-                    if smtp_user and smtp_pass:
-                        server.login(smtp_user, smtp_pass)
-                    server.send_message(msg)
-                status = "sent_smtp"
-                last_exc = None
-                break
-            except Exception as exc:
-                last_exc = exc
-                if attempt == 0:
-                    time.sleep(0.5)
-
-        if last_exc is not None:
-            if sender_role != "system":
-                sys_user, sys_pass, sys_from, _ = _resolve_smtp_credentials("system")
-                if sys_user and sys_pass and sys_user != smtp_user:
-                    try:
-                        fb = EmailMessage()
-                        fb["From"] = _format_sender_header(sender_role, sys_from)
-                        fb["To"] = clean_recipient
-                        fb["Message-ID"] = make_msgid(domain="healsync.ai")
-                        fb["Subject"] = msg["Subject"]
-                        if reply_to:
-                            fb["Reply-To"] = sanitize_header(reply_to)
-                        if clean_reply_to_hdr:
-                            fb["In-Reply-To"] = clean_reply_to_hdr
-                            fb["References"] = clean_reply_to_hdr
-                        else:
-                            fb["X-Entity-Ref-ID"] = uuid.uuid4().hex
-                        fb.set_content(body)
-                        _attach_files(fb, attachments)
-                        with smtplib.SMTP(smtp_host, smtp_port, timeout=15) as server:
-                            server.starttls()
-                            server.login(sys_user, sys_pass)
-                            server.send_message(fb)
-                        status = "sent_smtp_fallback"
-                    except Exception as fb_exc:
-                        status = f"smtp_error: {last_exc} | fallback_error: {fb_exc}"
-                else:
-                    status = f"smtp_error: {last_exc}"
-            else:
-                status = f"smtp_error: {last_exc}"
-
+    # Serialize idempotency-key insertion across workers after the policy check.
+    conn.commit()
+    conn.execute('BEGIN IMMEDIATE')
+    if idempotency_key:
+        existing = conn.execute("SELECT delivery_status FROM email_outbox WHERE idempotency_key=?", (idempotency_key,)).fetchone()
+        if existing:
+            conn.rollback()
+            return existing[0]
+    if not conversation_id:
+        conversation_id = create_conversation(conn, clean_recipient, category, workflow_id, request_version)
+    thread = conn.execute("SELECT recipient FROM email_conversations WHERE conversation_id=?", (conversation_id,)).fetchone()
+    if not thread or thread[0] != clean_recipient.lower():
+        conn.rollback()
+        raise ValueError("Conversation recipient mismatch")
+    message_id = make_msgid(domain="healsync.ai")
+    clean_subject = sanitize_header(subject)
+    if conversation_id not in clean_subject:
+        clean_subject += f" [{conversation_id}]"
+    refs = sanitize_header(references or in_reply_to)[-8000:]
+    parent = sanitize_header(in_reply_to)
+    cur = conn.execute(
+        "INSERT INTO email_outbox (sender_role,sender_email,recipient,subject,body,html_body,category,delivery_status,"
+        "message_id,conversation_id,in_reply_to,references_header,idempotency_key,attachments_json,policy_context_json,enforce_policy) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        (sender_role, smtp_from, clean_recipient, clean_subject, body, html_body, category, status, message_id,
+         conversation_id, parent, refs, idempotency_key, json.dumps(attachments or []), json.dumps(policy_context or {}), int(enforce_policy)),
+    )
     conn.execute(
-        "INSERT INTO email_outbox (sender_role, sender_email, recipient, subject, body, category, delivery_status) "
-        "VALUES (?, ?, ?, ?, ?, ?, ?)",
-        (sender_role, reply_to or smtp_from, clean_recipient, clean_subject, body, category, status),
+        "INSERT INTO email_messages (conversation_id,direction,message_id,in_reply_to,references_header,sender,recipient,subject,body,status,outbox_id) "
+        "VALUES (?,'outbound',?,?,?,?,?,?,?,?,?)",
+        (conversation_id,message_id,parent,refs,smtp_from,clean_recipient,clean_subject,body,status,cur.lastrowid),
     )
     conn.commit()
+    if status != "queued" or defer_delivery:
+        return status
+    return deliver_outbox(conn, cur.lastrowid)
+
+
+def deliver_outbox(conn: sqlite3.Connection, outbox_id: int) -> str:
+    """Claim once. SMTP's uncertain-delivery window requires manual reconciliation."""
+    row = conn.execute("SELECT * FROM email_outbox WHERE id=?", (outbox_id,)).fetchone()
+    if not row:
+        raise ValueError("Outbox message missing")
+    if row['delivery_status'] not in {'queued', 'retry_pending'}:
+        return row['delivery_status']
+    smtp_host = os.environ.get("SMTP_HOST", "").strip()
+    if not smtp_host:
+        status = 'logged_local'
+    else:
+        decision = authorize_email_send(conn, row['sender_role'], row['recipient'], json.loads(row['policy_context_json']))
+        if row['enforce_policy'] and not decision.allowed:
+            status = 'blocked: ' + decision.reason
+        else:
+            claimed = conn.execute(
+                "UPDATE email_outbox SET delivery_status='sending',attempts=attempts+1 WHERE id=? AND delivery_status IN ('queued','retry_pending')",
+                (outbox_id,),
+            ).rowcount
+            conn.commit()
+            if not claimed:
+                return 'sending'
+            user, password, sender, _ = _resolve_smtp_credentials(row['sender_role'])
+            msg = EmailMessage()
+            msg['From'] = _format_sender_header(row['sender_role'], sender)
+            msg['To'] = row['recipient']
+            msg['Subject'] = row['subject']
+            msg['Message-ID'] = row['message_id']
+            # All replies land in the mailbox actually polled by our receiver.
+            reply_to = os.environ.get('EMAIL_REPLY_TO') or os.environ.get('IMAP_USER') or os.environ.get('SMTP_USER') or sender
+            msg['Reply-To'] = sanitize_header(reply_to)
+            if row['in_reply_to']:
+                msg['In-Reply-To'] = row['in_reply_to']
+                msg['References'] = row['references_header']
+                msg['Auto-Submitted'] = 'auto-replied'
+            else:
+                msg['Auto-Submitted'] = 'auto-generated'
+            msg.set_content(row['body'])
+            if 'html_body' in row.keys() and row['html_body']:
+                msg.add_alternative(row['html_body'], subtype='html')
+            _attach_files(msg, json.loads(row['attachments_json']))
+            routes = [(user, password, sender)]
+            sys_user, sys_pass, sys_from, _ = _resolve_smtp_credentials('system')
+            if row['sender_role'] != 'system' and sys_user and sys_pass and sys_user != user:
+                routes.append((sys_user, sys_pass, sys_from))
+            for route_index, (route_user, route_pass, route_from) in enumerate(routes):
+                sending_data = False
+                try:
+                    import ssl
+                    msg.replace_header('From', _format_sender_header(row['sender_role'], route_from))
+                    with smtplib.SMTP(smtp_host, int(os.environ.get('SMTP_PORT', '587')), timeout=15) as server:
+                        server.starttls(context=ssl.create_default_context())
+                        if route_user and route_pass:
+                            server.login(route_user, route_pass)
+                        sending_data = True
+                        refused = server.send_message(msg)
+                        if refused:
+                            raise smtplib.SMTPRecipientsRefused(refused)
+                    status = 'sent_smtp_fallback' if route_index else 'sent_smtp'
+                    conn.execute('UPDATE email_outbox SET sender_email=? WHERE id=?', (route_from, outbox_id))
+                    conn.execute('UPDATE email_messages SET sender=? WHERE outbox_id=?', (route_from, outbox_id))
+                    break
+                except (OSError, smtplib.SMTPException):
+                    # Fallback only before DATA; never resend uncertain delivery.
+                    status = 'delivery_uncertain' if sending_data else ('retry_pending' if row['attempts'] < 4 else 'failed')
+                    if sending_data:
+                        break
+    conn.execute("UPDATE email_outbox SET delivery_status=?, next_attempt_at=datetime('now','+5 minutes') WHERE id=?", (status,outbox_id))
+    conn.execute("UPDATE email_messages SET status=? WHERE outbox_id=?", (status,outbox_id))
+    log_audit(conn, 'email_dispatcher', 'email_delivery_result', str(outbox_id), f'status={status}')
+    if status.startswith('sent_smtp') and row['idempotency_key'] and row['idempotency_key'].startswith('reminder:'):
+        conn.execute("UPDATE tasks SET status='sent' WHERE task_id=? AND status='email_queued'", (row['idempotency_key'][len('reminder:'):],))
+    conn.commit()
     return status
+
+
+def retry_pending_emails(conn: sqlite3.Connection) -> list[str]:
+    from .email_conversations import init_conversation_schema
+    init_conversation_schema(conn)
+    rows = conn.execute("SELECT id FROM email_outbox WHERE delivery_status IN ('queued','retry_pending') AND next_attempt_at<=datetime('now') LIMIT 50").fetchall()
+    return [deliver_outbox(conn, row[0]) for row in rows]
 
 
 def _parse_due(deadline: str) -> dt.datetime | None:
@@ -265,9 +297,11 @@ def send_due_reminders(
             body,
             category=f"{kind}_reminder",
             sender_role="system",
+            workflow_id=r["task_id"],
+            idempotency_key=f"reminder:{r['task_id']}",
         )
 
-        conn.execute("UPDATE tasks SET status = 'sent' WHERE id = ?", (r["id"],))
+        conn.execute("UPDATE tasks SET status = ? WHERE id = ?", ("sent" if delivery_status.startswith("sent_smtp") else "email_queued", r["id"]))
         log_audit(conn, "reminder_service", f"email_reminder_sent:{kind}", r["task_id"], f"to={patient['email']} status={delivery_status}")
         sent.append(
             {
