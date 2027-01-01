@@ -54,3 +54,7 @@ docker compose logs -f backend worker frontend
 python3 -m pytest tests/ -v
 cd frontend && npm run build
 ```
+
+## Two-way email
+
+Follow [the email operations guide](docs/TWO_WAY_EMAIL.md) for the additive migration, dedicated SMTP/IMAP mailbox, receiver authentication trust, worker supervision, review queues and isolated live Gmail test. SMTP configuration alone does not enable reception.

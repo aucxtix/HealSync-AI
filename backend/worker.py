@@ -9,7 +9,8 @@ import time
 from mediconnect.healing import run_healing_cycle
 from mediconnect.inbox import poll_and_reply_inbox
 from mediconnect.llm import LocalLLMClient
-from mediconnect.notifications import send_due_reminders
+from mediconnect.notifications import send_due_reminders, retry_pending_emails
+from mediconnect.inbox import recover_acknowledgements
 
 from .config import DB_PATH, load_dotenv
 from .schema import init_platform_db
@@ -30,15 +31,20 @@ def main() -> int:
         try:
             sent = send_due_reminders(conn)
             if sent:
-                print(f"[worker] Sent {len(sent)} due reminder(s)")
+                print(f"[worker] Dispatched/logged {len(sent)} due reminder(s)")
 
-            if args.enable_inbox and os.environ.get("SMTP_PASS"):
+            recover_acknowledgements(conn)
+            retry_pending_emails(conn)
+
+            if args.enable_inbox:
                 try:
                     replied = poll_and_reply_inbox(conn, LocalLLMClient())
                     if replied:
-                        print(f"[worker] Auto-replied to {len(replied)} email(s)")
+                        print(f"[worker] Recorded {len(replied)} inbound email(s)")
                 except Exception as exc:
-                    print(f"[worker] Inbox polling skipped: {exc}")
+                    print(f"[worker] Inbox polling failed: {type(exc).__name__}; retry next cycle")
+
+            retry_pending_emails(conn)
 
             if args.enable_heal:
                 try:

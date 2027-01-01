@@ -389,33 +389,22 @@ class TestMediConnect(unittest.TestCase):
                 body="Can you check my CBC report?",
                 message_id="<msg-1@example.com>",
             )
-            self.assertEqual(res["patient_id"], "P001")
-            self.assertEqual(res["subject"], "Re: Need my lab report status")
-            self.assertIn("lab-verified", res["reply"])
-
+            # Unthreaded, unauthenticated mail is recorded for review and never
+            # handed to an agent that can expose reports or execute proposals.
+            self.assertEqual(res["status"], "unmatched")
+            self.assertNotIn("reply", res)
             em_res = process_inbound_email(
-                self.conn,
-                llm,
-                sender_email="furatixxx@gmail.com",
-                subject="Help",
-                body="I have severe chest pain",
+                self.conn, llm, sender_email="furatixxx@gmail.com", subject="Help",
+                body="I have severe chest pain", message_id="<emergency-test@example.com>",
             )
-            self.assertIn("112", em_res["reply"])
-
-            # Order-related inbound email must reply via pharmacy role, not system
+            self.assertEqual(em_res["status"], "unmatched")
+            self.assertNotIn("reply", em_res)
             ord_res = process_inbound_email(
-                self.conn,
-                llm,
-                sender_email="furatixxx@gmail.com",
-                subject="Medicine order status",
-                body="When will my Paracetamol order be delivered?",
+                self.conn, llm, sender_email="furatixxx@gmail.com", subject="Medicine order status",
+                body="When will my Paracetamol order be delivered?", message_id="<order-test@example.com>",
             )
-            self.assertEqual(ord_res["subject"], "Re: Medicine order status")
-            last_mail = self.conn.execute(
-                "SELECT * FROM email_outbox ORDER BY id DESC LIMIT 1"
-            ).fetchone()
-            self.assertEqual(last_mail["sender_role"], "pharmacy")
-            self.assertEqual(last_mail["category"], "pharmacy_order_reply")
+            self.assertEqual(ord_res["status"], "unmatched")
+            self.assertEqual(self.conn.execute("SELECT COUNT(*) FROM email_messages WHERE direction='inbound'").fetchone()[0], 3)
 
     def test_sarvam_voice_demo_creates_wav(self) -> None:
         from mediconnect.voice import run_sarvam_voice_demo

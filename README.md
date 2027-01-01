@@ -13,6 +13,7 @@ A full-stack, role-based healthcare continuity platform wrapping the existing lo
 - [ROLE_PERMISSION_MATRIX.md](ROLE_PERMISSION_MATRIX.md)
 - [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md)
 - [DEPLOYMENT.md](DEPLOYMENT.md)
+- [Two-way email setup, safety and live tests](docs/TWO_WAY_EMAIL.md)
 - [WORKFLOW.md](WORKFLOW.md) & [workflow.html](workflow.html)
 
 ## Quick Start (Local)

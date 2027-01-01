@@ -44,7 +44,7 @@ services:
       - healsync_data:/app/data
       - healsync_uploads:/app/private_uploads
       - healsync_voice:/app/voice_demos
-    command: ["python3", "-m", "backend.worker", "--interval", "60"]
+    command: ["python3", "-m", "backend.worker", "--interval", "60", "--enable-inbox"]
     depends_on:
       - backend
 

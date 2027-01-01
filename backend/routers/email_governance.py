@@ -208,3 +208,68 @@ def governance_history(
     inbound = [dict(r) for r in conn.execute("SELECT * FROM email_inbound_log ORDER BY id DESC LIMIT 50").fetchall()]
     config_audit = [dict(r) for r in conn.execute("SELECT * FROM email_config_audit ORDER BY id DESC LIMIT 50").fetchall()]
     return {"inbound_log": inbound, "config_audit": config_audit}
+
+
+class MessageResolution(BaseModel):
+    conversation_id: str = ''
+    resolution: str = 'reviewed'
+    note: str
+
+
+@router.get('/messages')
+def received_messages(
+    status: str = '', limit: int = 50, before_id: int = 0,
+    user: dict[str, Any] = Depends(require_roles('admin')),
+    conn: sqlite3.Connection = Depends(get_db),
+):
+    from mediconnect.email_conversations import init_conversation_schema
+    init_conversation_schema(conn)
+    clauses, args = ["direction='inbound'"], []
+    if status:
+        clauses.append('status=?')
+        args.append(status)
+    if before_id:
+        clauses.append('id<?')
+        args.append(before_id)
+    args.append(max(1, min(limit, 100)))
+    rows = conn.execute('SELECT * FROM email_messages WHERE ' + ' AND '.join(clauses) + ' ORDER BY id DESC LIMIT ?', args).fetchall()
+    return {'items': [dict(row) for row in rows]}
+
+
+@router.get('/conversations/{conversation_id}')
+def conversation_history(
+    conversation_id: str,
+    user: dict[str, Any] = Depends(require_roles('admin')),
+    conn: sqlite3.Connection = Depends(get_db),
+):
+    row = conn.execute('SELECT conversation_id,user_id,patient_id,recipient,workflow_type,workflow_id,created_at FROM email_conversations WHERE conversation_id=?', (conversation_id,)).fetchone()
+    if not row:
+        raise HTTPException(404, 'Conversation not found')
+    history = conn.execute('SELECT * FROM email_messages WHERE conversation_id=? ORDER BY id', (conversation_id,)).fetchall()
+    return {'conversation': dict(row), 'items': [dict(item) for item in history]}
+
+
+@router.post('/messages/{message_id}/resolve')
+def resolve_message(
+    message_id: int, body: MessageResolution,
+    user: dict[str, Any] = Depends(require_roles('admin')),
+    conn: sqlite3.Connection = Depends(get_db),
+):
+    from mediconnect.email_conversations import registered_account
+    if body.resolution not in {'reviewed', 'dismissed'} or not body.note.strip() or len(body.note) > 2000:
+        raise HTTPException(400, 'Provide a review note and reviewed/dismissed resolution')
+    row = conn.execute("SELECT * FROM email_messages WHERE id=? AND direction='inbound'", (message_id,)).fetchone()
+    if not row:
+        raise HTTPException(404, 'Message not found')
+    cid = body.conversation_id or row['conversation_id']
+    if cid:
+        thread = conn.execute('SELECT * FROM email_conversations WHERE conversation_id=?', (cid,)).fetchone()
+        account = registered_account(conn, row['sender'])
+        if not thread or not account or thread['user_id'] != account['user_id'] or thread['recipient'] != row['sender']:
+            raise HTTPException(400, 'Sender does not belong to this conversation')
+    # Matching for review never upgrades verification or executes patient instructions.
+    conn.execute('UPDATE email_messages SET conversation_id=?,status=?,review_note=?,reviewed_by=? WHERE id=?',
+                 (cid,body.resolution,body.note.strip(),user['user_id'],message_id))
+    audit_actor(conn,user,'email_review_resolved',str(message_id),f'resolution={body.resolution}; conversation={cid}')
+    conn.commit()
+    return {'id': message_id, 'status': body.resolution}

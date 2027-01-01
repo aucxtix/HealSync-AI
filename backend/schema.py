@@ -11,6 +11,7 @@ import bcrypt
 from mediconnect.db import init_db
 from mediconnect.email_policy import init_email_governance_schema
 from mediconnect.email_templates import seed_email_templates
+from mediconnect.email_conversations import init_conversation_schema
 
 EXTENDED_SCHEMA_SQL = """
 CREATE TABLE IF NOT EXISTS users (
@@ -162,6 +163,7 @@ def init_platform_db(db_path: str | Path, seed_demo: bool = True) -> sqlite3.Con
     conn.executescript(EXTENDED_SCHEMA_SQL)
     init_email_governance_schema(conn)
     seed_email_templates(conn)
+    init_conversation_schema(conn)
     _ensure_doctor_extra_columns(conn)
     _ensure_lab_extra_columns(conn)
     if seed_demo:
