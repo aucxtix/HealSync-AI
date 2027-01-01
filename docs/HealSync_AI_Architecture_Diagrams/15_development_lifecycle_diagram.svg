@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 480" width="1040" height="480">
+
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#1D5147" />
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#4C8A7B" />
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#C74747" />
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#477DA8" />
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#D69B42" />
+    </marker>
+    <filter id="cardshadow" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#123B35" flood-opacity="0.06" />
+    </filter>
+  </defs>
+  <rect x="0" y="0" width="1040" height="480" rx="16" fill="#F7F6F0" stroke="#CFE0DA" stroke-width="1.5" />
+  <rect x="0" y="0" width="1040" height="74" rx="16" fill="#123B35" />
+  <rect x="0" y="58" width="1040" height="16" fill="#123B35" />
+  <rect x="26" y="18" width="98" height="22" rx="11" fill="#4C8A7B" />
+  <text x="75" y="33" text-anchor="middle" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="11" font-weight="700" fill="#FFFFFF">FIG 15</text>
+  <text x="138" y="35" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="19" font-weight="700" fill="#FFFFFF">Developer Contribution &amp; Verification Lifecycle</text>
+  <text x="26" y="59" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12.5" fill="#CFE0DA">Standard workflow for safely extendingHealSync AI without breaking rules or tests</text>
+
+<rect x="34" y="145" width="178" height="175" rx="12" fill="#FFFFFF" stroke="#123B35" stroke-width="1.5" filter="url(#cardshadow)" />
+<rect x="34" y="145" width="178" height="32" rx="12" fill="#123B35" /><rect x="34" y="163" width="178" height="14" fill="#123B35" />
+<text x="48" y="166" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF">1. Branch &amp; Scope</text>
+<text x="48" y="195" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">Inspect code first</text>
+<text x="48" y="212" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">Plan schema/API/UI</text>
+<text x="48" y="229" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">Keep rules server-side</text>
+<line x1="214" y1="232" x2="230" y2="232" stroke="#123B35" stroke-width="2" marker-end="url(#arr)" />
+<rect x="232" y="145" width="178" height="175" rx="12" fill="#FFFFFF" stroke="#1D5147" stroke-width="1.5" filter="url(#cardshadow)" />
+<rect x="232" y="145" width="178" height="32" rx="12" fill="#1D5147" /><rect x="232" y="163" width="178" height="14" fill="#1D5147" />
+<text x="246" y="166" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF">2. Additive Schema</text>
+<text x="246" y="195" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">Edit backend/schema.py</text>
+<text x="246" y="212" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">Preserve 12 core tables</text>
+<text x="246" y="229" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">Seed safe demo data</text>
+<line x1="412" y1="232" x2="428" y2="232" stroke="#1D5147" stroke-width="2" marker-end="url(#arr)" />
+<rect x="430" y="145" width="178" height="175" rx="12" fill="#FFFFFF" stroke="#477DA8" stroke-width="1.5" filter="url(#cardshadow)" />
+<rect x="430" y="145" width="178" height="32" rx="12" fill="#477DA8" /><rect x="430" y="163" width="178" height="14" fill="#477DA8" />
+<text x="444" y="166" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF">3. Policy &amp; Backend</text>
+<text x="444" y="195" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">Add FastAPI router route</text>
+<text x="444" y="212" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">Enforce require_roles()</text>
+<text x="444" y="229" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">Write audit_actor() log</text>
+<line x1="610" y1="232" x2="626" y2="232" stroke="#477DA8" stroke-width="2" marker-end="url(#arr)" />
+<rect x="628" y="145" width="178" height="175" rx="12" fill="#FFFFFF" stroke="#4C8A7B" stroke-width="1.5" filter="url(#cardshadow)" />
+<rect x="628" y="145" width="178" height="32" rx="12" fill="#4C8A7B" /><rect x="628" y="163" width="178" height="14" fill="#4C8A7B" />
+<text x="642" y="166" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF">4. Frontend UI</text>
+<text x="642" y="195" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">Use CSS theme tokens</text>
+<text x="642" y="212" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">Single-flight locks</text>
+<text x="642" y="229" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">Real error/loading UI</text>
+<line x1="808" y1="232" x2="824" y2="232" stroke="#4C8A7B" stroke-width="2" marker-end="url(#arr)" />
+<rect x="826" y="145" width="178" height="175" rx="12" fill="#FFFFFF" stroke="#38866B" stroke-width="1.5" filter="url(#cardshadow)" />
+<rect x="826" y="145" width="178" height="32" rx="12" fill="#38866B" /><rect x="826" y="163" width="178" height="14" fill="#38866B" />
+<text x="840" y="166" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF">5. Full Test Gate</text>
+<text x="840" y="195" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">python3 -m pytest -v</text>
+<text x="840" y="212" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">npx tsc --noEmit</text>
+<text x="840" y="229" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">npm run build + curl</text>
+<rect x="34" y="355" width="970" height="92" rx="12" fill="#E8F1EE" stroke="#123B35" stroke-width="1.5" filter="url(#cardshadow)" />
+<text x="48" y="379" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="13.5" font-weight="700" fill="#123B35">Non-Negotiable Engineering Checks Before Commit &amp; Push</text>
+<text x="48" y="397" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">• Verify git status: NEVER commit .env, healsync.db, private_uploads/, voice_demos/, or real credentials.</text>
+<text x="48" y="414" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">• Verify both Light and Dark themes plus mobile drawer/responsive tables before marking UI changes complete.</text>
+<text x="48" y="431" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">• Run `python3 -m pytest tests/ -v` (20 tests baseline) and `cd frontend &amp;&amp; npx tsc --noEmit &amp;&amp; npm run build`.</text>
+</svg>

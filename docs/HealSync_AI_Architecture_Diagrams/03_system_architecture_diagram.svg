@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 560" width="1040" height="560">
+
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#1D5147" />
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#4C8A7B" />
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#C74747" />
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#477DA8" />
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#D69B42" />
+    </marker>
+    <filter id="cardshadow" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#123B35" flood-opacity="0.06" />
+    </filter>
+  </defs>
+  <rect x="0" y="0" width="1040" height="560" rx="16" fill="#F7F6F0" stroke="#CFE0DA" stroke-width="1.5" />
+  <rect x="0" y="0" width="1040" height="74" rx="16" fill="#123B35" />
+  <rect x="0" y="58" width="1040" height="16" fill="#123B35" />
+  <rect x="26" y="18" width="98" height="22" rx="11" fill="#4C8A7B" />
+  <text x="75" y="33" text-anchor="middle" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="11" font-weight="700" fill="#FFFFFF">FIG 03</text>
+  <text x="138" y="35" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="19" font-weight="700" fill="#FFFFFF">Overall Layered System Architecture</text>
+  <text x="26" y="59" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12.5" fill="#CFE0DA">Presentation, API/Security, Preserved AI Engine, and Data/Integration Layers</text>
+
+<rect x="30" y="95" width="220" height="435" rx="14" fill="#EEF5FA" stroke="#477DA8" stroke-width="1.3" stroke-dasharray="6 4" /><text x="44" y="115" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="11" font-weight="700" fill="#1D5147">1. FRONTEND (Next.js 16)</text>
+<rect x="46" y="130" width="188" height="78" rx="12" fill="#FFFFFF" stroke="#CFE0DA" stroke-width="1.5" filter="url(#cardshadow)" />
+<text x="60" y="154" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="13.5" font-weight="700" fill="#477DA8">Public &amp; Auth Pages</text>
+<text x="60" y="172" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">/</text>
+<text x="60" y="189" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">/login, /register</text>
+<text x="60" y="206" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">Light/Dark/System theme</text>
+<rect x="46" y="224" width="188" height="92" rx="12" fill="#FFFFFF" stroke="#CFE0DA" stroke-width="1.5" filter="url(#cardshadow)" />
+<text x="60" y="248" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="13.5" font-weight="700" fill="#477DA8">5 Role Portals</text>
+<text x="60" y="266" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">/patient, /doctor</text>
+<text x="60" y="283" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">/pharmacy, /lab, /admin</text>
+<text x="60" y="300" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">Gliding nav + Pulse drawer</text>
+<rect x="46" y="332" width="188" height="90" rx="12" fill="#FFFFFF" stroke="#CFE0DA" stroke-width="1.5" filter="url(#cardshadow)" />
+<text x="60" y="356" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="13.5" font-weight="700" fill="#477DA8">React Bits + Motion</text>
+<text x="60" y="374" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">AgentRelay, FlipCard</text>
+<text x="60" y="391" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">GlideSelect, BellToggle</text>
+<text x="60" y="408" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">TextLoop, DepthText</text>
+<rect x="46" y="436" width="188" height="74" rx="12" fill="#FFFFFF" stroke="#CFE0DA" stroke-width="1.5" filter="url(#cardshadow)" />
+<text x="60" y="460" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="13.5" font-weight="700" fill="#477DA8">api.ts Fetch Client</text>
+<text x="60" y="478" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">Bearer JWT + 401 redirect</text>
+<text x="60" y="495" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">Hostname-aware API base</text>
+<rect x="275" y="95" width="245" height="435" rx="14" fill="#E8F1EE" stroke="#123B35" stroke-width="1.3" stroke-dasharray="6 4" /><text x="289" y="115" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="11" font-weight="700" fill="#1D5147">2. API LAYER (FastAPI)</text>
+<rect x="291" y="130" width="213" height="88" rx="12" fill="#FFFFFF" stroke="#CFE0DA" stroke-width="1.5" filter="url(#cardshadow)" />
+<text x="305" y="154" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="13.5" font-weight="700" fill="#123B35">app.py Middleware</text>
+<text x="305" y="172" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">CORS allowlist + Headers</text>
+<text x="305" y="189" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">Global 409 Double-Submit Guard</text>
+<text x="305" y="206" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">Startup init_platform_db()</text>
+<rect x="291" y="232" width="213" height="128" rx="12" fill="#FFFFFF" stroke="#CFE0DA" stroke-width="1.5" filter="url(#cardshadow)" />
+<text x="305" y="256" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="13.5" font-weight="700" fill="#123B35">10 Modular Routers</text>
+<text x="305" y="274" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">auth, patients, doctors</text>
+<text x="305" y="291" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">pharmacy, labs, ai_ops</text>
+<text x="305" y="308" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">admin, email_governance</text>
+<text x="305" y="325" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">pulse, continuity (84 paths)</text>
+<rect x="291" y="374" width="213" height="68" rx="12" fill="#FFFFFF" stroke="#CFE0DA" stroke-width="1.5" filter="url(#cardshadow)" />
+<text x="305" y="398" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="13.5" font-weight="700" fill="#123B35">auth.py RBAC Gate</text>
+<text x="305" y="416" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">bcrypt + HS256 JWT + JTI</text>
+<text x="305" y="433" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">ensure_patient_access()</text>
+<rect x="291" y="454" width="213" height="56" rx="12" fill="#FFFFFF" stroke="#CFE0DA" stroke-width="1.5" filter="url(#cardshadow)" />
+<text x="305" y="478" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="13.5" font-weight="700" fill="#123B35">worker.py (Async Daemon)</text>
+<text x="305" y="496" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">Reminders, IMAP, Heal loop</text>
+<rect x="545" y="95" width="235" height="435" rx="14" fill="#EAF5F0" stroke="#1D5147" stroke-width="1.3" stroke-dasharray="6 4" /><text x="559" y="115" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="11" font-weight="700" fill="#1D5147">3. ENGINE (mediconnect/)</text>
+<rect x="561" y="130" width="203" height="94" rx="12" fill="#FFFFFF" stroke="#CFE0DA" stroke-width="1.5" filter="url(#cardshadow)" />
+<text x="575" y="154" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="13.5" font-weight="700" fill="#1D5147">agents.py &amp; llm.py</text>
+<text x="575" y="172" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">Master Agent + 6 Sub-Agents</text>
+<text x="575" y="189" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">OpenAI-compat JSON client</text>
+<text x="575" y="206" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">Gemini / Ollama + Retries</text>
+<rect x="561" y="238" width="203" height="94" rx="12" fill="#FFFFFF" stroke="#CFE0DA" stroke-width="1.5" filter="url(#cardshadow)" />
+<text x="575" y="262" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="13.5" font-weight="700" fill="#1D5147">rules.py &amp; healing.py</text>
+<text x="575" y="280" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">validate_proposals()</text>
+<text x="575" y="297" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">approve_task / delivery</text>
+<text x="575" y="314" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">guard_decision() retry loop</text>
+<rect x="561" y="346" width="203" height="86" rx="12" fill="#FFFFFF" stroke="#CFE0DA" stroke-width="1.5" filter="url(#cardshadow)" />
+<text x="575" y="370" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="13.5" font-weight="700" fill="#1D5147">Email Governance</text>
+<text x="575" y="388" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">email_policy.py Matrix</text>
+<text x="575" y="405" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">email_router.py + templates</text>
+<text x="575" y="422" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">notifications.py &amp; inbox.py</text>
+<rect x="561" y="444" width="203" height="66" rx="12" fill="#FFFFFF" stroke="#CFE0DA" stroke-width="1.5" filter="url(#cardshadow)" />
+<text x="575" y="468" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="13.5" font-weight="700" fill="#1D5147">adherence.py &amp; voice.py</text>
+<text x="575" y="486" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">YES/NO escalation &amp; TTS</text>
+<rect x="805" y="95" width="205" height="435" rx="14" fill="#FDF6E9" stroke="#D69B42" stroke-width="1.3" stroke-dasharray="6 4" /><text x="819" y="115" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="11" font-weight="700" fill="#1D5147">4. DATA &amp; EXTERNAL</text>
+<rect x="821" y="130" width="173" height="108" rx="12" fill="#FFFFFF" stroke="#CFE0DA" stroke-width="1.5" filter="url(#cardshadow)" />
+<text x="835" y="154" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="13.5" font-weight="700" fill="#123B35">SQLite (healsync.db)</text>
+<text x="835" y="172" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">12 core tables (db.py)</text>
+<text x="835" y="189" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">+ 20 platform tables</text>
+<text x="835" y="206" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">32 total tables + indexes</text>
+<rect x="821" y="252" width="173" height="72" rx="12" fill="#FFFFFF" stroke="#CFE0DA" stroke-width="1.5" filter="url(#cardshadow)" />
+<text x="835" y="276" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="13.5" font-weight="700" fill="#123B35">Private File Store</text>
+<text x="835" y="294" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">private_uploads/ (10MB cap)</text>
+<text x="835" y="311" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">voice_demos/ (.wav/.mp3)</text>
+<rect x="821" y="338" width="173" height="82" rx="12" fill="#FFFFFF" stroke="#CFE0DA" stroke-width="1.5" filter="url(#cardshadow)" />
+<text x="835" y="362" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="13.5" font-weight="700" fill="#123B35">SMTP / IMAP + LLM</text>
+<text x="835" y="380" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">Gmail TLS SMTP &amp; IMAP</text>
+<text x="835" y="397" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">Gemini API or Ollama</text>
+<rect x="821" y="434" width="173" height="76" rx="12" fill="#FFFFFF" stroke="#CFE0DA" stroke-width="1.5" filter="url(#cardshadow)" />
+<text x="835" y="458" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="13.5" font-weight="700" fill="#69736D">TTS &amp; Sandboxes</text>
+<text x="835" y="476" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">Sarvam bulbul:v2 / edge-tts</text>
+<text x="835" y="493" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">Meet/Payments: Demo Mode</text>
+<line x1="250" y1="290" x2="273" y2="290" stroke="#477DA8" stroke-width="2" marker-end="url(#arr)" />
+<rect x="242.7" y="271.0" width="37.6" height="16" rx="4" fill="#F7F6F0" opacity="0.94" /><text x="261.5" y="283.0" text-anchor="middle" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="10.5" font-weight="600" fill="#477DA8">JSON</text>
+<line x1="520" y1="290" x2="543" y2="290" stroke="#123B35" stroke-width="2" marker-end="url(#arr)" />
+<rect x="509.5" y="271.0" width="44.0" height="16" rx="4" fill="#F7F6F0" opacity="0.94" /><text x="531.5" y="283.0" text-anchor="middle" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="10.5" font-weight="600" fill="#123B35">Calls</text>
+<line x1="780" y1="290" x2="803" y2="290" stroke="#1D5147" stroke-width="2" marker-end="url(#arr)" />
+<rect x="766.3" y="271.0" width="50.400000000000006" height="16" rx="4" fill="#F7F6F0" opacity="0.94" /><text x="791.5" y="283.0" text-anchor="middle" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="10.5" font-weight="600" fill="#1D5147">SQL/IO</text>
+</svg>

@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 480" width="1040" height="480">
+
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#1D5147" />
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#4C8A7B" />
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#C74747" />
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#477DA8" />
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#D69B42" />
+    </marker>
+    <filter id="cardshadow" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#123B35" flood-opacity="0.06" />
+    </filter>
+  </defs>
+  <rect x="0" y="0" width="1040" height="480" rx="16" fill="#F7F6F0" stroke="#CFE0DA" stroke-width="1.5" />
+  <rect x="0" y="0" width="1040" height="74" rx="16" fill="#123B35" />
+  <rect x="0" y="58" width="1040" height="16" fill="#123B35" />
+  <rect x="26" y="18" width="98" height="22" rx="11" fill="#4C8A7B" />
+  <text x="75" y="33" text-anchor="middle" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="11" font-weight="700" fill="#FFFFFF">FIG 04</text>
+  <text x="138" y="35" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="19" font-weight="700" fill="#FFFFFF">Complete Patient Journey (8 Continuity Stages)</text>
+  <text x="26" y="59" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12.5" fill="#CFE0DA">End-to-end progression from patient registration through recovery &amp; long-term follow-up</text>
+
+<rect x="34" y="110" width="224" height="138" rx="12" fill="#FFFFFF" stroke="#123B35" stroke-width="1.5" filter="url(#cardshadow)" />
+<rect x="34" y="110" width="224" height="32" rx="12" fill="#123B35" /><rect x="34" y="128" width="224" height="14" fill="#123B35" />
+<text x="48" y="131" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF">01. Register &amp; Login</text>
+<text x="48" y="160" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">Patient /register</text>
+<text x="48" y="177" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">JWT + welcome email</text>
+<text x="48" y="194" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">Medical profile</text>
+<line x1="260" y1="179" x2="284" y2="179" stroke="#123B35" stroke-width="2" marker-end="url(#arr)" />
+<rect x="286" y="110" width="224" height="138" rx="12" fill="#FFFFFF" stroke="#1D5147" stroke-width="1.5" filter="url(#cardshadow)" />
+<rect x="286" y="110" width="224" height="32" rx="12" fill="#1D5147" /><rect x="286" y="128" width="224" height="14" fill="#1D5147" />
+<text x="300" y="131" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF">02. Doctor Matching</text>
+<text x="300" y="160" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">Specialty/city/lang</text>
+<text x="300" y="177" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">Slot ranking score</text>
+<text x="300" y="194" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">Teleconsult / OPD</text>
+<line x1="512" y1="179" x2="536" y2="179" stroke="#1D5147" stroke-width="2" marker-end="url(#arr)" />
+<rect x="538" y="110" width="224" height="138" rx="12" fill="#FFFFFF" stroke="#477DA8" stroke-width="1.5" filter="url(#cardshadow)" />
+<rect x="538" y="110" width="224" height="32" rx="12" fill="#477DA8" /><rect x="538" y="128" width="224" height="14" fill="#477DA8" />
+<text x="552" y="131" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF">03. Consult &amp; Rx</text>
+<text x="552" y="160" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">Doctor consultation</text>
+<text x="552" y="177" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">Versioned Rx issued</text>
+<text x="552" y="194" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">Test order optional</text>
+<line x1="764" y1="179" x2="788" y2="179" stroke="#477DA8" stroke-width="2" marker-end="url(#arr)" />
+<rect x="790" y="110" width="224" height="138" rx="12" fill="#FFFFFF" stroke="#D69B42" stroke-width="1.5" filter="url(#cardshadow)" />
+<rect x="790" y="110" width="224" height="32" rx="12" fill="#D69B42" /><rect x="790" y="128" width="224" height="14" fill="#D69B42" />
+<text x="804" y="131" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF">04. Rx Consent Gate</text>
+<text x="804" y="160" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">Secure consent email</text>
+<text x="804" y="177" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">APPROVE or DENY</text>
+<text x="804" y="194" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">Privacy preserved</text>
+<rect x="34" y="290" width="224" height="138" rx="12" fill="#FFFFFF" stroke="#1D5147" stroke-width="1.5" filter="url(#cardshadow)" />
+<rect x="34" y="290" width="224" height="32" rx="12" fill="#1D5147" /><rect x="34" y="308" width="224" height="14" fill="#1D5147" />
+<text x="48" y="311" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF">05. Pharmacy Order</text>
+<text x="48" y="340" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">Admin-verified match</text>
+<text x="48" y="357" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">Stock decrement</text>
+<text x="48" y="374" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">Delivery states</text>
+<line x1="260" y1="359" x2="284" y2="359" stroke="#1D5147" stroke-width="2" marker-end="url(#arr)" />
+<rect x="286" y="290" width="224" height="138" rx="12" fill="#FFFFFF" stroke="#477DA8" stroke-width="1.5" filter="url(#cardshadow)" />
+<rect x="286" y="290" width="224" height="32" rx="12" fill="#477DA8" /><rect x="286" y="308" width="224" height="14" fill="#477DA8" />
+<text x="300" y="311" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF">06. Home Labs</text>
+<text x="300" y="340" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">Area tech assigned</text>
+<text x="300" y="357" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">Sample collected</text>
+<text x="300" y="374" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">Report verified</text>
+<line x1="512" y1="359" x2="536" y2="359" stroke="#477DA8" stroke-width="2" marker-end="url(#arr)" />
+<rect x="538" y="290" width="224" height="138" rx="12" fill="#FFFFFF" stroke="#4C8A7B" stroke-width="1.5" filter="url(#cardshadow)" />
+<rect x="538" y="290" width="224" height="32" rx="12" fill="#4C8A7B" /><rect x="538" y="308" width="224" height="14" fill="#4C8A7B" />
+<text x="552" y="311" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF">07. Smart Reminders</text>
+<text x="552" y="340" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">Dose schedules</text>
+<text x="552" y="357" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">Taken/No/Later/Help</text>
+<text x="552" y="374" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">Voice nudge (patient)</text>
+<line x1="764" y1="359" x2="788" y2="359" stroke="#4C8A7B" stroke-width="2" marker-end="url(#arr)" />
+<rect x="790" y="290" width="224" height="138" rx="12" fill="#FFFFFF" stroke="#123B35" stroke-width="1.5" filter="url(#cardshadow)" />
+<rect x="790" y="290" width="224" height="32" rx="12" fill="#123B35" /><rect x="790" y="308" width="224" height="14" fill="#123B35" />
+<text x="804" y="311" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF">08. Recovery &amp; Pulse</text>
+<text x="804" y="340" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">Better/Same/Worse</text>
+<text x="804" y="357" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">Care gap detection</text>
+<text x="804" y="374" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">Continuity Passport</text>
+<path d="M 902 250 L 902 272 L 146 272 L 146 288" fill="none" stroke="#1D5147" stroke-width="2" marker-end="url(#arr)" />
+<rect x="430.8" y="256" width="178.4" height="16" rx="4" fill="#F7F6F0" opacity="0.95" /><text x="520" y="268" text-anchor="middle" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="10.5" font-weight="600" fill="#1D5147">After consent &amp; fulfilment</text>
+</svg>

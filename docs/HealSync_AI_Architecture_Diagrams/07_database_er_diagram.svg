@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 620" width="1040" height="620">
+
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#1D5147" />
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#4C8A7B" />
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#C74747" />
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#477DA8" />
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#D69B42" />
+    </marker>
+    <filter id="cardshadow" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#123B35" flood-opacity="0.06" />
+    </filter>
+  </defs>
+  <rect x="0" y="0" width="1040" height="620" rx="16" fill="#F7F6F0" stroke="#CFE0DA" stroke-width="1.5" />
+  <rect x="0" y="0" width="1040" height="74" rx="16" fill="#123B35" />
+  <rect x="0" y="58" width="1040" height="16" fill="#123B35" />
+  <rect x="26" y="18" width="98" height="22" rx="11" fill="#4C8A7B" />
+  <text x="75" y="33" text-anchor="middle" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="11" font-weight="700" fill="#FFFFFF">FIG 07</text>
+  <text x="138" y="35" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="19" font-weight="700" fill="#FFFFFF">SQLite Database Entity-Relationship Architecture (32 Tables)</text>
+  <text x="26" y="59" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12.5" fill="#CFE0DA">12 original mediconnect tables + 20 additive platform, consent, Pulse, and email governance tables</text>
+
+<rect x="35" y="100" width="235" height="158" rx="12" fill="#FFFFFF" stroke="#123B35" stroke-width="1.5" filter="url(#cardshadow)" />
+<rect x="35" y="100" width="235" height="32" rx="12" fill="#123B35" /><rect x="35" y="118" width="235" height="14" fill="#123B35" />
+<text x="49" y="121" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF">users &amp; Auth (4 tables)</text>
+<rect x="204" y="107" width="56" height="18" rx="9" fill="#4C8A7B" /><text x="232.0" y="119.5" text-anchor="middle" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="9.5" font-weight="700" fill="#FFFFFF">AUTH</text>
+<text x="49" y="150" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">PK user_id -&gt; linked_entity_id</text>
+<text x="49" y="167" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">users (role, password_hash)</text>
+<text x="49" y="184" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">revoked_tokens (PK jti)</text>
+<text x="49" y="201" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">password_reset_tokens (PK token)</text>
+<text x="49" y="218" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">account_deletion_requests</text>
+<rect x="300" y="100" width="230" height="158" rx="12" fill="#FFFFFF" stroke="#4C8A7B" stroke-width="1.5" filter="url(#cardshadow)" />
+<rect x="300" y="100" width="230" height="32" rx="12" fill="#1D5147" /><rect x="300" y="118" width="230" height="14" fill="#1D5147" />
+<text x="314" y="121" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF">patients &amp; Clinical (4 tables)</text>
+<rect x="464" y="107" width="56" height="18" rx="9" fill="#4C8A7B" /><text x="492.0" y="119.5" text-anchor="middle" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="9.5" font-weight="700" fill="#FFFFFF">CORE</text>
+<text x="314" y="150" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">PK patient_id | FK treating_doctor_id</text>
+<text x="314" y="167" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">patients (name, email, city, lang)</text>
+<text x="314" y="184" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">medical_profiles (history, allergies)</text>
+<text x="314" y="201" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">clinical_notes (note_id, note_text)</text>
+<text x="314" y="218" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">sponsorship_pool (amount, beneficiary)</text>
+<rect x="560" y="100" width="220" height="158" rx="12" fill="#FFFFFF" stroke="#38866B" stroke-width="1.5" filter="url(#cardshadow)" />
+<rect x="560" y="100" width="220" height="32" rx="12" fill="#38866B" /><rect x="560" y="118" width="220" height="14" fill="#38866B" />
+<text x="574" y="121" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF">doctors &amp; slots (2 tables)</text>
+<rect x="714" y="107" width="56" height="18" rx="9" fill="#4C8A7B" /><text x="742.0" y="119.5" text-anchor="middle" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="9.5" font-weight="700" fill="#FFFFFF">CARE</text>
+<text x="574" y="150" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">PK doctor_id</text>
+<text x="574" y="167" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">doctors (specialty, workload, opd)</text>
+<text x="574" y="184" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">slots (PK slot_id, FK doctor_id,</text>
+<text x="574" y="201" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">  visit_type, is_booked)</text>
+<rect x="810" y="100" width="198" height="158" rx="12" fill="#FFFFFF" stroke="#477DA8" stroke-width="1.5" filter="url(#cardshadow)" />
+<rect x="810" y="100" width="198" height="32" rx="12" fill="#477DA8" /><rect x="810" y="118" width="198" height="14" fill="#477DA8" />
+<text x="824" y="121" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF">stock &amp; labs (5 tables)</text>
+<rect x="940" y="107" width="58" height="18" rx="9" fill="#4C8A7B" /><text x="969.0" y="119.5" text-anchor="middle" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="9.5" font-weight="700" fill="#FFFFFF">FULFIL</text>
+<text x="824" y="150" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">stock (pharmacy_id, med, qty)</text>
+<text x="824" y="167" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">technicians (PK tech_id, area)</text>
+<text x="824" y="184" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">collection_assignments (task_id)</text>
+<text x="824" y="201" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">labs (PK lab_id, lab_verified)</text>
+<text x="824" y="218" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">report_files (PK file_id, path)</text>
+<rect x="35" y="298" width="315" height="165" rx="12" fill="#FFFFFF" stroke="#D69B42" stroke-width="1.5" filter="url(#cardshadow)" />
+<rect x="35" y="298" width="315" height="32" rx="12" fill="#D69B42" /><rect x="35" y="316" width="315" height="14" fill="#D69B42" />
+<text x="49" y="319" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF">tasks &amp; Prescriptions (3 tables)</text>
+<rect x="268" y="305" width="72" height="18" rx="9" fill="#4C8A7B" /><text x="304.0" y="317.5" text-anchor="middle" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="9.5" font-weight="700" fill="#FFFFFF">WORKFLOW</text>
+<text x="49" y="348" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">PK task_id | FK patient_id, doctor_id</text>
+<text x="49" y="365" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">tasks (type, status, payload, dedupe_key,</text>
+<text x="49" y="382" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">  failure_type, attempts)</text>
+<text x="49" y="399" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">prescription_versions (version_id, ver)</text>
+<text x="49" y="416" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">prescription_consents (PK rx_id, token,</text>
+<text x="49" y="433" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">  decision, matched_pharmacy_id, status)</text>
+<rect x="380" y="298" width="305" height="165" rx="12" fill="#FFFFFF" stroke="#4C8A7B" stroke-width="1.5" filter="url(#cardshadow)" />
+<rect x="380" y="298" width="305" height="32" rx="12" fill="#1D5147" /><rect x="380" y="316" width="305" height="14" fill="#1D5147" />
+<text x="394" y="319" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF">Adherence, Recovery &amp; Pulse (4 tables)</text>
+<rect x="610" y="305" width="65" height="18" rx="9" fill="#4C8A7B" /><text x="642.5" y="317.5" text-anchor="middle" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="9.5" font-weight="700" fill="#FFFFFF">MONITOR</text>
+<text x="394" y="348" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">adherence_logs (patient_id, response, esc)</text>
+<text x="394" y="365" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">reminder_responses (reminder_id, response)</text>
+<text x="394" y="382" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">recovery_checkins (trend, severity, text)</text>
+<text x="394" y="399" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">pulse_acknowledgements (alert_id, user_id)</text>
+<text x="394" y="416" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">ambulance_requests (legacy compatibility)</text>
+<rect x="715" y="298" width="293" height="165" rx="12" fill="#FFFFFF" stroke="#123B35" stroke-width="1.5" filter="url(#cardshadow)" />
+<rect x="715" y="298" width="293" height="32" rx="12" fill="#123B35" /><rect x="715" y="316" width="293" height="14" fill="#123B35" />
+<text x="729" y="319" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF">Email Gov, Audit &amp; Settings (6+4)</text>
+<rect x="942" y="305" width="56" height="18" rx="9" fill="#4C8A7B" /><text x="970.0" y="317.5" text-anchor="middle" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="9.5" font-weight="700" fill="#FFFFFF">AUDIT</text>
+<text x="729" y="348" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">email_mailboxes (PK mailbox_id)</text>
+<text x="729" y="365" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">email_permission_matrix (sender, recip)</text>
+<text x="729" y="382" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">email_templates | email_outbox</text>
+<text x="729" y="399" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">email_inbound_log | email_config_audit</text>
+<text x="729" y="416" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">onboarding_verifications (doc/pharm)</text>
+<text x="729" y="433" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">audit_log | platform_settings</text>
+<rect x="35" y="492" width="973" height="104" rx="12" fill="#E8F1EE" stroke="#4C8A7B" stroke-width="1.5" filter="url(#cardshadow)" />
+<text x="49" y="516" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="13.5" font-weight="700" fill="#123B35">Key Relational Linkages &amp; Integrity</text>
+<text x="49" y="534" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">• 1:1 — users.linked_entity_id &lt;-&gt; patients.patient_id / doctors.doctor_id; patients.patient_id &lt;-&gt; medical_profiles.patient_id.</text>
+<text x="49" y="551" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">• 1:N — doctors -&gt; slots; patients -&gt; tasks, labs, report_files, adherence_logs, reminder_responses, recovery_checkins, prescription_consents.</text>
+<text x="49" y="568" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">• Policy &amp; Composite Keys — email_permission_matrix PK(sender_role, recipient_role); pulse_acknowledgements PK(alert_id, user_id); onboarding_verifications UNIQUE(entity_type, entity_id).</text>
+<line x1="270" y1="175" x2="298" y2="175" stroke="#123B35" stroke-width="2" marker-end="url(#arr)" />
+<rect x="268.4" y="156.0" width="31.200000000000003" height="16" rx="4" fill="#F7F6F0" opacity="0.94" /><text x="284.0" y="168.0" text-anchor="middle" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="10.5" font-weight="600" fill="#123B35">1:1</text>
+<line x1="532" y1="175" x2="558" y2="175" stroke="#1D5147" stroke-width="2" marker-end="url(#arr)" />
+<rect x="513.4" y="156.0" width="63.2" height="16" rx="4" fill="#F7F6F0" opacity="0.94" /><text x="545.0" y="168.0" text-anchor="middle" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="10.5" font-weight="600" fill="#1D5147">treating</text>
+<line x1="415" y1="260" x2="415" y2="296" stroke="#1D5147" stroke-width="2" marker-end="url(#arr)" />
+<rect x="399.4" y="259.0" width="31.200000000000003" height="16" rx="4" fill="#F7F6F0" opacity="0.94" /><text x="415.0" y="271.0" text-anchor="middle" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="10.5" font-weight="600" fill="#1D5147">1:N</text>
+</svg>

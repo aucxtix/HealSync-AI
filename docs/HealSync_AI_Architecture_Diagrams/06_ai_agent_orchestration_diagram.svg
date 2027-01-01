@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 560" width="1040" height="560">
+
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#1D5147" />
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#4C8A7B" />
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#C74747" />
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#477DA8" />
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#D69B42" />
+    </marker>
+    <filter id="cardshadow" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#123B35" flood-opacity="0.06" />
+    </filter>
+  </defs>
+  <rect x="0" y="0" width="1040" height="560" rx="16" fill="#F7F6F0" stroke="#CFE0DA" stroke-width="1.5" />
+  <rect x="0" y="0" width="1040" height="74" rx="16" fill="#123B35" />
+  <rect x="0" y="58" width="1040" height="16" fill="#123B35" />
+  <rect x="26" y="18" width="98" height="22" rx="11" fill="#4C8A7B" />
+  <text x="75" y="33" text-anchor="middle" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="11" font-weight="700" fill="#FFFFFF">FIG 06</text>
+  <text x="138" y="35" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="19" font-weight="700" fill="#FFFFFF">AI Agent Orchestration &amp; Proposal-Only Safety Architecture</text>
+  <text x="26" y="59" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12.5" fill="#CFE0DA">Master Agent delegates to 6 sub-agents; deterministic rules validate every task before confirmation</text>
+
+<rect x="30" y="225" width="180" height="120" rx="12" fill="#FFFFFF" stroke="#477DA8" stroke-width="1.5" filter="url(#cardshadow)" />
+<rect x="30" y="225" width="180" height="32" rx="12" fill="#477DA8" /><rect x="30" y="243" width="180" height="14" fill="#477DA8" />
+<text x="44" y="246" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF">Patient / Bot Input</text>
+<text x="44" y="275" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">Chat via /api/ai/chat</text>
+<text x="44" y="292" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">or IMAP email_router.py</text>
+<text x="44" y="309" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">Passes session_id &amp;</text>
+<text x="44" y="326" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">patient_id context</text>
+<rect x="246" y="225" width="200" height="120" rx="12" fill="#FFFFFF" stroke="#123B35" stroke-width="1.5" filter="url(#cardshadow)" />
+<rect x="246" y="225" width="200" height="32" rx="12" fill="#123B35" /><rect x="246" y="243" width="200" height="14" fill="#123B35" />
+<text x="260" y="246" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF">Master Orchestrator</text>
+<rect x="380" y="232" width="56" height="18" rx="9" fill="#4C8A7B" /><text x="408.0" y="244.5" text-anchor="middle" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="9.5" font-weight="700" fill="#FFFFFF">LLM</text>
+<text x="260" y="275" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">mediconnect/agents.py</text>
+<text x="260" y="292" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">memory_window=10</text>
+<text x="260" y="309" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">Never diagnoses/prescribes</text>
+<text x="260" y="326" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">Routes via ToolAgent</text>
+<rect x="492" y="100" width="265" height="58" rx="12" fill="#FFFFFF" stroke="#2E8B67" stroke-width="1.5" filter="url(#cardshadow)" />
+<rect x="687.5" y="110" width="59.5" height="18" rx="9" fill="#2E8B67" /><text x="717.25" y="122.5" text-anchor="middle" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="9.5" font-weight="700" fill="#FFFFFF">PROPOSE</text>
+<text x="506" y="124" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="13.5" font-weight="700" fill="#123B35">doctor_agent</text>
+<text x="506" y="142" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">find_doctors, slots, propose_booking</text>
+<line x1="448" y1="285" x2="490" y2="129" stroke="#2E8B67" stroke-width="2" marker-end="url(#arr)" />
+<line x1="759" y1="129" x2="800" y2="285" stroke="#1D5147" stroke-width="2" marker-end="url(#arr)" />
+<rect x="492" y="172" width="265" height="58" rx="12" fill="#FFFFFF" stroke="#1B3B6F" stroke-width="1.5" filter="url(#cardshadow)" />
+<rect x="687.5" y="182" width="59.5" height="18" rx="9" fill="#1B3B6F" /><text x="717.25" y="194.5" text-anchor="middle" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="9.5" font-weight="700" fill="#FFFFFF">PROPOSE</text>
+<text x="506" y="196" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="13.5" font-weight="700" fill="#123B35">pharmacy_agent</text>
+<text x="506" y="214" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">check_stock, list_rx, propose_order</text>
+<line x1="448" y1="285" x2="490" y2="201" stroke="#1B3B6F" stroke-width="2" marker-end="url(#arr)" />
+<line x1="759" y1="201" x2="800" y2="285" stroke="#1D5147" stroke-width="2" marker-end="url(#arr)" />
+<rect x="492" y="244" width="265" height="58" rx="12" fill="#FFFFFF" stroke="#D69B42" stroke-width="1.5" filter="url(#cardshadow)" />
+<rect x="687.5" y="254" width="59.5" height="18" rx="9" fill="#D69B42" /><text x="717.25" y="266.5" text-anchor="middle" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="9.5" font-weight="700" fill="#FFFFFF">PROPOSE</text>
+<text x="506" y="268" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="13.5" font-weight="700" fill="#123B35">diagnostic_agent</text>
+<text x="506" y="286" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">find_tech, test_orders, propose_collect</text>
+<line x1="448" y1="285" x2="490" y2="273" stroke="#D69B42" stroke-width="2" marker-end="url(#arr)" />
+<line x1="759" y1="273" x2="800" y2="285" stroke="#1D5147" stroke-width="2" marker-end="url(#arr)" />
+<rect x="492" y="316" width="265" height="58" rx="12" fill="#FFFFFF" stroke="#477DA8" stroke-width="1.5" filter="url(#cardshadow)" />
+<rect x="687.5" y="326" width="59.5" height="18" rx="9" fill="#477DA8" /><text x="717.25" y="338.5" text-anchor="middle" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="9.5" font-weight="700" fill="#FFFFFF">PROPOSE</text>
+<text x="506" y="340" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="13.5" font-weight="700" fill="#123B35">report_agent</text>
+<text x="506" y="358" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">list_reports, propose_report_share</text>
+<line x1="448" y1="285" x2="490" y2="345" stroke="#477DA8" stroke-width="2" marker-end="url(#arr)" />
+<line x1="759" y1="345" x2="800" y2="285" stroke="#1D5147" stroke-width="2" marker-end="url(#arr)" />
+<rect x="492" y="388" width="265" height="58" rx="12" fill="#FFFFFF" stroke="#4C8A7B" stroke-width="1.5" filter="url(#cardshadow)" />
+<rect x="687.5" y="398" width="59.5" height="18" rx="9" fill="#4C8A7B" /><text x="717.25" y="410.5" text-anchor="middle" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="9.5" font-weight="700" fill="#FFFFFF">PROPOSE</text>
+<text x="506" y="412" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="13.5" font-weight="700" fill="#123B35">followup_agent</text>
+<text x="506" y="430" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">schedule_reminder (appt/med/opd)</text>
+<line x1="448" y1="285" x2="490" y2="417" stroke="#4C8A7B" stroke-width="2" marker-end="url(#arr)" />
+<line x1="759" y1="417" x2="800" y2="285" stroke="#1D5147" stroke-width="2" marker-end="url(#arr)" />
+<rect x="492" y="460" width="265" height="58" rx="12" fill="#FFFFFF" stroke="#E05A47" stroke-width="1.5" filter="url(#cardshadow)" />
+<rect x="687.5" y="470" width="59.5" height="18" rx="9" fill="#E05A47" /><text x="717.25" y="482.5" text-anchor="middle" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="9.5" font-weight="700" fill="#FFFFFF">PROPOSE</text>
+<text x="506" y="484" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="13.5" font-weight="700" fill="#123B35">adherence_agent</text>
+<text x="506" y="502" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">record_adherence, recovery_checkin</text>
+<line x1="448" y1="285" x2="490" y2="489" stroke="#E05A47" stroke-width="2" marker-end="url(#arr)" />
+<line x1="759" y1="489" x2="800" y2="285" stroke="#1D5147" stroke-width="2" marker-end="url(#arr)" />
+<rect x="802" y="165" width="210" height="238" rx="12" fill="#FFFFFF" stroke="#123B35" stroke-width="1.5" filter="url(#cardshadow)" />
+<rect x="802" y="165" width="210" height="32" rx="12" fill="#123B35" /><rect x="802" y="183" width="210" height="14" fill="#123B35" />
+<text x="816" y="186" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF">Deterministic Gate</text>
+<rect x="946" y="172" width="56" height="18" rx="9" fill="#4C8A7B" /><text x="974.0" y="184.5" text-anchor="middle" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="9.5" font-weight="700" fill="#FFFFFF">NO AI</text>
+<text x="816" y="215" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">rules.py Validator:</text>
+<text x="816" y="232" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">1. Check patient exists</text>
+<text x="816" y="249" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">2. Active Rx / test order</text>
+<text x="816" y="266" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">3. Stock / slot free</text>
+<text x="816" y="283" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">4. lab_verified == 1</text>
+<text x="816" y="300" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">5. Dedupe check</text>
+<text x="816" y="317" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">Valid -&gt; awaiting_approval</text>
+<text x="816" y="334" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">Invalid -&gt; rejected</text>
+<line x1="212" y1="285" x2="244" y2="285" stroke="#123B35" stroke-width="2" marker-end="url(#arr)" />
+<rect x="186.8" y="266.0" width="82.4" height="16" rx="4" fill="#F7F6F0" opacity="0.94" /><text x="228.0" y="278.0" text-anchor="middle" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="10.5" font-weight="600" fill="#123B35">Non-RedFlag</text>
+</svg>

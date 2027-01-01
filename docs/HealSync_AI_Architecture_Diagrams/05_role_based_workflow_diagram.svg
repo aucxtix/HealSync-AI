@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 560" width="1040" height="560">
+
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#1D5147" />
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#4C8A7B" />
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#C74747" />
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#477DA8" />
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#D69B42" />
+    </marker>
+    <filter id="cardshadow" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#123B35" flood-opacity="0.06" />
+    </filter>
+  </defs>
+  <rect x="0" y="0" width="1040" height="560" rx="16" fill="#F7F6F0" stroke="#CFE0DA" stroke-width="1.5" />
+  <rect x="0" y="0" width="1040" height="74" rx="16" fill="#123B35" />
+  <rect x="0" y="58" width="1040" height="16" fill="#123B35" />
+  <rect x="26" y="18" width="98" height="22" rx="11" fill="#4C8A7B" />
+  <text x="75" y="33" text-anchor="middle" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="11" font-weight="700" fill="#FFFFFF">FIG 05</text>
+  <text x="138" y="35" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="19" font-weight="700" fill="#FFFFFF">Cross-Role Operational Swimlane Workflow</text>
+  <text x="26" y="59" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12.5" fill="#CFE0DA">Exact handoffs across Patient, Doctor, Pharmacist, Lab Technician, and Admin portals</text>
+
+<rect x="30" y="98" width="130" height="74" rx="12" fill="#123B35" stroke="#123B35" stroke-width="1.5" filter="url(#cardshadow)" />
+<text x="44" y="122" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="13.5" font-weight="700" fill="#FFFFFF">ADMIN</text>
+<rect x="30" y="98" width="130" height="74" rx="10" fill="#123B35" />
+<text x="95" y="140" text-anchor="middle" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF">ADMIN</text>
+<rect x="176" y="98" width="834" height="74" rx="12" fill="#FFFFFF" stroke="#CFE0DA" stroke-width="1.5" filter="url(#cardshadow)" />
+<text x="190" y="122" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="13.5" font-weight="700" fill="#123B35"></text>
+<text x="190" y="140" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">Physical verification + interview -&gt; Approve Doctor &amp; Pharmacy</text>
+<text x="190" y="157" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">Monitor Global Audit Log, Run Agent Check, Policy Matrix, Online/Ollama LLM</text>
+<rect x="30" y="190" width="130" height="74" rx="12" fill="#38866B" stroke="#38866B" stroke-width="1.5" filter="url(#cardshadow)" />
+<text x="44" y="214" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="13.5" font-weight="700" fill="#FFFFFF">DOCTOR</text>
+<rect x="30" y="190" width="130" height="74" rx="10" fill="#38866B" />
+<text x="95" y="232" text-anchor="middle" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF">DOCTOR</text>
+<rect x="176" y="190" width="834" height="74" rx="12" fill="#FFFFFF" stroke="#CFE0DA" stroke-width="1.5" filter="url(#cardshadow)" />
+<text x="190" y="214" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="13.5" font-weight="700" fill="#123B35"></text>
+<text x="190" y="232" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">Open slots -&gt; Consult patient -&gt; Issue Versioned Prescription / Test Order</text>
+<text x="190" y="249" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">Review verified lab reports &amp; receive repeated non-adherence text alerts</text>
+<rect x="30" y="282" width="130" height="74" rx="12" fill="#4C8A7B" stroke="#4C8A7B" stroke-width="1.5" filter="url(#cardshadow)" />
+<text x="44" y="306" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="13.5" font-weight="700" fill="#FFFFFF">PATIENT</text>
+<rect x="30" y="282" width="130" height="74" rx="10" fill="#4C8A7B" />
+<text x="95" y="324" text-anchor="middle" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF">PATIENT</text>
+<rect x="176" y="282" width="834" height="74" rx="12" fill="#FFFFFF" stroke="#CFE0DA" stroke-width="1.5" filter="url(#cardshadow)" />
+<text x="190" y="306" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="13.5" font-weight="700" fill="#123B35"></text>
+<text x="190" y="324" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">Match Doctor -&gt; Book slot -&gt; Receive Consent Email -&gt; Choose APPROVE / DENY</text>
+<text x="190" y="341" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">Log Taken / Not Taken / Later / Help -&gt; Voice preview -&gt; Submit Recovery Check-in</text>
+<rect x="30" y="374" width="130" height="74" rx="12" fill="#D69B42" stroke="#D69B42" stroke-width="1.5" filter="url(#cardshadow)" />
+<text x="44" y="398" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="13.5" font-weight="700" fill="#FFFFFF">PHARMACY</text>
+<rect x="30" y="374" width="130" height="74" rx="10" fill="#D69B42" />
+<text x="95" y="416" text-anchor="middle" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF">PHARMACY</text>
+<rect x="176" y="374" width="834" height="74" rx="12" fill="#FFFFFF" stroke="#CFE0DA" stroke-width="1.5" filter="url(#cardshadow)" />
+<text x="190" y="398" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="13.5" font-weight="700" fill="#123B35"></text>
+<text x="190" y="416" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">Receive prescription ONLY after Patient APPROVE -&gt; Accept &amp; check stock</text>
+<text x="190" y="433" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">Update delivery: Notified -&gt; Confirmed -&gt; Processing -&gt; Out for Delivery -&gt; Delivered</text>
+<rect x="30" y="466" width="130" height="74" rx="12" fill="#477DA8" stroke="#477DA8" stroke-width="1.5" filter="url(#cardshadow)" />
+<text x="44" y="490" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="13.5" font-weight="700" fill="#FFFFFF">LAB TECH</text>
+<rect x="30" y="466" width="130" height="74" rx="10" fill="#477DA8" />
+<text x="95" y="508" text-anchor="middle" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF">LAB TECH</text>
+<rect x="176" y="466" width="834" height="74" rx="12" fill="#FFFFFF" stroke="#CFE0DA" stroke-width="1.5" filter="url(#cardshadow)" />
+<text x="190" y="490" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="13.5" font-weight="700" fill="#123B35"></text>
+<text x="190" y="508" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">Update service area availability -&gt; Collect home sample -&gt; Upload &amp; verify report</text>
+<text x="190" y="525" font-family="'Inter', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="12" fill="#202A27">Set collection status: assigned -&gt; accepted -&gt; sample_collected -&gt; processing -&gt; completed</text>
+<line x1="95" y1="174" x2="95" y2="188" stroke="#123B35" stroke-width="2" marker-end="url(#arr)" />
+<line x1="95" y1="266" x2="95" y2="280" stroke="#38866B" stroke-width="2" marker-end="url(#arr)" />
+<line x1="95" y1="358" x2="95" y2="372" stroke="#4C8A7B" stroke-width="2" marker-end="url(#arr)" />
+<line x1="95" y1="450" x2="95" y2="464" stroke="#D69B42" stroke-width="2" marker-end="url(#arr)" />
+</svg>
