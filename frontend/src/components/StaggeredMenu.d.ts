@@ -26,6 +26,8 @@ export interface StaggeredMenuProps {
   isFixed?: boolean;
   closeOnClickAway?: boolean;
   headerExtra?: React.ReactNode;
+  headerCenter?: React.ReactNode;
+  headerRightExtra?: React.ReactNode;
   onMenuOpen?: () => void;
   onMenuClose?: () => void;
 }

@@ -11,7 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from .config import CORS_ORIGINS, DB_PATH, get_integration_status
-from .routers import admin, ai_ops, auth, continuity, doctors, email_governance, labs, patients, pharmacy, pulse
+from .routers import admin, ai_ops, auth, continuity, doctors, email_governance, feedback, labs, patients, pharmacy, pulse
 from .schema import init_platform_db
 
 app = FastAPI(
@@ -121,3 +121,4 @@ app.include_router(admin.router)
 app.include_router(email_governance.router)
 app.include_router(pulse.router)
 app.include_router(continuity.router)
+app.include_router(feedback.router)

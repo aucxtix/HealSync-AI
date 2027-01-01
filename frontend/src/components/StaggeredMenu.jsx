@@ -22,6 +22,8 @@ export const StaggeredMenu = ({
   isFixed = true,
   closeOnClickAway = true,
   headerExtra = null,
+  headerCenter = null,
+  headerRightExtra = null,
   onMenuOpen,
   onMenuClose
 }) => {
@@ -268,36 +270,44 @@ export const StaggeredMenu = ({
       </div>
 
       <header className="staggered-menu-header" aria-label="Main navigation header">
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3 shrink-0">
           {headerExtra}
-          <a href="/" className="sm-logo" aria-label={logoLabel}>
+          <a href="#top" className="sm-logo" aria-label={logoLabel}>
             {logoUrl ? (
               <img src={logoUrl} alt={logoLabel} className="sm-logo-img" draggable={false} width={110} height={24} />
             ) : (
               <>
-                <HealSyncLogo size={38} className="shadow-md rounded-[11px]" />
-                <span className="hs-font-heading text-xl font-bold tracking-tight text-[var(--ink)]">{logoLabel}</span>
+                <HealSyncLogo size={36} className="shadow-md rounded-[10px]" />
+                <span className="hs-font-heading text-xl font-bold tracking-tight text-[var(--ink)] whitespace-nowrap">{logoLabel}</span>
               </>
             )}
           </a>
         </div>
-        <button
-          ref={toggleBtnRef}
-          className="sm-toggle"
-          aria-label={open ? 'Close menu' : 'Open menu'}
-          aria-expanded={open}
-          aria-controls="staggered-menu-panel"
-          onClick={toggleMenu}
-          type="button"
-        >
-          <span className="text-[15px] font-bold leading-none tracking-wide">
-            {open ? 'Close' : 'Menu'}
-          </span>
-          <span ref={iconRef} className="sm-icon" aria-hidden="true">
-            <span ref={plusHRef} className="sm-icon-line" />
-            <span ref={plusVRef} className="sm-icon-line sm-icon-line-v" />
-          </span>
-        </button>
+        {headerCenter ? (
+          <div className="hidden xl:flex flex-1 justify-center px-3 min-w-0">
+            {headerCenter}
+          </div>
+        ) : null}
+        <div className="flex items-center gap-2.5 shrink-0">
+          {headerRightExtra}
+          <button
+            ref={toggleBtnRef}
+            className="sm-toggle"
+            aria-label={open ? 'Close menu' : 'Open menu'}
+            aria-expanded={open}
+            aria-controls="staggered-menu-panel"
+            onClick={toggleMenu}
+            type="button"
+          >
+            <span className="text-[14px] font-bold leading-none tracking-wide">
+              {open ? 'Close' : 'Menu'}
+            </span>
+            <span ref={iconRef} className="sm-icon" aria-hidden="true">
+              <span ref={plusHRef} className="sm-icon-line" />
+              <span ref={plusVRef} className="sm-icon-line sm-icon-line-v" />
+            </span>
+          </button>
+        </div>
       </header>
 
       <aside id="staggered-menu-panel" ref={panelRef} className="staggered-menu-panel" aria-hidden={!open}>

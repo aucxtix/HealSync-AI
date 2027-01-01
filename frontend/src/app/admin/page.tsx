@@ -8,6 +8,7 @@ import {
   Download,
   LayoutDashboard,
   Mail,
+  MessageSquareHeart,
   RefreshCw,
   ShieldAlert,
   Users,
@@ -15,6 +16,7 @@ import {
 import { API_BASE, AuthUser, apiFetch, getStoredUser, getToken } from "@/lib/api";
 import { MetricTile, NavItem, PortalShell, StatusBadge, Toast } from "@/components/PortalShell";
 import { AdminLLMModeCard, AdminVerificationsPanel } from "@/components/ContinuityWidgets";
+import AdminFeedbackPanel from "@/components/AdminFeedbackPanel";
 import GlideSelect from "@/components/GlideSelect";
 
 const SENDER_ROLE_OPTIONS = [
@@ -109,6 +111,7 @@ export default function AdminPortal() {
     { id: "audit", label: "Global Audit Log", icon: <ShieldAlert className="w-4 h-4" /> },
     { id: "emails", label: "Email Outbox", icon: <Mail className="w-4 h-4" /> },
     { id: "governance", label: "Email Governance", icon: <ShieldAlert className="w-4 h-4" /> },
+    { id: "feedback", label: "Feedback Moderation", icon: <MessageSquareHeart className="w-4 h-4" /> },
   ];
 
   async function toggleUserStatus(uid: string, current: string) {
@@ -514,6 +517,12 @@ export default function AdminPortal() {
       )}
 
       {tab === "verifications" && <AdminVerificationsPanel onNotify={notify} />}
+
+      {tab === "feedback" && (
+        <AdminFeedbackPanel
+          onToast={(type, msg) => notify(msg, type === "error" ? "error" : "ok")}
+        />
+      )}
 
       <Toast message={toast.msg} type={toast.type} onClose={() => setToast({ msg: "", type: "ok" })} />
     </PortalShell>

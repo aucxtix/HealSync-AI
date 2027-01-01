@@ -47,14 +47,16 @@ export function SplitText({
   text,
   className = "",
   delay = 45,
+  as: Tag = "h1",
 }: {
   text: string;
   className?: string;
   delay?: number;
+  as?: "h1" | "h2" | "h3" | "span";
 }) {
   const words = text.split(" ");
   return (
-    <h1 className={className}>
+    <Tag className={className}>
       {words.map((word, idx) => (
         <motion.span
           key={`${word}-${idx}`}
@@ -70,7 +72,7 @@ export function SplitText({
           {word}
         </motion.span>
       ))}
-    </h1>
+    </Tag>
   );
 }
 

@@ -14,25 +14,42 @@ import {
   Stethoscope,
   UserRound,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { FadeContent, ShinyText, SplitText, SpotlightCard } from "@/components/ReactBits";
 import StaggeredMenu from "@/components/StaggeredMenu";
 import ReflectiveCard from "@/components/ReflectiveCard";
 import { BrutalButton, DialLoader, MorphButton, NeonSwitch } from "@/components/UiverseElements";
 import WorkflowShowcase from "@/components/WorkflowShowcase";
 import HealSyncWorkflowRelay from "@/components/HealSyncWorkflowRelay";
+import WhatIsHealSyncSection from "@/components/WhatIsHealSyncSection";
+import AboutUsSection from "@/components/AboutUsSection";
+import FeedbackSection from "@/components/FeedbackSection";
+import FAQSection from "@/components/FAQSection";
 import DepthText from "@/components/DepthText";
 import { ThemeToggle } from "@/components/ThemeProvider";
 import Antigravity from "@/components/Antigravity";
 import TextLoop from "@/components/TextLoop";
 import FlipCard from "@/components/FlipCard";
 
+const NAV_SECTIONS = [
+  { id: "top", label: "Home", href: "#top" },
+  { id: "what-is-healsync", label: "What is HealSync AI?", href: "#what-is-healsync" },
+  { id: "about-us", label: "About Us", href: "#about-us" },
+  { id: "how-it-works", label: "How It Works", href: "#how-it-works" },
+  { id: "features", label: "Features", href: "#features" },
+  { id: "feedback", label: "Feedback", href: "#feedback" },
+  { id: "faqs", label: "FAQs", href: "#faqs" },
+];
+
 const MENU_ITEMS = [
   { label: "Home", ariaLabel: "Go to home", link: "#top" },
-  { label: "Workflow", ariaLabel: "See clinical workflow", link: "#workflow" },
-  { label: "Portals", ariaLabel: "Explore role portals", link: "#portals" },
-  { label: "Sign In", ariaLabel: "Sign in to HealSync AI", link: "/login" },
-  { label: "Register", ariaLabel: "Create patient account", link: "/register" },
+  { label: "What is HealSync AI?", ariaLabel: "Learn what HealSync AI is", link: "#what-is-healsync" },
+  { label: "About Us", ariaLabel: "Read our story, mission, and principles", link: "#about-us" },
+  { label: "How It Works", ariaLabel: "See clinical workflow", link: "#how-it-works" },
+  { label: "Features", ariaLabel: "Explore platform features", link: "#features" },
+  { label: "Feedback", ariaLabel: "Submit or read feedback", link: "#feedback" },
+  { label: "FAQs", ariaLabel: "Read frequently asked questions", link: "#faqs" },
+  { label: "Login / Register", ariaLabel: "Sign in or register for HealSync AI", link: "/login" },
 ];
 
 const SOCIAL_ITEMS = [
@@ -132,10 +149,34 @@ const PORTALS = [
 
 export default function LandingPage() {
   const [pulseActive, setPulseActive] = useState(true);
+  const [activeSection, setActiveSection] = useState("top");
+
+  useEffect(() => {
+    const ids = NAV_SECTIONS.map((s) => s.id);
+    const elements = ids
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => Boolean(el));
+    if (elements.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible[0]?.target?.id) {
+          setActiveSection(visible[0].target.id);
+        }
+      },
+      { rootMargin: "-25% 0px -55% 0px", threshold: [0.05, 0.25, 0.5] }
+    );
+
+    elements.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
 
   return (
     <div id="top" className="min-h-screen bg-[var(--bg)] text-[var(--ink)]">
-      {/* React Bits StaggeredMenu anchored on the LEFT */}
+      {/* React Bits StaggeredMenu anchored on the LEFT with desktop sticky anchor nav */}
       <StaggeredMenu
         position="left"
         items={MENU_ITEMS}
@@ -150,9 +191,42 @@ export default function LandingPage() {
         logoLabel="HealSync AI"
         isFixed={true}
         headerExtra={
-          <div className="hidden sm:flex items-center">
+          <div className="flex items-center">
             <ThemeToggle />
           </div>
+        }
+        headerCenter={
+          <nav
+            aria-label="Landing sections"
+            className="flex items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--surface)]/92 px-2 py-1 shadow-sm"
+          >
+            {NAV_SECTIONS.map((sec) => {
+              const isActive = activeSection === sec.id;
+              return (
+                <a
+                  key={sec.id}
+                  href={sec.href}
+                  onClick={() => setActiveSection(sec.id)}
+                  aria-current={isActive ? "page" : undefined}
+                  className={`rounded-full px-2.5 py-1.5 text-[11px] font-semibold whitespace-nowrap transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-navy)] ${
+                    isActive
+                      ? "bg-[#1b3b6f] text-white shadow-sm"
+                      : "text-[var(--ink)]/85 hover:bg-[var(--surface-muted)] hover:text-[var(--ink)]"
+                  }`}
+                >
+                  {sec.label}
+                </a>
+              );
+            })}
+          </nav>
+        }
+        headerRightExtra={
+          <Link
+            href="/login"
+            className="hidden md:inline-flex items-center gap-1.5 rounded-full border border-[var(--accent-green)]/40 bg-[var(--accent-green)] px-3.5 py-2 text-xs font-bold text-white shadow-sm hover:opacity-90 transition-opacity whitespace-nowrap"
+          >
+            Login / Register
+          </Link>
         }
         onMenuOpen={() => {}}
         onMenuClose={() => {}}
@@ -393,17 +467,24 @@ export default function LandingPage() {
         />
       </div>
 
-      {/* Interactive End-to-End Workflow Showcase (Open-Up Hover Accordion) */}
-      <section id="workflow" className="mx-auto max-w-7xl px-6 py-24 bg-[var(--bg)]">
+      {/* Dedicated "What is HealSync AI?" Section */}
+      <WhatIsHealSyncSection />
+
+      {/* Dedicated "About Us" Section */}
+      <AboutUsSection />
+
+      {/* Interactive End-to-End Workflow Showcase ("How It Works" & "Features") */}
+      <section id="how-it-works" className="scroll-mt-24 mx-auto max-w-7xl px-6 py-24 bg-[var(--bg)]">
+        <span id="workflow" className="scroll-mt-24" aria-hidden="true" />
         <FadeContent>
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
             <div className="max-w-2xl">
               <div className="inline-flex items-center gap-2 rounded-full border border-[#1b3b6f]/25 bg-[#1b3b6f]/8 px-3 py-1 text-[10px] hs-font-label text-[#1b3b6f] dark:text-[#93c5fd] mb-4">
-                Interactive 8-Stage Architecture
+                How It Works • 8-Stage Architecture
               </div>
               <div className="mb-3">
                 <DepthText
-                  text="Workflow"
+                  text="How It Works"
                   className="hs-font-heading"
                   layers={18}
                   depth={1.5}
@@ -429,21 +510,31 @@ export default function LandingPage() {
 
         <HealSyncWorkflowRelay />
 
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {JOURNEY.map((item, idx) => (
-            <FadeContent key={item.step} delay={idx * 0.04}>
-              <SpotlightCard className="p-6 h-full bg-[var(--surface)] border border-[var(--border)] shadow-sm">
-                <div className="flex items-center justify-between">
-                  <span className={`font-mono text-xs font-bold border rounded-md px-2 py-0.5 ${item.badgeCls}`}>
-                    {item.step}
-                  </span>
-                  {item.icon}
-                </div>
-                <h3 className="mt-4 text-lg font-bold text-[var(--ink)]">{item.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">{item.desc}</p>
-              </SpotlightCard>
-            </FadeContent>
-          ))}
+        <div id="features" className="scroll-mt-24 pt-14 mt-10 border-t border-[var(--border)]">
+          <div className="mb-6">
+            <p className="hs-font-label text-xs font-bold uppercase tracking-[0.14em] text-[var(--accent-green)]">
+              Core Platform Features
+            </p>
+            <h3 className="hs-font-heading mt-1 text-2xl sm:text-3xl font-bold text-[var(--ink)]">
+              Six Connected Capabilities Built Into HealSync AI
+            </h3>
+          </div>
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {JOURNEY.map((item, idx) => (
+              <FadeContent key={item.step} delay={idx * 0.04}>
+                <SpotlightCard className="p-6 h-full bg-[var(--surface)] border border-[var(--border)] shadow-sm">
+                  <div className="flex items-center justify-between">
+                    <span className={`font-mono text-xs font-bold border rounded-md px-2 py-0.5 ${item.badgeCls}`}>
+                      {item.step}
+                    </span>
+                    {item.icon}
+                  </div>
+                  <h4 className="mt-4 text-lg font-bold text-[var(--ink)]">{item.title}</h4>
+                  <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">{item.desc}</p>
+                </SpotlightCard>
+              </FadeContent>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -556,6 +647,12 @@ export default function LandingPage() {
         </div>
       </section>
 
+      {/* Real Database-Backed Feedback + Admin-Approved Testimonials */}
+      <FeedbackSection />
+
+      {/* Interactive Category-Filtered & Searchable FAQ Section */}
+      <FAQSection />
+
       {/* Pre-Footer DepthText Banner */}
       <section className="bg-[#122647] border-t border-[#1b3b6f] py-16 px-6">
         <div className="mx-auto max-w-7xl flex flex-col lg:flex-row items-center justify-between gap-8">
@@ -581,14 +678,33 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Footer */}
+      {/* Footer with Full Navigation */}
       <footer className="bg-[#0f172a] text-[#c7d2e5] border-t border-[#1e293b]">
-        <div className="mx-auto flex max-w-7xl flex-col sm:flex-row items-start sm:items-center justify-between gap-4 px-6 py-8 text-xs">
-          <div className="flex items-center gap-2 text-[#faf8f5] font-semibold">
-            <CheckCircle2 className="h-4 w-4 text-[#2e8b67]" />
-            HealSync AI — End-to-End Continuity of Care Platform
+        <div className="mx-auto flex max-w-7xl flex-col gap-5 px-6 py-10 text-xs">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#1e293b] pb-6">
+            <div className="flex items-center gap-2 text-[#faf8f5] font-semibold">
+              <CheckCircle2 className="h-4 w-4 text-[#2e8b67]" />
+              HealSync AI — End-to-End Continuity of Care Platform
+            </div>
+            <nav aria-label="Footer navigation" className="flex flex-wrap items-center gap-x-5 gap-y-2">
+              {NAV_SECTIONS.map((sec) => (
+                <a
+                  key={sec.id}
+                  href={sec.href}
+                  className="text-[#cbd5e1] hover:text-white transition-colors font-medium"
+                >
+                  {sec.label}
+                </a>
+              ))}
+              <Link href="/login" className="text-[#86e3be] hover:text-white font-semibold transition-colors">
+                Login / Register
+              </Link>
+            </nav>
           </div>
-          <div>Demo mode uses fictional clinical records for continuity-of-care demonstration.</div>
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-[#94a3b8]">
+            <span>AI assists workflow coordination only and never replaces qualified clinicians.</span>
+            <span>Demo mode uses fictional clinical records for continuity-of-care demonstration.</span>
+          </div>
         </div>
       </footer>
     </div>

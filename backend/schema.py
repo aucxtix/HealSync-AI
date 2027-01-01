@@ -119,10 +119,29 @@ CREATE TABLE IF NOT EXISTS account_deletion_requests (
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
+CREATE TABLE IF NOT EXISTS platform_feedback (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    feedback_id TEXT UNIQUE NOT NULL,
+    name TEXT NOT NULL DEFAULT '',
+    user_role TEXT NOT NULL,
+    rating INTEGER NOT NULL CHECK(rating BETWEEN 1 AND 5),
+    category TEXT NOT NULL,
+    message TEXT NOT NULL,
+    contact_email TEXT NOT NULL DEFAULT '',
+    public_consent INTEGER NOT NULL DEFAULT 0,
+    status TEXT NOT NULL DEFAULT 'pending',
+    admin_note TEXT NOT NULL DEFAULT '',
+    reviewed_by TEXT NOT NULL DEFAULT '',
+    reviewed_at TEXT NOT NULL DEFAULT '',
+    client_fingerprint TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
 CREATE INDEX IF NOT EXISTS idx_tasks_patient_status ON tasks(patient_id, status);
 CREATE INDEX IF NOT EXISTS idx_tasks_type_status ON tasks(type, status);
 CREATE INDEX IF NOT EXISTS idx_audit_created ON audit_log(created_at);
 CREATE INDEX IF NOT EXISTS idx_users_role ON users(role);
+CREATE INDEX IF NOT EXISTS idx_feedback_status_consent ON platform_feedback(status, public_consent, created_at);
 """
 
 
