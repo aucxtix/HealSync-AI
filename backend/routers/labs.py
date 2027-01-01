@@ -9,6 +9,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
 from ..auth import audit_actor, get_db, require_roles
+from ..report_utils import attach_report_files
 
 router = APIRouter(prefix="/api/lab", tags=["Lab Technician Portal"])
 
@@ -44,9 +45,23 @@ def lab_dashboard(
             (tech_id,),
         ).fetchall()
     items = [dict(r) for r in collections]
+    if user["role"] == "admin":
+        report_rows = conn.execute("SELECT * FROM labs ORDER BY id DESC LIMIT 30").fetchall()
+    else:
+        report_rows = conn.execute(
+            "SELECT DISTINCT l.* FROM labs l "
+            "LEFT JOIN tasks t ON t.patient_id = l.patient_id "
+            "LEFT JOIN collection_assignments ca ON ca.task_id = t.task_id "
+            "LEFT JOIN report_files rf ON rf.lab_id = l.lab_id "
+            "WHERE ca.tech_id = ? OR rf.uploaded_by = ? "
+            "ORDER BY l.id DESC LIMIT 30",
+            (tech_id, user["user_id"]),
+        ).fetchall()
+    reports = attach_report_files(conn, [dict(r) for r in report_rows])
     return {
         "technician": dict(tech) if tech else None,
         "collections": items,
+        "reports": reports,
         "stats": {
             "assigned": len(items),
             "pending": sum(1 for c in items if c["status"] in {"assigned", "accepted"}),

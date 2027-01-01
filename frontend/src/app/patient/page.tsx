@@ -35,6 +35,7 @@ import {
   StatusBadge,
   Toast,
 } from "@/components/PortalShell";
+import ReportViewerCard, { ReportRecord } from "@/components/ReportViewerCard";
 import { DoodleFileUpload } from "@/components/UiverseElements";
 import { PatientConsentAndReminders } from "@/components/ContinuityWidgets";
 import BellToggle from "@/components/BellToggle";
@@ -773,16 +774,19 @@ export default function PatientPortal() {
             </button>
           </form>
           <div className="hs-card p-6 space-y-3">
-            <h2 className="text-base font-semibold text-[#0f172a]">Your Lab Reports</h2>
-            {dash.reports.map((r) => (
-              <div key={String(r.lab_id)} className="flex items-center justify-between rounded-lg border border-[#e2e8f0] p-4">
-                <div>
-                  <div className="text-sm font-semibold">{String(r.test_name)}</div>
-                  <div className="text-xs text-[#475569]">{String(r.summary)}</div>
-                </div>
-                <StatusBadge status={r.lab_verified ? "verified" : "pending"} />
-              </div>
-            ))}
+            <h2 className="text-base font-semibold text-[#0f172a]">Your Lab Reports &amp; Plain-Language Summaries</h2>
+            {dash.reports.length === 0 ? (
+              <p className="text-sm text-[var(--muted)]">No lab reports uploaded yet.</p>
+            ) : (
+              dash.reports.map((r) => (
+                <ReportViewerCard
+                  key={String(r.lab_id)}
+                  report={r as unknown as ReportRecord}
+                  onSummaryGenerated={loadDashboard}
+                  onNotify={notify}
+                />
+              ))
+            )}
           </div>
         </div>
       )}

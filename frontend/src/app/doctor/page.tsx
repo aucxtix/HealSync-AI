@@ -7,6 +7,7 @@ import {
   Calendar,
   FileText,
   LayoutDashboard,
+  Mail,
   Microscope,
   Pill,
   Plus,
@@ -15,6 +16,7 @@ import {
 } from "lucide-react";
 import { AuthUser, apiFetch, getStoredUser } from "@/lib/api";
 import { MetricTile, NavItem, PortalShell, StatusBadge, Toast } from "@/components/PortalShell";
+import ReportViewerCard, { ReportRecord } from "@/components/ReportViewerCard";
 
 export default function DoctorPortal() {
   const router = useRouter();
@@ -30,6 +32,8 @@ export default function DoctorPortal() {
   const [visitType, setVisitType] = useState("teleconsultation");
   const [rxForm, setRxForm] = useState({ patient_id: "P001", item: "", strength: "500mg", dosage: "1 tab", frequency: "Twice daily", duration: "5 days", quantity: 10, notes: "" });
   const [testForm, setTestForm] = useState({ patient_id: "P001", test_name: "", notes: "", request_home_collection: true });
+  const [demandForm, setDemandForm] = useState({ patient_id: "P001", test_name: "", reason: "" });
+  const [demandBusy, setDemandBusy] = useState(false);
   const [noteText, setNoteText] = useState("");
 
   const notify = (msg: string, type: "ok" | "error" = "ok") => setToast({ msg, type });
@@ -152,6 +156,25 @@ export default function DoctorPortal() {
       viewPatient(pid);
     } catch (err) {
       notify(err instanceof Error ? err.message : "Failed to save note.", "error");
+    }
+  }
+
+  async function handleDemandReportEmail(e: React.FormEvent) {
+    e.preventDefault();
+    if (demandBusy) return;
+    setDemandBusy(true);
+    try {
+      const res = await apiFetch<{ message: string }>("/api/doctor/reports/request-email", {
+        method: "POST",
+        body: JSON.stringify(demandForm),
+      });
+      notify(res.message);
+      setDemandForm({ ...demandForm, test_name: "", reason: "" });
+      loadAll();
+    } catch (err) {
+      notify(err instanceof Error ? err.message : "Failed to send report request email.", "error");
+    } finally {
+      setDemandBusy(false);
     }
   }
 
@@ -288,33 +311,71 @@ export default function DoctorPortal() {
       )}
 
       {tab === "labs" && (
-        <div className="grid gap-6 lg:grid-cols-2">
-          <form onSubmit={handleIssueTest} className="hs-card p-6 space-y-3">
-            <h2 className="text-base font-semibold text-[#0f172a]">Create Lab Test Order</h2>
-            <select className="hs-input" value={testForm.patient_id} onChange={(e) => setTestForm({ ...testForm, patient_id: e.target.value })}>
-              {patients.map((p) => <option key={p.patient_id} value={p.patient_id}>{p.name} ({p.patient_id})</option>)}
-            </select>
-            <input className="hs-input" placeholder="Test name (e.g. HbA1c)" required value={testForm.test_name} onChange={(e) => setTestForm({ ...testForm, test_name: e.target.value })} />
-            <label className="flex items-center gap-2 text-xs text-[#334155]">
-              <input type="checkbox" checked={testForm.request_home_collection} onChange={(e) => setTestForm({ ...testForm, request_home_collection: e.target.checked })} />
-              Assign nearest available home lab technician
-            </label>
-            <button type="submit" className="hs-btn-primary w-full">Create test order</button>
-          </form>
-          <div className="hs-card p-6 space-y-3">
-            <h3 className="text-sm font-semibold text-[#0f172a]">Patient Lab Reports</h3>
-            {reports.map((r) => (
-              <div key={String(r.lab_id)} className="flex items-center justify-between border-b border-[#f1f5f9] pb-2 text-sm">
-                <div>
-                  <div className="font-medium flex items-center gap-1.5"><FileText className="w-3.5 h-3.5 text-[#0f766e]" /> {String(r.test_name)}</div>
-                  <div className="text-xs text-[#475569]">{String(r.patient_id)} • {String(r.summary)}</div>
-                </div>
-                <div className="flex items-center gap-2">
-                  <StatusBadge status={r.lab_verified ? "verified" : "pending"} />
-                  <button onClick={() => handleReviewReport(String(r.lab_id))} className="hs-btn-ghost text-xs">Mark reviewed</button>
-                </div>
-              </div>
-            ))}
+        <div className="space-y-6">
+          <div className="grid gap-6 lg:grid-cols-2">
+            <form onSubmit={handleIssueTest} className="hs-card p-6 space-y-3">
+              <h2 className="text-base font-semibold text-[#0f172a]">Create Lab Test Order</h2>
+              <select className="hs-input" value={testForm.patient_id} onChange={(e) => setTestForm({ ...testForm, patient_id: e.target.value })}>
+                {patients.map((p) => <option key={p.patient_id} value={p.patient_id}>{p.name} ({p.patient_id})</option>)}
+              </select>
+              <input className="hs-input" placeholder="Test name (e.g. HbA1c)" required value={testForm.test_name} onChange={(e) => setTestForm({ ...testForm, test_name: e.target.value })} />
+              <label className="flex items-center gap-2 text-xs text-[#334155]">
+                <input type="checkbox" checked={testForm.request_home_collection} onChange={(e) => setTestForm({ ...testForm, request_home_collection: e.target.checked })} />
+                Assign nearest available home lab technician
+              </label>
+              <button type="submit" className="hs-btn-primary w-full">Create test order</button>
+            </form>
+
+            <form onSubmit={handleDemandReportEmail} className="hs-card p-6 space-y-3">
+              <h2 className="text-base font-semibold text-[#0f172a] flex items-center gap-2">
+                <Mail className="w-4 h-4 text-[var(--accent-navy)]" /> Demand Patient Report via Email (Verification)
+              </h2>
+              <p className="text-xs text-[var(--muted)]">
+                Send an official email from your Doctor mailbox asking the patient to upload a report for clinical verification.
+              </p>
+              <select className="hs-input" value={demandForm.patient_id} onChange={(e) => setDemandForm({ ...demandForm, patient_id: e.target.value })}>
+                {patients.map((p) => <option key={p.patient_id} value={p.patient_id}>{p.name} ({p.patient_id})</option>)}
+              </select>
+              <input
+                className="hs-input"
+                placeholder="Requested report (e.g. Complete Blood Count)"
+                required
+                value={demandForm.test_name}
+                onChange={(e) => setDemandForm({ ...demandForm, test_name: e.target.value })}
+              />
+              <input
+                className="hs-input"
+                placeholder="Verification reason (e.g. Confirm hemoglobin before prescription renewal)"
+                required
+                minLength={4}
+                value={demandForm.reason}
+                onChange={(e) => setDemandForm({ ...demandForm, reason: e.target.value })}
+              />
+              <button type="submit" disabled={demandBusy} className="hs-btn-primary w-full disabled:opacity-60 cursor-pointer">
+                {demandBusy ? "Sending Email Request..." : "Request Report via Email"}
+              </button>
+            </form>
+          </div>
+
+          <div className="hs-card p-6 space-y-4">
+            <h3 className="text-base font-semibold text-[#0f172a]">Patient Lab Reports &amp; Plain-Language Summaries</h3>
+            {reports.length === 0 ? (
+              <p className="text-sm text-[var(--muted)]">No patient lab reports available yet.</p>
+            ) : (
+              reports.map((r) => (
+                <ReportViewerCard
+                  key={String(r.lab_id)}
+                  report={r as unknown as ReportRecord}
+                  onSummaryGenerated={loadAll}
+                  onNotify={notify}
+                  extraActions={
+                    <button onClick={() => handleReviewReport(String(r.lab_id))} className="hs-btn-ghost text-xs cursor-pointer">
+                      Mark reviewed
+                    </button>
+                  }
+                />
+              ))
+            )}
           </div>
         </div>
       )}

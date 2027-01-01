@@ -2,10 +2,11 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { CheckCircle2, LayoutDashboard, Microscope, Settings } from "lucide-react";
+import { CheckCircle2, FileText, LayoutDashboard, Microscope, Settings, ShieldCheck, Upload } from "lucide-react";
 import { AuthUser, apiFetch, getStoredUser } from "@/lib/api";
 import { MetricTile, NavItem, PortalShell, StatusBadge, Toast } from "@/components/PortalShell";
 import GlideSelect from "@/components/GlideSelect";
+import ReportViewerCard, { ReportRecord } from "@/components/ReportViewerCard";
 
 const COLLECTION_OPTIONS = [
   { value: "assigned", label: "Assigned", tag: "New" },
@@ -21,18 +22,26 @@ export default function LabPortal() {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [tab, setTab] = useState("collections");
   const [collections, setCollections] = useState<Array<Record<string, string>>>([]);
+  const [reports, setReports] = useState<ReportRecord[]>([]);
   const [stats, setStats] = useState<Record<string, number>>({ assigned: 0, pending: 0, completed: 0 });
   const [area, setArea] = useState("Mumbai");
   const [available, setAvailable] = useState(true);
+  const [uploadForm, setUploadForm] = useState({ patient_id: "P001", test_name: "", summary: "" });
+  const [uploadFile, setUploadFile] = useState<File | null>(null);
+  const [uploadBusy, setUploadBusy] = useState(false);
   const [toast, setToast] = useState<{ msg: string; type: "ok" | "error" }>({ msg: "", type: "ok" });
 
   const notify = (msg: string, type: "ok" | "error" = "ok") => setToast({ msg, type });
 
   const loadAll = useCallback(async () => {
     try {
-      const d = await apiFetch<{ technician: { area: string; available: number } | null; collections: Array<Record<string, string>>; stats: Record<string, number> }>("/api/lab/dashboard");
+      const d = await apiFetch<{ technician: { area: string; available: number } | null; collections: Array<Record<string, string>>; reports?: ReportRecord[]; stats: Record<string, number> }>("/api/lab/dashboard");
       setCollections(d.collections);
+      setReports(d.reports || []);
       setStats(d.stats);
+      if (d.collections?.[0]?.patient_id) {
+        setUploadForm((prev) => ({ ...prev, patient_id: d.collections[0].patient_id }));
+      }
       if (d.technician) {
         setArea(d.technician.area);
         setAvailable(Boolean(d.technician.available));
@@ -56,8 +65,41 @@ export default function LabPortal() {
 
   const navItems: NavItem[] = [
     { id: "collections", label: "Assigned Collections", icon: <Microscope className="w-4 h-4" /> },
+    { id: "reports", label: "Patient Reports", icon: <FileText className="w-4 h-4" />, badge: reports.length },
     { id: "availability", label: "Service Area & Status", icon: <Settings className="w-4 h-4" /> },
   ];
+
+  async function handleUploadLabReport(e: React.FormEvent) {
+    e.preventDefault();
+    if (!uploadFile || !uploadForm.test_name.trim() || uploadBusy) return;
+    setUploadBusy(true);
+    try {
+      const fd = new FormData();
+      fd.append("patient_id", uploadForm.patient_id.trim());
+      fd.append("test_name", uploadForm.test_name.trim());
+      fd.append("summary", uploadForm.summary.trim() || `Lab diagnostic upload: ${uploadForm.test_name.trim()}`);
+      fd.append("file", uploadFile);
+      await apiFetch("/api/reports/upload", { method: "POST", body: fd });
+      notify("Lab report uploaded and plain-language summary generated.");
+      setUploadForm((prev) => ({ ...prev, test_name: "", summary: "" }));
+      setUploadFile(null);
+      loadAll();
+    } catch (err) {
+      notify(err instanceof Error ? err.message : "Upload failed.", "error");
+    } finally {
+      setUploadBusy(false);
+    }
+  }
+
+  async function handleVerifyReport(labId: string) {
+    try {
+      await apiFetch(`/api/lab/reports/${encodeURIComponent(labId)}/verify`, { method: "POST" });
+      notify(`Report ${labId} marked verified.`);
+      loadAll();
+    } catch (err) {
+      notify(err instanceof Error ? err.message : "Verification failed.", "error");
+    }
+  }
 
   async function handleStatus(taskId: string, status: string) {
     try {
@@ -117,6 +159,85 @@ export default function LabPortal() {
               </div>
             ))
           )}
+        </div>
+      )}
+
+      {tab === "reports" && (
+        <div className="grid gap-6 lg:grid-cols-12">
+          <form onSubmit={handleUploadLabReport} className="lg:col-span-4 hs-card p-6 space-y-4 h-fit">
+            <h2 className="text-base font-semibold text-[var(--ink)] flex items-center gap-2">
+              <Upload className="w-4 h-4 text-[var(--accent-green)]" /> Upload Patient Lab Report
+            </h2>
+            <div>
+              <label className="block text-xs font-semibold mb-1 text-[var(--muted)]">Patient ID</label>
+              <input
+                className="hs-input"
+                placeholder="e.g. P001"
+                required
+                value={uploadForm.patient_id}
+                onChange={(e) => setUploadForm({ ...uploadForm, patient_id: e.target.value })}
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold mb-1 text-[var(--muted)]">Test Name</label>
+              <input
+                className="hs-input"
+                placeholder="e.g. Complete Blood Count (CBC)"
+                required
+                value={uploadForm.test_name}
+                onChange={(e) => setUploadForm({ ...uploadForm, test_name: e.target.value })}
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold mb-1 text-[var(--muted)]">Technician Findings / Note</label>
+              <input
+                className="hs-input"
+                placeholder="Brief clinical note (optional)"
+                value={uploadForm.summary}
+                onChange={(e) => setUploadForm({ ...uploadForm, summary: e.target.value })}
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold mb-1 text-[var(--muted)]">Report File (PDF / JPG / PNG)</label>
+              <input
+                type="file"
+                accept=".pdf,.jpg,.jpeg,.png"
+                required
+                onChange={(e) => setUploadFile(e.target.files?.[0] || null)}
+                className="block w-full text-xs text-[var(--muted)] file:mr-3 file:rounded-lg file:border file:border-[var(--border)] file:bg-[var(--surface-muted)] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-[var(--ink)] cursor-pointer"
+              />
+            </div>
+            <button type="submit" disabled={uploadBusy} className="hs-btn-primary w-full cursor-pointer disabled:opacity-60">
+              {uploadBusy ? "Uploading & Summarizing..." : "Upload & Generate Summary"}
+            </button>
+          </form>
+
+          <div className="lg:col-span-8 hs-card p-6 space-y-4">
+            <h2 className="text-base font-semibold text-[var(--ink)]">Patient Lab Reports &amp; Plain-Language Summaries</h2>
+            {reports.length === 0 ? (
+              <p className="text-sm text-[var(--muted)]">No lab reports linked to your assigned collections yet.</p>
+            ) : (
+              reports.map((r) => (
+                <ReportViewerCard
+                  key={r.lab_id}
+                  report={r}
+                  onSummaryGenerated={loadAll}
+                  onNotify={notify}
+                  extraActions={
+                    !r.lab_verified ? (
+                      <button
+                        type="button"
+                        onClick={() => handleVerifyReport(r.lab_id)}
+                        className="hs-btn-primary py-1.5 px-3 text-xs cursor-pointer"
+                      >
+                        <ShieldCheck className="w-3.5 h-3.5" /> Verify Report
+                      </button>
+                    ) : null
+                  }
+                />
+              ))
+            )}
+          </div>
         </div>
       )}
 

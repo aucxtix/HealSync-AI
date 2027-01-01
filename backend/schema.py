@@ -163,10 +163,18 @@ def init_platform_db(db_path: str | Path, seed_demo: bool = True) -> sqlite3.Con
     init_email_governance_schema(conn)
     seed_email_templates(conn)
     _ensure_doctor_extra_columns(conn)
+    _ensure_lab_extra_columns(conn)
     if seed_demo:
         seed_demo_accounts(conn)
     conn.commit()
     return conn
+
+
+def _ensure_lab_extra_columns(conn: sqlite3.Connection) -> None:
+    cols = {r["name"] for r in conn.execute("PRAGMA table_info(labs)").fetchall()}
+    if "patient_summary" not in cols:
+        conn.execute("ALTER TABLE labs ADD COLUMN patient_summary TEXT NOT NULL DEFAULT ''")
+    conn.commit()
 
 
 def _ensure_doctor_extra_columns(conn: sqlite3.Connection) -> None:

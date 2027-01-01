@@ -16,6 +16,7 @@ from mediconnect.rules import approve_task, decline_task, validate_proposals
 
 from ..auth import audit_actor, ensure_patient_access, get_current_user, get_db, require_roles
 from ..config import UPLOAD_DIR
+from ..report_utils import attach_report_files, build_patient_friendly_summary, extract_report_text
 
 router = APIRouter(prefix="/api", tags=["Patients & Appointments"])
 
@@ -60,7 +61,10 @@ def patient_dashboard(
         except Exception:
             t["payload_obj"] = {}
 
-    reports = [dict(r) for r in conn.execute("SELECT * FROM labs WHERE patient_id = ? ORDER BY id DESC", (pid,)).fetchall()]
+    reports = attach_report_files(
+        conn,
+        [dict(r) for r in conn.execute("SELECT * FROM labs WHERE patient_id = ? ORDER BY id DESC", (pid,)).fetchall()],
+    )
     checkins = [
         dict(r)
         for r in conn.execute(
@@ -275,22 +279,18 @@ def list_reports(
         ).fetchall()
     elif user["role"] == "lab_tech":
         rows = conn.execute(
-            "SELECT l.* FROM labs l JOIN collection_assignments ca JOIN tasks t ON t.task_id = ca.task_id "
-            "WHERE ca.tech_id = ? AND t.patient_id = l.patient_id ORDER BY l.id DESC",
-            (user["linked_entity_id"],),
+            "SELECT DISTINCT l.* FROM labs l "
+            "LEFT JOIN tasks t ON t.patient_id = l.patient_id "
+            "LEFT JOIN collection_assignments ca ON ca.task_id = t.task_id "
+            "LEFT JOIN report_files rf ON rf.lab_id = l.lab_id "
+            "WHERE ca.tech_id = ? OR rf.uploaded_by = ? "
+            "ORDER BY l.id DESC",
+            (user["linked_entity_id"], user["user_id"]),
         ).fetchall()
     else:
         raise HTTPException(status_code=403, detail="Role cannot list lab reports.")
 
-    items = []
-    for r in rows:
-        d = dict(r)
-        f = conn.execute(
-            "SELECT file_id, original_name, mime_type, size_bytes, reviewed_by_doctor, created_at FROM report_files WHERE lab_id = ? ORDER BY id DESC LIMIT 1",
-            (d["lab_id"],),
-        ).fetchone()
-        d["file"] = dict(f) if f else None
-        items.append(d)
+    items = attach_report_files(conn, [dict(r) for r in rows])
     return {"items": items}
 
 
@@ -330,12 +330,20 @@ async def upload_report(
     stored_path = (UPLOAD_DIR / safe_name).resolve()
     stored_path.write_bytes(content)
 
+    extracted_text = extract_report_text(stored_path, file.content_type or "")
+    patient_summary = build_patient_friendly_summary(test_name.strip(), summary.strip(), extracted_text)
+
     exists = conn.execute("SELECT 1 FROM labs WHERE lab_id = ?", (new_lab_id,)).fetchone()
     if not exists:
         conn.execute(
-            "INSERT INTO labs (lab_id, patient_id, treating_doctor_id, test_name, lab_verified, summary) "
-            "VALUES (?, ?, ?, ?, 0, ?)",
-            (new_lab_id, target_pid, patient["treating_doctor_id"], test_name.strip(), summary.strip()),
+            "INSERT INTO labs (lab_id, patient_id, treating_doctor_id, test_name, lab_verified, summary, patient_summary) "
+            "VALUES (?, ?, ?, ?, 0, ?, ?)",
+            (new_lab_id, target_pid, patient["treating_doctor_id"], test_name.strip(), summary.strip(), patient_summary),
+        )
+    else:
+        conn.execute(
+            "UPDATE labs SET patient_summary = ? WHERE lab_id = ?",
+            (patient_summary, new_lab_id),
         )
 
     conn.execute(
@@ -354,12 +362,39 @@ async def upload_report(
     )
     audit_actor(conn, user, "report_uploaded", new_lab_id, f"patient={target_pid} file={file_id}")
     conn.commit()
-    return {"lab_id": new_lab_id, "file_id": file_id, "original_name": Path(file.filename or safe_name).name, "size_bytes": len(content)}
+    return {
+        "lab_id": new_lab_id,
+        "file_id": file_id,
+        "original_name": Path(file.filename or safe_name).name,
+        "size_bytes": len(content),
+        "patient_summary": patient_summary,
+    }
+
+
+@router.post("/reports/{lab_id}/summarize")
+def summarize_report(
+    lab_id: str,
+    user: dict[str, Any] = Depends(require_roles("patient", "doctor", "lab_tech", "admin")),
+    conn: sqlite3.Connection = Depends(get_db),
+):
+    lab = conn.execute("SELECT * FROM labs WHERE lab_id = ?", (lab_id,)).fetchone()
+    if not lab:
+        raise HTTPException(status_code=404, detail="Lab report not found.")
+    rf = conn.execute("SELECT * FROM report_files WHERE lab_id = ? ORDER BY id DESC LIMIT 1", (lab_id,)).fetchone()
+    if not (user["role"] == "lab_tech" and rf and rf["uploaded_by"] == user["user_id"]):
+        ensure_patient_access(conn, user, lab["patient_id"])
+    extracted_text = extract_report_text(Path(rf["stored_path"]), rf["mime_type"]) if rf else ""
+    patient_summary = build_patient_friendly_summary(lab["test_name"], lab["summary"], extracted_text)
+    conn.execute("UPDATE labs SET patient_summary = ? WHERE lab_id = ?", (patient_summary, lab_id))
+    audit_actor(conn, user, "report_summarized", lab_id, "Generated plain-language summary")
+    conn.commit()
+    return {"lab_id": lab_id, "patient_summary": patient_summary}
 
 
 @router.get("/reports/{lab_id}/download")
 def download_report(
     lab_id: str,
+    inline: bool = Query(default=False),
     user: dict[str, Any] = Depends(get_current_user),
     conn: sqlite3.Connection = Depends(get_db),
 ):
@@ -368,9 +403,15 @@ def download_report(
     ).fetchone()
     if not rf:
         raise HTTPException(status_code=404, detail="No file attached to this report.")
-    ensure_patient_access(conn, user, rf["patient_id"])
+    if not (user["role"] == "lab_tech" and rf["uploaded_by"] == user["user_id"]):
+        ensure_patient_access(conn, user, rf["patient_id"])
     path = Path(rf["stored_path"])
     if not path.is_file():
         raise HTTPException(status_code=404, detail="Stored file not found.")
-    audit_actor(conn, user, "report_accessed", lab_id, f"file={rf['file_id']}")
-    return FileResponse(path, media_type=rf["mime_type"], filename=rf["original_name"])
+    audit_actor(conn, user, "report_accessed", lab_id, f"file={rf['file_id']} inline={inline}")
+    return FileResponse(
+        path,
+        media_type=rf["mime_type"],
+        filename=rf["original_name"],
+        content_disposition_type="inline" if inline else "attachment",
+    )

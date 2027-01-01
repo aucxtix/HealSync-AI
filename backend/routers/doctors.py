@@ -13,6 +13,7 @@ from pydantic import BaseModel, Field
 from mediconnect.rules import submit_doctor_order
 
 from ..auth import audit_actor, ensure_patient_access, get_db, require_roles
+from ..report_utils import attach_report_files
 
 router = APIRouter(prefix="/api/doctor", tags=["Doctor Portal"])
 
@@ -82,12 +83,15 @@ def doctor_dashboard(
             "SELECT * FROM tasks WHERE type = 'prescription' AND doctor_id = ? ORDER BY id DESC LIMIT 20", (did,)
         ).fetchall()
     ]
-    pending_reports = [
-        dict(r)
-        for r in conn.execute(
-            "SELECT * FROM labs WHERE treating_doctor_id = ? ORDER BY id DESC LIMIT 20", (did,)
-        ).fetchall()
-    ]
+    pending_reports = attach_report_files(
+        conn,
+        [
+            dict(r)
+            for r in conn.execute(
+                "SELECT * FROM labs WHERE treating_doctor_id = ? ORDER BY id DESC LIMIT 20", (did,)
+            ).fetchall()
+        ],
+    )
 
     adherence_alerts = []
     recovery_concerns = []
@@ -372,6 +376,77 @@ def issue_test_order(
             )
             conn.commit()
     return {"message": msg, "task_id": task["task_id"] if task else ""}
+
+
+class DoctorReportDemandRequest(BaseModel):
+    patient_id: str
+    test_name: str = Field(min_length=2, max_length=160)
+    reason: str = Field(min_length=4, max_length=500)
+
+
+@router.post("/reports/request-email")
+def request_patient_report_via_email(
+    body: DoctorReportDemandRequest,
+    user: dict[str, Any] = Depends(require_roles("doctor")),
+    conn: sqlite3.Connection = Depends(get_db),
+):
+    """Allow an assigned treating doctor to demand a patient's lab/medical report via email for verification."""
+    ensure_patient_access(conn, user, body.patient_id)
+    patient = conn.execute("SELECT * FROM patients WHERE patient_id = ?", (body.patient_id,)).fetchone()
+    if not patient:
+        raise HTTPException(status_code=404, detail="Patient not found.")
+    doctor = conn.execute("SELECT name FROM doctors WHERE doctor_id = ?", (user["linked_entity_id"],)).fetchone()
+    doc_name = doctor["name"] if doctor else user.get("name", "Your Treating Doctor")
+
+    from mediconnect.notifications import send_email
+
+    subject = f"Report Verification Request — {body.test_name.strip()}"
+    email_body = (
+        f"Hello {patient['name']},\n\n"
+        f"{doc_name} has requested your medical/lab report for clinical verification:\n\n"
+        f"• Requested Report: {body.test_name.strip()}\n"
+        f"• Verification Reason: {body.reason.strip()}\n\n"
+        "Please upload the report (PDF/JPG/PNG) in your HealSync AI Patient Portal under 'Medical Reports', "
+        "or reply to this email with the report details.\n\n"
+        "— Doctor | HealSync AI"
+    )
+    delivery_status = send_email(
+        conn,
+        recipient=patient["email"],
+        subject=subject,
+        body=email_body,
+        category="report_verification_request",
+        sender_role="doctor",
+        policy_context={"patient_id": body.patient_id},
+    )
+
+    task_id = f"REQ_{uuid.uuid4().hex[:6].upper()}"
+    conn.execute(
+        "INSERT INTO tasks (task_id, type, status, patient_id, doctor_id, summary, payload) "
+        "VALUES (?, 'report_request', 'pending', ?, ?, ?, ?)",
+        (
+            task_id,
+            body.patient_id,
+            user["linked_entity_id"],
+            f"Doctor requested {body.test_name.strip()} for verification",
+            json.dumps({"test_name": body.test_name.strip(), "reason": body.reason.strip()}),
+        ),
+    )
+    audit_actor(
+        conn,
+        user,
+        "doctor_requested_report_email",
+        body.patient_id,
+        f"test={body.test_name.strip()} status={delivery_status}",
+    )
+    conn.commit()
+    return {
+        "task_id": task_id,
+        "patient_id": body.patient_id,
+        "recipient": patient["email"],
+        "delivery_status": delivery_status,
+        "message": f"Report verification request sent to {patient['email']} ({delivery_status}).",
+    }
 
 
 @router.post("/reports/{lab_id}/review")
