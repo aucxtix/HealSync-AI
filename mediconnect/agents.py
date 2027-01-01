@@ -553,8 +553,16 @@ def build_medi_connect_agent(conn: sqlite3.Connection, llm: LocalLLMClient) -> T
     )
 
     def _delegate(sub: ToolAgent) -> Any:
-        def _fn(request: str) -> str:
-            return sub.run(request)
+        def _fn(request: Any = "", **kwargs: Any) -> str:
+            parts: list[str] = []
+            if isinstance(request, dict):
+                parts.extend(f"{k}: {v}" for k, v in request.items() if v not in ("", None))
+            elif request not in ("", None):
+                parts.append(str(request))
+            for k, v in kwargs.items():
+                if v not in ("", None):
+                    parts.append(f"{k}: {v}")
+            return sub.run("\n".join(parts) if parts else "Handle request")
 
         return _fn
 

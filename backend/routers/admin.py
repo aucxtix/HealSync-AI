@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import csv
 import io
+import os
 import sqlite3
 import uuid
 from typing import Any
@@ -321,7 +322,11 @@ def run_agent_workflow_check(
     # 4. Master Agent + Rules Engine check
     try:
         master = build_medi_connect_agent(conn, llm)
-        reply = master.run("Session ID: admin_smoke\nPatient message: Briefly confirm you are online and ready to coordinate care for HealSync AI.")
+        reply = master.run(
+            "Session ID: admin_smoke\n"
+            "Do not call any tools or propose any bookings or orders for this readiness ping.\n"
+            "Patient message: Briefly confirm in one sentence that you are online and ready to coordinate care for HealSync AI."
+        )
         outcomes = validate_proposals(conn, "admin_smoke")
         steps.append({"step": "Master Agent (LLM)", "status": "ok", "detail": f"{reply[:160]} (proposals={len(outcomes)})"})
     except Exception as exc:
@@ -351,16 +356,77 @@ def _save_online_defaults(conn: sqlite3.Connection) -> None:
     conn.commit()
 
 
+def _find_ollama_bin() -> str:
+    import shutil
+    from pathlib import Path
+
+    found = shutil.which("ollama")
+    if found:
+        return found
+    for cand in (
+        Path.home() / ".local" / "bin" / "ollama",
+        Path("/usr/local/bin/ollama"),
+        Path("/usr/bin/ollama"),
+    ):
+        if cand.is_file() and os.access(cand, os.X_OK):
+            return str(cand)
+    return ""
+
+
 def _probe_ollama() -> tuple[bool, bool, list[str]]:
-    import json, shutil, urllib.request
-    installed = shutil.which("ollama") is not None
+    import json, urllib.request
+
+    installed = bool(_find_ollama_bin())
     try:
         with urllib.request.urlopen("http://127.0.0.1:11434/api/tags", timeout=1.5) as resp:
             data = json.loads(resp.read().decode("utf-8"))
             models = [m.get("name", "") for m in data.get("models", []) if m.get("name")]
-            return installed, True, models
+            return True if models or installed else False, True, models
     except Exception:
         return installed, False, []
+
+
+def _ensure_ollama_running() -> tuple[bool, list[str]]:
+    import subprocess, time
+
+    installed, running, models = _probe_ollama()
+    if running:
+        return True, models
+    ollama_bin = _find_ollama_bin()
+    if not ollama_bin:
+        return False, []
+    env = os.environ.copy()
+    env.setdefault("OLLAMA_FLASH_ATTENTION", "1")
+    env.setdefault("OLLAMA_KEEP_ALIVE", "30m")
+    subprocess.Popen(
+        [ollama_bin, "serve"],
+        env=env,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        start_new_session=True,
+    )
+    for _ in range(16):
+        time.sleep(0.5)
+        _, running, models = _probe_ollama()
+        if running:
+            return True, models
+    return False, []
+
+
+def _warm_ollama_model(model: str) -> None:
+    import json, urllib.request
+
+    try:
+        req = urllib.request.Request(
+            "http://127.0.0.1:11434/api/generate",
+            data=json.dumps({"model": model, "keep_alive": "30m"}).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=25):
+            pass
+    except Exception:
+        pass
 
 
 @router.get("/llm-mode")
@@ -368,11 +434,10 @@ def get_llm_mode(
     user: dict[str, Any] = Depends(require_roles("admin")),
     conn: sqlite3.Connection = Depends(get_db),
 ):
-    import os
     _save_online_defaults(conn)
     base_url = os.environ.get("LOCAL_LLM_BASE_URL", "http://127.0.0.1:11434/v1")
-    model = os.environ.get("LOCAL_LLM_MODEL", "llama3.2:3b")
-    mode = "local" if ("11434" in base_url or "localhost" in base_url) else "online"
+    model = os.environ.get("LOCAL_LLM_MODEL", "qwen2.5:7b")
+    mode = "local" if ("11434" in base_url or "localhost" in base_url or "127.0.0.1" in base_url) else "online"
     ollama_installed, ollama_running, ollama_models = _probe_ollama()
     has_online_key = bool(
         (conn.execute("SELECT value FROM platform_settings WHERE key='online_api_key'").fetchone() or [""])[0]
@@ -386,7 +451,7 @@ def get_llm_mode(
         "ollama_installed": ollama_installed,
         "ollama_running": ollama_running,
         "ollama_models": ollama_models,
-        "install_command": "curl -fsSL https://ollama.com/install.sh | sh && ollama pull llama3.2:3b",
+        "install_command": "~/.local/bin/ollama pull qwen2.5:7b" if ollama_installed else "curl -fsSL https://ollama.com/install.sh | sh && ollama pull qwen2.5:7b",
     }
 
 
@@ -396,11 +461,38 @@ def set_llm_mode(
     user: dict[str, Any] = Depends(require_roles("admin")),
     conn: sqlite3.Connection = Depends(get_db),
 ):
-    import os
     _save_online_defaults(conn)
     if body.mode == "local":
-        ollama_installed, ollama_running, ollama_models = _probe_ollama()
-        chosen_model = body.model.strip() or (ollama_models[0] if ollama_models else "llama3.2:3b")
+        ollama_bin = _find_ollama_bin()
+        ollama_running, ollama_models = _ensure_ollama_running()
+        if not ollama_bin and not ollama_running:
+            raise HTTPException(
+                status_code=400,
+                detail="Ollama binary not found on this machine. Install Ollama first.",
+            )
+        if not ollama_running:
+            raise HTTPException(
+                status_code=503,
+                detail="Ollama is installed but failed to start on 127.0.0.1:11434.",
+            )
+        preferred = ["qwen2.5:3b", "qwen2.5:7b", "llama3.2:3b", "llama3.1:8b"]
+        requested = body.model.strip()
+        if requested:
+            if ollama_models and requested not in ollama_models:
+                raise HTTPException(
+                    status_code=400,
+                    detail=f"Model '{requested}' is not pulled yet. Installed: {', '.join(ollama_models)}",
+                )
+            chosen_model = requested
+        else:
+            chosen_model = next((m for m in preferred if m in ollama_models), ollama_models[0] if ollama_models else "")
+        if not chosen_model:
+            raise HTTPException(
+                status_code=400,
+                detail="Ollama is running but no local model is pulled yet. Run: ollama pull qwen2.5:7b",
+            )
+
+        _warm_ollama_model(chosen_model)
         os.environ["LOCAL_LLM_BASE_URL"] = "http://127.0.0.1:11434/v1"
         os.environ["LOCAL_LLM_MODEL"] = chosen_model
         os.environ["LOCAL_LLM_API_KEY"] = "ollama"
@@ -411,9 +503,10 @@ def set_llm_mode(
             "mode": "local",
             "model": chosen_model,
             "base_url": os.environ["LOCAL_LLM_BASE_URL"],
-            "ollama_installed": ollama_installed,
-            "ollama_running": ollama_running,
-            "warning": "" if ollama_running else "Ollama is not running yet. Run: curl -fsSL https://ollama.com/install.sh | sh && ollama pull llama3.2:3b",
+            "ollama_installed": True,
+            "ollama_running": True,
+            "ollama_models": ollama_models,
+            "warning": "",
         }
 
     row_url = conn.execute("SELECT value FROM platform_settings WHERE key='online_base_url'").fetchone()

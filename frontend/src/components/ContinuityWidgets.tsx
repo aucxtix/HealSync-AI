@@ -376,19 +376,20 @@ export function AdminLLMModeCard({ onNotify }: { onNotify: (msg: string, type?: 
     load();
   }, [load]);
 
-  async function switchMode(mode: "online" | "local") {
+  async function switchMode(mode: "online" | "local", model?: string) {
+    if (busy) return;
     setBusy(true);
     try {
       const res = await apiFetch<{ mode: string; model: string; warning?: string }>("/api/admin/llm-mode", {
         method: "POST",
-        body: JSON.stringify({ mode }),
+        body: JSON.stringify({ mode, model: model || "" }),
       });
       if (res.warning) {
         onNotify(`Switched to ${res.mode} (${res.model}) — ${res.warning}`, "error");
       } else {
-        onNotify(`AI engine switched to ${res.mode.toUpperCase()} (${res.model}).`);
+        onNotify(`AI engine switched to ${res.mode.toUpperCase()} (${res.model}) & warmed up.`);
       }
-      load();
+      await load();
     } catch (err) {
       onNotify(err instanceof Error ? err.message : "Failed to switch LLM mode.", "error");
     } finally {
@@ -397,6 +398,12 @@ export function AdminLLMModeCard({ onNotify }: { onNotify: (msg: string, type?: 
   }
 
   if (!state) return null;
+
+  const modelOptions = state.ollama_models.map((m) => ({
+    value: m,
+    label: m,
+    tag: m.includes("7b") || m.includes("8b") ? "Smart" : "Fast",
+  }));
 
   return (
     <div className="hs-card p-5 space-y-3">
@@ -408,30 +415,46 @@ export function AdminLLMModeCard({ onNotify }: { onNotify: (msg: string, type?: 
             <span className="font-mono text-[var(--ink)]">{state.model}</span>
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          {state.mode === "local" && modelOptions.length > 1 && (
+            <div className="w-44">
+              <GlideSelect
+                size="sm"
+                options={modelOptions}
+                value={state.model}
+                onChange={(val) => switchMode("local", val)}
+                ariaLabel="Local Ollama model"
+                menuWidth={200}
+                disabled={busy}
+                showTags
+              />
+            </div>
+          )}
           <button
             type="button"
             disabled={busy || state.mode === "online"}
             onClick={() => switchMode("online")}
-            className={`rounded-lg px-3 py-1.5 text-xs font-semibold border transition-colors cursor-pointer disabled:opacity-60 ${
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold border transition-colors cursor-pointer disabled:opacity-60 ${
               state.mode === "online"
                 ? "bg-[#1b3b6f] text-white border-[#1b3b6f]"
                 : "bg-[var(--surface)] text-[var(--ink)] border-[var(--border)] hover:border-[#1b3b6f]"
             }`}
           >
+            {busy && state.mode !== "online" && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
             Online (API Key)
           </button>
           <button
             type="button"
             disabled={busy || state.mode === "local"}
             onClick={() => switchMode("local")}
-            className={`rounded-lg px-3 py-1.5 text-xs font-semibold border transition-colors cursor-pointer disabled:opacity-60 ${
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold border transition-colors cursor-pointer disabled:opacity-60 ${
               state.mode === "local"
                 ? "bg-[#2e8b67] text-white border-[#2e8b67]"
                 : "bg-[var(--surface)] text-[var(--ink)] border-[var(--border)] hover:border-[#2e8b67]"
             }`}
           >
-            Local (Ollama)
+            {busy && state.mode !== "local" && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+            {busy && state.mode !== "local" ? "Starting Ollama..." : "Local (Ollama)"}
           </button>
         </div>
       </div>
@@ -440,6 +463,9 @@ export function AdminLLMModeCard({ onNotify }: { onNotify: (msg: string, type?: 
         <span>API Key: <strong className="text-[var(--ink)]">{state.has_online_key ? "Configured" : "Missing"}</strong></span>
         <span>Ollama Installed: <strong className="text-[var(--ink)]">{state.ollama_installed ? "Yes" : "No"}</strong></span>
         <span>Ollama Running: <strong className="text-[var(--ink)]">{state.ollama_running ? "Yes" : "No"}</strong></span>
+        {state.ollama_models.length > 0 && (
+          <span>Local Models: <strong className="font-mono text-[var(--ink)]">{state.ollama_models.join(", ")}</strong></span>
+        )}
       </div>
 
       {!state.ollama_running && (
