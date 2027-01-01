@@ -1,9 +1,15 @@
 function resolveApiBase(): string {
-  if (process.env.NEXT_PUBLIC_API_URL) {
-    return process.env.NEXT_PUBLIC_API_URL.replace(/\/$/, "");
+  const configured = process.env.NEXT_PUBLIC_API_URL?.trim();
+  if (configured && configured !== "/") {
+    return configured.replace(/\/$/, "");
   }
   if (typeof window !== "undefined") {
-    return `${window.location.protocol}//${window.location.hostname}:8000`;
+    const host = window.location.hostname;
+    if (host === "localhost" || host === "127.0.0.1") {
+      return `${window.location.protocol}//${host}:8000`;
+    }
+    // Same-origin deployment (e.g., Vercel Services rewrites /api/* -> FastAPI backend)
+    return "";
   }
   return "http://127.0.0.1:8000";
 }

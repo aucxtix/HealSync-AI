@@ -24,21 +24,36 @@ def load_dotenv(env_path: Path | None = None) -> None:
 
 load_dotenv()
 
-DB_PATH = Path(os.environ.get("HEALSYNC_DB_PATH", str(ROOT_DIR / "healsync.db")))
-UPLOAD_DIR = Path(os.environ.get("HEALSYNC_UPLOAD_DIR", str(ROOT_DIR / "private_uploads")))
-VOICE_DIR = Path(os.environ.get("HEALSYNC_VOICE_DIR", str(ROOT_DIR / "voice_demos")))
+IS_VERCEL = bool(os.environ.get("VERCEL") or os.environ.get("VERCEL_ENV"))
+_DEFAULT_DATA_ROOT = Path("/tmp/healsync") if IS_VERCEL else ROOT_DIR
+
+DB_PATH = Path(os.environ.get("HEALSYNC_DB_PATH", str(_DEFAULT_DATA_ROOT / "healsync.db")))
+UPLOAD_DIR = Path(os.environ.get("HEALSYNC_UPLOAD_DIR", str(_DEFAULT_DATA_ROOT / "private_uploads")))
+VOICE_DIR = Path(os.environ.get("HEALSYNC_VOICE_DIR", str(_DEFAULT_DATA_ROOT / "voice_demos")))
+
+for _dir in (DB_PATH.parent, UPLOAD_DIR, VOICE_DIR):
+    try:
+        _dir.mkdir(parents=True, exist_ok=True)
+    except OSError:
+        pass
+
 JWT_SECRET = os.environ.get("JWT_SECRET", "").strip() or secrets.token_urlsafe(32)
 JWT_EXPIRE_HOURS = int(os.environ.get("JWT_EXPIRE_HOURS", "24"))
 BOT_API_KEY = os.environ.get("BOT_API_KEY", "").strip() or "healsync-internal-bot-dev-key"
 
-CORS_ORIGINS = [
+_cors_set = {
     o.strip()
     for o in os.environ.get(
         "CORS_ORIGINS",
         "http://localhost:3000,http://127.0.0.1:3000",
     ).split(",")
     if o.strip()
-]
+}
+for _host_var in ("VERCEL_URL", "VERCEL_PROJECT_PRODUCTION_URL", "VERCEL_BRANCH_URL"):
+    _host = os.environ.get(_host_var, "").strip()
+    if _host:
+        _cors_set.add(_host if _host.startswith("http") else f"https://{_host}")
+CORS_ORIGINS = sorted(_cors_set)
 
 
 def get_integration_status() -> dict[str, dict[str, Any]]:
@@ -69,6 +84,11 @@ def get_integration_status() -> dict[str, dict[str, Any]]:
             "mode": "live" if (smtp_host and smtp_pass) else "sandbox",
             "status": "configured" if (smtp_host and smtp_pass) else "local_outbox",
             "detail": os.environ.get("SMTP_USER", "") or "Logged to email_outbox",
+        },
+        "email_inbound": {
+            "mode": "imap" if (os.environ.get("IMAP_PASS") or smtp_pass) else "disabled",
+            "status": "configured_not_verified" if (os.environ.get("IMAP_PASS") or smtp_pass) else "not_configured",
+            "detail": "Requires inbox worker; automatic consent also requires trusted receiver authentication results. Configuration is not a live reception check.",
         },
         "email_doctor": {
             "mode": "live" if (doc_pass and len(doc_pass) == 16) else "fallback",
