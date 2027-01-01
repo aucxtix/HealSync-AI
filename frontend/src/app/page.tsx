@@ -20,6 +20,7 @@ import StaggeredMenu from "@/components/StaggeredMenu";
 import ReflectiveCard from "@/components/ReflectiveCard";
 import { BrutalButton, DialLoader, MorphButton, NeonSwitch } from "@/components/UiverseElements";
 import WorkflowShowcase from "@/components/WorkflowShowcase";
+import HealSyncWorkflowRelay from "@/components/HealSyncWorkflowRelay";
 import DepthText from "@/components/DepthText";
 import { ThemeToggle } from "@/components/ThemeProvider";
 import Antigravity from "@/components/Antigravity";
@@ -425,6 +426,8 @@ export default function LandingPage() {
         </FadeContent>
 
         <WorkflowShowcase />
+
+        <HealSyncWorkflowRelay />
 
         <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {JOURNEY.map((item, idx) => (
