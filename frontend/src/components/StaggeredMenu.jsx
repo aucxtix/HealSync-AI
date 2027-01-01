@@ -62,10 +62,9 @@ export const StaggeredMenu = ({
       gsap.set(plusH, { transformOrigin: '50% 50%', rotate: 0 });
       gsap.set(plusV, { transformOrigin: '50% 50%', rotate: 90 });
       gsap.set(icon, { rotate: 0, transformOrigin: '50% 50%' });
-      if (toggleBtnRef.current) gsap.set(toggleBtnRef.current, { color: menuButtonColor });
     });
     return () => ctx.revert();
-  }, [menuButtonColor, position]);
+  }, [position]);
 
   const buildOpenTimeline = useCallback(() => {
     const panel = panelRef.current;
@@ -184,17 +183,20 @@ export const StaggeredMenu = ({
     opening => {
       if (!toggleBtnRef.current) return;
       colorTweenRef.current?.kill();
-      const targetColor = changeMenuColorOnOpen && opening ? openMenuButtonColor : menuButtonColor;
-      colorTweenRef.current = gsap.to(toggleBtnRef.current, {
-        color: targetColor,
-        backgroundColor: opening ? '#e05a47' : '#0f172a',
-        borderColor: opening ? '#e05a47' : '#0f172a',
-        delay: 0.08,
-        duration: 0.25,
-        ease: 'power2.out'
-      });
+      if (changeMenuColorOnOpen && opening) {
+        colorTweenRef.current = gsap.to(toggleBtnRef.current, {
+          color: '#ffffff',
+          backgroundColor: '#e05a47',
+          borderColor: '#e05a47',
+          delay: 0.08,
+          duration: 0.25,
+          ease: 'power2.out'
+        });
+      } else {
+        gsap.set(toggleBtnRef.current, { clearProps: 'color,backgroundColor,borderColor' });
+      }
     },
-    [openMenuButtonColor, menuButtonColor, changeMenuColorOnOpen]
+    [changeMenuColorOnOpen]
   );
 
   const animateText = useCallback(() => {
@@ -288,7 +290,7 @@ export const StaggeredMenu = ({
           onClick={toggleMenu}
           type="button"
         >
-          <span className="text-[13px] font-semibold leading-none tracking-wide">
+          <span className="text-[15px] font-bold leading-none tracking-wide">
             {open ? 'Close' : 'Menu'}
           </span>
           <span ref={iconRef} className="sm-icon" aria-hidden="true">

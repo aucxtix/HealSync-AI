@@ -114,6 +114,7 @@ export function PortalShell({
 }) {
   const router = useRouter();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(true);
   const [demoOpen, setDemoOpen] = useState(false);
   const [demoBusy, setDemoBusy] = useState<string>("");
   const [scenarios, setScenarios] = useState<Array<{ id: string; title: string; desc: string }>>([]);
@@ -226,7 +227,7 @@ export function PortalShell({
 
   return (
     <div className="flex min-h-screen bg-[var(--bg)] text-[var(--ink)]">
-      <aside className="hidden lg:block w-64 shrink-0 sticky top-0 h-screen">
+      <aside className={`hidden ${sidebarOpen ? "lg:block" : "lg:hidden"} w-64 shrink-0 sticky top-0 h-screen transition-all duration-200`}>
         {sidebarContent}
       </aside>
 
@@ -240,12 +241,23 @@ export function PortalShell({
       <div className="flex-1 min-w-0 flex flex-col">
         <header className="sticky top-0 z-30 flex items-center justify-between border-b border-[var(--border)] bg-[var(--surface)]/95 backdrop-blur px-4 sm:px-8 h-16">
           <div className="flex items-center gap-3 min-w-0">
+            {/* Mobile & Desktop Menu + / Close × toggle */}
             <button
               onClick={() => setDrawerOpen(true)}
-              className="lg:hidden rounded-lg border border-[var(--border)] bg-[var(--surface)] p-2 text-[var(--ink)] hover:bg-[var(--surface-muted)]"
-              aria-label="Open navigation"
+              className="lg:hidden inline-flex items-center gap-2 rounded-full border-2 border-[#e05a47] bg-[#0f172a] dark:bg-[#faf8f5] px-4 py-2 text-sm font-bold text-[#faf8f5] dark:text-[#0f172a] shadow-sm cursor-pointer"
+              aria-label="Open navigation menu"
             >
+              <span>Menu</span>
               <Menu className="h-4 w-4" />
+            </button>
+            <button
+              onClick={() => setSidebarOpen((prev) => !prev)}
+              className="hidden lg:inline-flex items-center gap-2 rounded-full border-2 border-[#e05a47] bg-[#0f172a] dark:bg-[#faf8f5] px-4 py-1.5 text-xs font-bold text-[#faf8f5] dark:text-[#0f172a] shadow-sm hover:opacity-90 transition-opacity cursor-pointer"
+              aria-label={sidebarOpen ? "Close sidebar menu" : "Open sidebar menu"}
+              title={sidebarOpen ? "Close sidebar menu" : "Open sidebar menu"}
+            >
+              <span>{sidebarOpen ? "Close" : "Menu"}</span>
+              {sidebarOpen ? <X className="h-3.5 w-3.5" /> : <Menu className="h-3.5 w-3.5" />}
             </button>
             <h1 className="truncate text-base sm:text-lg font-bold tracking-tight text-[var(--ink)]">
               {portalName}
